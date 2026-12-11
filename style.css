@@ -4295,3 +4295,71 @@ body.drawer-open {
     padding-bottom: 210px;
   }
 }
+
+/* ===== تواصل معنا ===== */
+.contact-panel .contact-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.contact-card:hover,
+.contact-card:focus-visible {
+  border-color: var(--gold);
+  background: rgba(214, 173, 96, 0.08);
+  transform: translateY(-2px);
+}
+
+.contact-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(214, 173, 96, 0.08);
+  color: var(--gold2);
+}
+
+.contact-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.contact-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.contact-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--gold2);
+}
+
+.contact-handle {
+  font-size: 0.85rem;
+  color: var(--muted);
+  direction: ltr;
+  text-align: right;
+  unicode-bidi: plaintext;
+  overflow-wrap: anywhere;
+}

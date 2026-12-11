@@ -2668,7 +2668,7 @@ setupVisitorName();
 // تخطيط الأعمدة: فهرس + عمود قراءة + أدوات
 // ==========================================
 
-const SITE_SECTIONS = ["quranSection", "adhkarSection", "hadithSection", "knowledgeSection"];
+const SITE_SECTIONS = ["quranSection", "adhkarSection", "hadithSection", "knowledgeSection", "contactSection"];
 
 function isMobileShell() {
   return window.matchMedia("(max-width: 1080px)").matches;
