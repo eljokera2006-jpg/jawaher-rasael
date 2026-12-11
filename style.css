@@ -4342,24 +4342,11 @@ body.drawer-open {
   fill: currentColor;
 }
 
-.contact-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.contact-name {
-  font-weight: 700;
-  font-size: 1.05rem;
+.contact-user {
+  font-size: 1rem;
   color: var(--gold2);
-}
-
-.contact-handle {
-  font-size: 0.85rem;
-  color: var(--muted);
-  direction: ltr;
-  text-align: right;
-  unicode-bidi: plaintext;
+  letter-spacing: 0.01em;
   overflow-wrap: anywhere;
 }
+
+
