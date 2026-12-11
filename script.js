@@ -1123,7 +1123,13 @@ const RECITERS = [
   { name: "سعود الشريم", server: "https://cdn.mp3quran.net/audio/saud-shuraim/r1/", everyayah: "Saood_ash-Shuraym_128kbps" },
   { name: "عبدالرحمن السديس", server: "https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/", everyayah: "Abdurrahmaan_As-Sudais_192kbps" },
   { name: "محمد اللحيدان", server: "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/", everyayah: null },
-  { name: "سعد الغامدي", server: "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/", everyayah: "Ghamadi_40kbps" }
+  { name: "سعد الغامدي", server: "https://cdn.mp3quran.net/audio/saad-ghamdi/r1/", everyayah: "Ghamadi_40kbps" },
+  { name: "عبدالله الجهني", server: "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/", everyayah: "Abdullaah_3awwaad_Al-Juhaynee_128kbps" },
+  { name: "بندر بليلة", server: "https://cdn.mp3quran.net/audio/bandar-baleela/r1/", everyayah: null },
+  { name: "ماهر المعيقلي", server: "https://cdn.mp3quran.net/audio/maher-muaiqly/r3/", everyayah: "MaherAlMuaiqly128kbps" },
+  { name: "محمد صديق المنشاوي", server: "https://cdn.mp3quran.net/audio/muhammad-minshawi/r4/", everyayah: "Minshawy_Murattal_128kbps" },
+  { name: "محمود خليل الحصري", server: "https://cdn.mp3quran.net/audio/mahmoud-husary/r5/", everyayah: "Husary_128kbps" },
+  { name: "عبدالباسط عبدالصمد", server: "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/", everyayah: "Abdul_Basit_Murattal_192kbps" }
 ];
 
 const FOLLOW_KEY = "temon_follow_mode_v1";
@@ -1142,7 +1148,7 @@ try {
 
 const RECITER_KEY = "temon_reciter_v1";
 
-let currentReciter = RECITERS[RECITERS.length - 1];
+let currentReciter = RECITERS.find(r => r.name === "سعد الغامدي") || RECITERS[RECITERS.length - 1];
 
 function setupReciters() {
   const select = el("reciterSelect");
@@ -1188,7 +1194,7 @@ function setupReciters() {
 
     const line = el("radioReciterLine");
     if (line) {
-      line.textContent = "تلاوة متتابعة بصوت الشيخ " + chosen.name;
+      line.textContent = "تلاوة متتابعة";
     }
 
     message(
