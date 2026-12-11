@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>جواهر في رسائل 💎</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">
+      <img src="photo_2025-04-11_09-19-17.jpg" alt="Logo">
+    </div>
+    <div>
+      <h1 class="fade-slide" id="title">جواهر في رسائل</h1>
+      <div class="subtitle fade-slide" id="subtitle">منصة ذكر وقراءة وتفسير</div>
+    </div>
+  </div>
+
+  <nav>
+    <button class="nav-btn" onclick="scrollToSection('quranSection')">القرآن</button>
+    <button class="nav-btn" onclick="scrollToSection('hadithSection')">الأحاديث</button>
+    <button class="nav-btn" onclick="scrollToSection('adhkarSection')">الأذكار</button>
+    <button class="nav-btn" onclick="scrollToSection('knowledgeSection')">
+      زاد المسلم <span class="menu-caret">⌄</span>
+    </button>
+    <a class="nav-btn tg-btn" href="https://t.me/Jawaherinmassegess" target="_blank" rel="noopener noreferrer">قناتنا في تليجرام</a>
+  </nav>
+</header>
+
+<main>
+  <section class="panel" id="quranSection">
+    <h2 class="section-title">القرآن الكريم</h2>
+
+    <div class="quran-select">
+      <select id="surahSelect" aria-label="اختر السورة">
+        <option value="">جاري تحميل السور...</option>
+      </select>
+      <button class="action-btn" id="loadSurahBtn">عرض السورة</button>
+      <input type="search" id="searchAyah" placeholder="ابحث في القرآن الكريم كله..." aria-label="البحث في القرآن الكريم">
+    </div>
+
+    <div id="searchStatus" class="status-message"></div>
+
+    <div class="tafsir-global-control">
+      <label for="tafsirChoice">اختر التفسير:</label>
+      <select id="tafsirChoice">
+        <option value="ar-tafsir-muyassar">التفسير الميسر</option>
+        <option value="ar-tafsir-ibn-kathir">تفسير ابن كثير</option>
+        <option value="ar-tafsir-al-baghawi">تفسير البغوي</option>
+        <option value="ar-tafseer-al-saddi">تفسير السعدي</option>
+        <option value="ar-tafseer-al-qurtubi">تفسير القرطبي</option>
+      </select>
+      <p class="small">اختر التفسير ثم اضغط على زر عرض التفسير أسفل الآية.</p>
+    </div>
+
+    <div class="ayat-list panel" id="ayatList">
+      <div class="small">اختر سورة لعرضها أو اكتب كلمة للبحث في القرآن الكريم كله.</div>
+    </div>
+
+    <div class="card saved-tafsir-section" id="savedTafsirSection">
+      <h3>التفاسير المحفوظة</h3>
+      <div id="savedTafsirList">لا توجد تفاسير محفوظة حتى الآن.</div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card" id="adhkarSection">
+      <h3>أذكار مختارة</h3>
+      <div class="adhkar-list" id="adhkarList"></div>
+    </div>
+
+    <div class="card" id="hadithSection">
+      <h3>الأحاديث النبوية</h3>
+
+      <select id="hadithBooks" aria-label="اختر كتاب الحديث"></select>
+
+      <div class="hadith-controls">
+        <input type="number" id="hadithNumber" placeholder="رقم الحديث" min="1">
+        <button class="action-btn" id="loadHadith">عرض الحديث</button>
+      </div>
+
+      <div class="hadith-search">
+        <input type="search" id="hadithSearch" placeholder="ابحث في نص الحديث...">
+        <button class="action-btn" id="searchHadithBtn">بحث</button>
+      </div>
+
+      <div id="hadithList" aria-live="polite"></div>
+      <div class="api-note small">قد تختلف أرقام الأحاديث باختلاف الطبعات، ويُذكر مصدر النص ورقمه عند عرضه.</div>
+    </div>
+  </aside>
+
+  <section class="panel knowledge-panel" id="knowledgeSection">
+    <h2 class="section-title">زاد المسلم</h2>
+
+    <div class="knowledge-menu" role="tablist">
+      <button class="knowledge-tab active" data-tab="prophets">قصص الأنبياء</button>
+      <button class="knowledge-tab" data-tab="fiqh">الفقه</button>
+      <button class="knowledge-tab" data-tab="aqeedah">العقيدة</button>
+      <button class="knowledge-tab" data-tab="hadith">حديث وشرحه</button>
+    </div>
+
+    <div class="knowledge-content" id="knowledgeContent">
+      <div class="knowledge-intro">اختر قسمًا من الأقسام لعرض أبوابه.</div>
+    </div>
+<div class="small knowledge-note">
+      المحتوى موثّق بمصادره من القرآن والسنة وكتب أهل العلم. ولو لقيت خطأ، كلّمنا على قناتنا في تليجرام.
+    </div>
+  </section>
+</main>
+
+<!-- إذاعة القرآن: آخر قسم محتوى -->
+<section class="radio-card radio-last-section" id="radioSection">
+  <div class="radio-head">
+    <div>
+      <h3>إذاعة القرآن الكريم</h3>
+      <p class="small">تلاوة متتابعة بصوت الشيخ سعد الغامدي</p>
+    </div>
+    <span class="radio-dot"></span>
+  </div>
+
+  <div class="radio-controls">
+    <select id="radioSurahSelect" aria-label="اختيار سورة للتلاوة">
+      <option value="">اختر سورة</option>
+    </select>
+    <button class="action-btn" id="radioPlayBtn">▶️ تشغيل</button>
+    <button class="action-btn" id="radioPauseBtn">Ⅱ إيقاف مؤقت</button>
+    <button class="action-btn" id="radioStopBtn">■ إيقاف</button>
+  </div>
+
+  <div id="radioStatus" class="status-message">جارٍ تجهيز مشغل التلاوة...</div>
+
+  <div class="radio-progress">
+    <span id="radioNowPlaying">لم يبدأ التشغيل بعد</span>
+    <audio id="quranAudio" controls preload="none"></audio>
+  </div>
+</section>
+
+<div class="news-bar">
+  <div class="ticker-info">
+    <div class="ticker-clock">
+      <strong id="clock">--:-- --</strong>
+    </div>
+    <div class="ticker-date" id="tickerDate">جاري تحميل التاريخ...</div>
+  </div>
+
+  <div class="news-inner">
+    <div class="ticker-brand" id="tickerBrand">جواهر في رسائل</div>
+    <div class="ticker">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © <span id="year"></span> جواهر في رسائل
+  <br>
+  <small>Made by TEMON</small>
+  <div class="footer-tg">
+    <a href="https://t.me/Jawaherinmassegess" target="_blank" rel="noopener noreferrer">قناتنا في التليجرام</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
