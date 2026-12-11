@@ -758,6 +758,7 @@ function renderAyahs(list) {
     const tafsirBox = document.createElement("div");
 
     tafsirBox.className = "tafsir";
+    tafsirBox._ayah = ayah;
 
     tafsirButton.addEventListener("click", async () => {
       const isOpen = tafsirBox.classList.contains("show");
@@ -888,7 +889,24 @@ el("searchAyah").addEventListener("input", () => {
 
 el("tafsirChoice").addEventListener("change", event => {
   selectedTafsir = event.target.value;
+  refreshTafsirForSelection();
 });
+
+// يعيد رسم التفسير فوراً لما المستخدم يغيّر التفسير من فوق، من غير ريفريش
+function refreshTafsirForSelection() {
+  document.querySelectorAll("#ayatList .tafsir").forEach(box => {
+    const ayah = box._ayah;
+
+    box.dataset.loaded = "false";
+    box.dataset.loading = "false";
+
+    if (box.classList.contains("show") && ayah) {
+      loadTafsir(ayah, box);
+    } else {
+      box.replaceChildren();
+    }
+  });
+}
 
 async function loadTafsir(ayah, container) {
   container.textContent = "جارٍ تحميل التفسير...";
@@ -1194,7 +1212,7 @@ function setupReciters() {
 
     const line = el("radioReciterLine");
     if (line) {
-      line.textContent = "تلاوة متتابعة";
+      line.textContent = "تلاوة متتابعة بصوت الشيخ " + chosen.name;
     }
 
     message(
@@ -4476,7 +4494,7 @@ function setupAdhkarTabs() {
 setupAdhkarTabs();
 
 
-// ذكر عابر: يظهر لوحده كل ٢٠–٣٠ دقيقة ويختفي
+// ذكر عابر: يظهر لوحده كل دقيقتين ويختفي
 const DHIKR_KEY = "temon_dhikr_reminder_v1";
 let dhikrEnabled = true;
 let dhikrTimer = null;
@@ -4529,7 +4547,7 @@ function scheduleDhikr() {
   clearTimeout(dhikrTimer);
   if (!dhikrEnabled) return;
 
-  const delay = (20 + Math.random() * 10) * 60000;
+  const delay = 120000;
 
   dhikrTimer = setTimeout(tryShowDhikr, delay);
 }
