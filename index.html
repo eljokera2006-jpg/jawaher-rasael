@@ -7,6 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#080808">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="جواهر في رسائل">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 </head>
 <body>
 
@@ -18,22 +26,49 @@
     <div>
       <h1 class="fade-slide" id="title">جواهر في رسائل</h1>
       <div class="subtitle fade-slide" id="subtitle">منصة ذكر وقراءة وتفسير</div>
+      <div class="greeting" id="greeting" hidden></div>
     </div>
   </div>
 
+  <button class="nav-btn tools-tab" type="button" id="mToolsBtn" onclick="openDrawer('toolsSide')">⚙ الأدوات</button>
+
+  <div class="site-search">
+    <input type="search" id="siteSearch" placeholder="ابحث في كل الموقع..." aria-label="بحث شامل في الموقع" autocomplete="off">
+    <div class="search-results" id="searchResults" hidden></div>
+  </div>
+
   <nav>
-    <button class="nav-btn" onclick="scrollToSection('quranSection')">القرآن</button>
-    <button class="nav-btn" onclick="scrollToSection('hadithSection')">الأحاديث</button>
-    <button class="nav-btn" onclick="scrollToSection('adhkarSection')">الأذكار</button>
-    <button class="nav-btn" onclick="scrollToSection('knowledgeSection')">
-      زاد المسلم <span class="menu-caret">⌄</span>
-    </button>
-    <a class="nav-btn tg-btn" href="https://t.me/Jawaherinmassegess" target="_blank" rel="noopener noreferrer">قناتنا في تليجرام</a>
+    <button class="nav-btn" data-target="quranSection" onclick="scrollToSection('quranSection')">القرآن</button>
+    <button class="nav-btn" data-target="hadithSection" onclick="scrollToSection('hadithSection')">الأحاديث</button>
+    <button class="nav-btn" data-target="adhkarSection" onclick="scrollToSection('adhkarSection')">الأذكار</button>
+    <button class="nav-btn nav-extra" data-target="prayerSection" onclick="scrollToSection('prayerSection')">المواقيت</button>
+    <button class="nav-btn nav-extra" data-target="knowledgeSection" onclick="scrollToSection('knowledgeSection')">زاد المسلم</button>
+    <button class="nav-btn nav-extra" data-target="librarySection" onclick="scrollToSection('librarySection')">المكتبة</button>
   </nav>
 </header>
 
-<main>
-  <section class="panel" id="quranSection">
+<div class="shell">
+
+  <aside class="index-side" id="indexSide">
+    <div class="side-title">الفهرس</div>
+    <nav class="index-list">
+      <button class="index-item active" type="button" data-target="quranSection">القرآن الكريم</button>
+      <button class="index-item" type="button" data-target="adhkarSection">الأذكار</button>
+      <button class="index-item" type="button" data-target="hadithSection">الأحاديث النبوية</button>
+      <button class="index-item" type="button" data-target="knowledgeSection">زاد المسلم</button>
+      <button class="index-item" type="button" data-target="librarySection">المكتبة</button>
+    </nav>
+
+    <div class="side-title">الأدوات</div>
+    <nav class="index-list">
+      <button class="index-item" type="button" data-target="prayerSection">مواقيت الصلاة</button>
+      <button class="index-item" type="button" data-target="radioSection">إذاعة القرآن</button>
+      <a class="index-item" href="https://t.me/Jawaherinmassegess" target="_blank" rel="noopener noreferrer">قناتنا في تليجرام</a>
+    </nav>
+  </aside>
+
+  <main class="reader-col" id="readerCol">
+<section class="panel" id="quranSection">
     <h2 class="section-title">القرآن الكريم</h2>
 
     <div class="quran-select">
@@ -42,6 +77,41 @@
       </select>
       <button class="action-btn" id="loadSurahBtn">عرض السورة</button>
       <input type="search" id="searchAyah" placeholder="ابحث في القرآن الكريم كله..." aria-label="البحث في القرآن الكريم">
+    </div>
+
+    <div class="quran-toolbar" id="quranToolbar">
+      <div class="follow-row">
+        <button class="action-btn follow-toggle" type="button" id="followToggle" aria-pressed="false">🎧 اسمع وتابع</button>
+        <button class="action-btn rotate-toggle" type="button" id="rotateToggle" aria-pressed="false" hidden>🔁 تبديل القرّاء تلقائي</button>
+        <button class="action-btn timer-toggle" type="button" id="timerToggle" aria-expanded="false">⏱ تايمر القراءة</button>
+        <button class="action-btn save-mark" type="button" id="quranSaveBtn">📍 حفظ مكاني</button>
+        <span class="small follow-hint" id="followHint">الآية اللي بتتقرا بتتظلل وتتنقل لوحدها مع الصوت.</span>
+      </div>
+      <div class="timer-panel" id="timerPanel" hidden>
+        <div class="timer-field">
+          <label for="timerSurah">السورة</label>
+          <select id="timerSurah" aria-label="اختر سورة للتايمر"></select>
+        </div>
+        <div class="timer-field">
+          <label>الوقت</label>
+          <div class="timer-presets" id="timerPresets">
+            <button class="timer-preset" type="button" data-min="10">١٠ دقايق</button>
+            <button class="timer-preset" type="button" data-min="15">ربع ساعة</button>
+            <button class="timer-preset" type="button" data-min="60">ساعة</button>
+          </div>
+        </div>
+        <div class="timer-field timer-custom">
+          <label for="timerCustom">مخصص (دقايق)</label>
+          <input type="number" id="timerCustom" min="1" max="240" inputmode="numeric" placeholder="مثال: ٢٥">
+        </div>
+        <button class="action-btn timer-start" type="button" id="timerStart">ابدأ القراءة</button>
+      </div>
+    </div>
+
+    <div class="resume-bar" id="quranResume" hidden>
+      <span class="resume-text"></span>
+      <button class="resume-go" type="button">رجوع</button>
+      <button class="resume-close" type="button" aria-label="إغلاق">✕</button>
     </div>
 
     <div id="searchStatus" class="status-message"></div>
@@ -58,6 +128,12 @@
       <p class="small">اختر التفسير ثم اضغط على زر عرض التفسير أسفل الآية.</p>
     </div>
 
+    <div class="timer-countdown" id="timerCountdown" hidden>
+      <span class="timer-clock" id="timerClock">٠٠:٠٠</span>
+      <span class="timer-caption" id="timerCaption"></span>
+      <button class="timer-stop" type="button" id="timerStop">إيقاف</button>
+    </div>
+
     <div class="ayat-list panel" id="ayatList">
       <div class="small">اختر سورة لعرضها أو اكتب كلمة للبحث في القرآن الكريم كله.</div>
     </div>
@@ -68,13 +144,28 @@
     </div>
   </section>
 
-  <aside>
-    <div class="card" id="adhkarSection">
-      <h3>أذكار مختارة</h3>
-      <div class="adhkar-list" id="adhkarList"></div>
-    </div>
+<section class="panel" id="adhkarSection" hidden>
+      <h2 class="section-title">الأذكار</h2>
 
-    <div class="card" id="hadithSection">
+      <div class="adhkar-tabs" role="tablist" id="adhkarTabs"></div>
+      <button class="action-btn adhkar-save" type="button" id="adhkarSaveBtn">📍 حفظ مكاني</button>
+
+      <div class="resume-bar" id="adhkarResume" hidden>
+        <span class="resume-text"></span>
+        <button class="resume-go" type="button">رجوع</button>
+        <button class="resume-close" type="button" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="adhkar-body" id="adhkarBody"></div>
+      <div class="adhkar-list" id="adhkarList" hidden></div>
+
+      <label class="dhikr-switch">
+        <input type="checkbox" id="dhikrReminder" checked>
+        <span>ذكر يظهر على الشاشة كل نص ساعة</span>
+      </label>
+    </section>
+
+<div class="card" id="hadithSection" hidden>
       <h3>الأحاديث النبوية</h3>
 
       <select id="hadithBooks" aria-label="اختر كتاب الحديث"></select>
@@ -92,9 +183,8 @@
       <div id="hadithList" aria-live="polite"></div>
       <div class="api-note small">قد تختلف أرقام الأحاديث باختلاف الطبعات، ويُذكر مصدر النص ورقمه عند عرضه.</div>
     </div>
-  </aside>
 
-  <section class="panel knowledge-panel" id="knowledgeSection">
+<section class="panel knowledge-panel" id="knowledgeSection" hidden>
     <h2 class="section-title">زاد المسلم</h2>
 
     <div class="knowledge-menu" role="tablist">
@@ -102,6 +192,7 @@
       <button class="knowledge-tab" data-tab="fiqh">الفقه</button>
       <button class="knowledge-tab" data-tab="aqeedah">العقيدة</button>
       <button class="knowledge-tab" data-tab="hadith">حديث وشرحه</button>
+      <button class="knowledge-tab" data-tab="book">على حافة الاستقامة</button>
     </div>
 
     <div class="knowledge-content" id="knowledgeContent">
@@ -111,19 +202,65 @@
       المحتوى موثّق بمصادره من القرآن والسنة وكتب أهل العلم. ولو لقيت خطأ، كلّمنا على قناتنا في تليجرام.
     </div>
   </section>
-</main>
+<section class="panel library-panel" id="librarySection" hidden>
+    <h2 class="section-title">المكتبة</h2>
+    <p class="library-intro">خمسة كتب من تراث أهل العلم. كل كتاب بيتحمّل لوحده أول ما تفتحه، وبيتفتح في لوحة القراءة بفهرسه على الجنب.</p>
+    <div class="continue-reading" id="continueReading" hidden></div>
+    <div class="library-grid" id="libraryGrid"></div>
+    <div class="small library-note">الكتب كلها من المتون المشهورة، ومصادرها مذكورة في آخر كل كتاب.</div>
+  </section>
+  </main>
 
-<!-- إذاعة القرآن: آخر قسم محتوى -->
+  <aside class="tools-side" id="toolsSide">
+    <div class="side-title">الأدوات</div>
+<section class="panel prayer-panel" id="prayerSection">
+    <h2 class="section-title">مواقيت الصلاة والقبلة</h2>
+
+    <div class="prayer-body">
+      <div class="prayer-location">
+        <select id="prayerCity" aria-label="اختر المدينة"></select>
+        <button class="action-btn" id="prayerGeoBtn" type="button">📍 حدد موقعي</button>
+      </div>
+
+      <div class="status-message" id="prayerStatus">جارٍ تحميل المواقيت...</div>
+      <div class="small prayer-date" id="prayerDate"></div>
+
+      <div class="prayer-grid" id="prayerGrid"></div>
+      <div class="prayer-next" id="prayerNext"></div>
+      <div class="adhan-settings">
+        <label class="adhan-switch">
+          <input type="checkbox" id="adhanSoundToggle" checked>
+          <span>صوت الأذان</span>
+        </label>
+        <label class="adhan-switch">
+          <input type="checkbox" id="adhanNotifyToggle">
+          <span>إشعار المتصفح</span>
+        </label>
+        <button class="action-btn adhan-test" type="button" id="adhanTestBtn">🔊 جرّب الصوت</button>
+        <button class="adhan-unlock" type="button" id="adhanUnlockBtn" hidden>دوس هنا مرة واحدة لتفعيل الصوت</button>
+      </div>
+
+      <div class="qibla-card">
+        <div class="qibla-dial" id="qiblaDial"></div>
+        <div class="qibla-text">
+          <h3>اتجاه القبلة</h3>
+          <p class="small" id="qiblaText">جارٍ الحساب...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
 <section class="radio-card radio-last-section" id="radioSection">
   <div class="radio-head">
     <div>
       <h3>إذاعة القرآن الكريم</h3>
-      <p class="small">تلاوة متتابعة بصوت الشيخ سعد الغامدي</p>
+      <p class="small" id="radioReciterLine">تلاوة متتابعة بصوت الشيخ سعد الغامدي</p>
     </div>
     <span class="radio-dot"></span>
   </div>
 
   <div class="radio-controls">
+    <select id="reciterSelect" aria-label="اختر القارئ"></select>
     <select id="radioSurahSelect" aria-label="اختيار سورة للتلاوة">
       <option value="">اختر سورة</option>
     </select>
@@ -139,7 +276,26 @@
     <audio id="quranAudio" controls preload="none"></audio>
   </div>
 </section>
+  </aside>
 
+</div>
+
+<div class="drawer-overlay" id="drawerOverlay" hidden></div>
+
+<div class="dhikr-toast" id="dhikrToast" hidden>
+  <span class="dhikr-toast-text" id="dhikrToastText"></span>
+  <button class="dhikr-toast-close" type="button" id="dhikrToastClose" aria-label="إغلاق">✕</button>
+</div>
+
+<div class="site-alert" id="siteAlert" hidden role="alert">
+  <div class="site-alert-icon" id="siteAlertIcon">🕌</div>
+  <div class="site-alert-body">
+    <strong id="siteAlertTitle"></strong>
+    <p id="siteAlertText"></p>
+  </div>
+  <button class="site-alert-stop" type="button" id="siteAlertStop" hidden>⏹ إيقاف الصوت</button>
+  <button class="site-alert-close" type="button" id="siteAlertClose" aria-label="إغلاق">✕</button>
+</div>
 <div class="news-bar">
   <div class="ticker-info">
     <div class="ticker-clock">
@@ -159,11 +315,54 @@
 <footer>
   © <span id="year"></span> جواهر في رسائل
   <br>
-  <small>Made by TEMON</small>
+  <small class="footer-credit">Made by Ahmed Sayed<br>Temon</small>
   <div class="footer-tg">
     <a href="https://t.me/Jawaherinmassegess" target="_blank" rel="noopener noreferrer">قناتنا في التليجرام</a>
   </div>
+  <button class="install-btn" type="button" id="installBtn">📲 ثبّت التطبيق</button>
 </footer>
+
+<!-- سؤال الاسم: مرة واحدة، ومش بيوقف الصفحة -->
+<div class="name-card" id="nameCard" hidden>
+  <div class="name-card-head">
+    <span class="name-card-title">أهلاً بيك في جواهر في رسائل</span>
+    <button class="name-skip" id="nameSkip" type="button" aria-label="تخطي">✕</button>
+  </div>
+  <p class="small name-card-note">اسمك إيه؟</p>
+  <div class="name-card-row">
+    <input id="nameInput" type="text" maxlength="24" placeholder="اسمك" aria-label="اسمك">
+    <button class="action-btn" id="nameSave" type="button">تم</button>
+  </div>
+</div>
+
+<!-- لوحة قراءة الباب -->
+<div class="reader" id="reader" hidden>
+  <div class="reader-sheet" role="dialog" aria-modal="true" aria-label="قراءة الباب">
+    <div class="reader-head">
+      <button class="action-btn" id="readerClose" type="button">← رجوع للأبواب</button>
+      <button class="action-btn" id="readerIndexBtn" type="button" hidden>☰ فهرس الكتاب</button>
+      <button class="action-btn" id="readerSaveBtn" type="button">📍 حفظ مكاني</button>
+      <div class="reader-nav">
+        <button class="action-btn" id="readerPrev" type="button">الفصل السابق</button>
+        <button class="action-btn" id="readerNext" type="button">الفصل التالي</button>
+      </div>
+    </div>
+    <div class="resume-bar reader-resume" id="readerResume" hidden>
+      <span class="resume-text"></span>
+      <button class="resume-go" type="button">رجوع</button>
+      <button class="resume-close" type="button" aria-label="إغلاق">✕</button>
+    </div>
+
+    <div class="reader-main">
+      <aside class="reader-index" id="readerIndex" hidden>
+        <div class="reader-index-parts" id="readerIndexParts" hidden></div>
+        <div class="reader-index-title" id="readerIndexTitle">فهرس الكتاب</div>
+        <div class="reader-index-list" id="readerIndexList"></div>
+      </aside>
+      <div class="reader-body" id="readerBody"></div>
+    </div>
+  </div>
+</div>
 
 <script src="script.js"></script>
 </body>
