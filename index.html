@@ -30,6 +30,28 @@
   <meta name="apple-mobile-web-app-title" content="جواهر في رسائل">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <!-- إحصاءات الزوار: GoatCounter (من غير كوكيز) -->
+  <script data-goatcounter="https://jawaher.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+  <script>
+    /* تتبّع التثبيت: يُسجَّل كحدث منفصل باسم /installed */
+    (function () {
+      function sendInstall() {
+        if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+          window.goatcounter.count({ path: '/installed', title: 'App installed', event: true });
+          return true;
+        }
+        return false;
+      }
+      window.addEventListener('appinstalled', function () {
+        if (sendInstall()) return;
+        var tries = 0;
+        var timer = setInterval(function () {
+          if (sendInstall() || ++tries > 20) clearInterval(timer);
+        }, 500);
+      });
+    })();
+  </script>
 </head>
 <body>
 
