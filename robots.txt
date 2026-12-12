@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://eljokera2006-jpg.github.io/jawaher-rasael/sitemap.xml
