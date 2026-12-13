@@ -4503,3 +4503,54 @@ body.drawer-open {
 .reader-sheet.is-searching .reader-search {
   flex: 1 1 auto;
 }
+
+.library-credit {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid #2f2517;
+  border-radius: 14px;
+  background: #131009;
+  color: #b9a888;
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+.library-credit p {
+  margin: 0 0 6px;
+}
+
+.library-credit p:last-child {
+  margin-bottom: 0;
+}
+
+.library-credit a {
+  color: var(--gold2);
+}
+
+.book-credit {
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  border: 1px solid #2f2517;
+  border-radius: 12px;
+  background: #131009;
+  color: #b9a888;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.book-credit p {
+  margin: 0 0 4px;
+}
+
+.book-credit p:last-child {
+  margin-bottom: 0;
+}
+
+.book-credit-note {
+  color: #9c8b6e;
+  font-size: 12.5px;
+}
+
+.book-credit a {
+  color: var(--gold2);
+}

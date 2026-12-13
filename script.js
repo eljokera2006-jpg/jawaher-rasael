@@ -2099,6 +2099,10 @@ async function showKnowledgeDetail(tab, index) {
     knowledgeElement("p", "knowledge-subtitle", chapter.subtitle)
   );
 
+  if (chapter.file) {
+    inner.appendChild(creditBlock({ edition: "المغني — مكتبة القاهرة، ١٣٨٨هـ/١٩٦٨م" }));
+  }
+
   const sectionNodes = [];
 
   chapter.sections.forEach(section => {
@@ -3353,6 +3357,7 @@ const LIBRARY_BOOKS = [
   },
   {
     key: "majmu",
+    edition: "تحقيق عبد الرحمن بن محمد بن قاسم — مجمع الملك فهد لطباعة المصحف الشريف، المدينة النبوية، ١٤١٦هـ/١٩٩٥م",
     title: "مجموع الفتاوى",
     subtitle: "فتاوى ورسائل ومسائل شيخ الإسلام ابن تيمية — خمسة وثلاثون مجلدا",
     author: "شيخ الإسلام ابن تيمية",
@@ -3396,6 +3401,7 @@ const LIBRARY_BOOKS = [
   },
   {
     key: "zad",
+    edition: "مؤسسة الرسالة، بيروت — مكتبة المنار الإسلامية، الكويت، الطبعة ٢٧، ١٤١٥هـ/١٩٩٤م",
     title: "زاد المعاد في هدي خير العباد",
     subtitle: "في هدي النبي ﷺ وسيرته وأحكامه — خمسة أجزاء",
     author: "ابن القيم",
@@ -3409,6 +3415,7 @@ const LIBRARY_BOOKS = [
   },
   {
     key: "ighatha",
+    edition: "تحقيق محمد حامد الفقي — مكتبة المعارف، الرياض",
     title: "إغاثة اللهفان من مصايد الشيطان",
     subtitle: "في مكايد الشيطان وأمراض القلوب وعلاجها — مجلدان",
     author: "ابن القيم",
@@ -3419,6 +3426,7 @@ const LIBRARY_BOOKS = [
   },
   {
     key: "sawaiq",
+    edition: "تحقيق علي بن محمد الدخيل الله — دار العاصمة، الرياض، الطبعة الأولى ١٤٠٨هـ",
     title: "الصواعق المرسلة في الرد على الجهمية والمعطلة",
     subtitle: "في تقرير دلالة القرآن على الصفات والرد على المعطلة — أربعة أجزاء",
     author: "ابن القيم",
@@ -3431,12 +3439,55 @@ const LIBRARY_BOOKS = [
   },
   {
     key: "radd",
+    edition: "تحقيق صبري بن سلامة شاهين — دار الثبات، الرياض، الطبعة الأولى ١٤٢٤هـ",
     file: "books/radd.json",
     title: "الرد على الجهمية والزنادقة",
     subtitle: "من كلام الإمام أحمد في الرد على الجهمية — جزء واحد",
     author: "الإمام أحمد بن حنبل"
   }
 ];
+
+// بيانات مصدر النصوص (المصدر والطبعة اللي في الملف نفسه)
+const BOOK_CREDIT = {
+  source: "نسخة «المكتبة الشاملة» عبر مشروع OpenITI",
+  note: "النص اتحوّل لملفات JSON واتقسّم لفصول وأجزاء، وكلام العلماء نفسه زي ما هو من غير تعديل.",
+  licenseNote: "الترخيص بيتأكد لكل ملف على حدة قبل أي استخدام تجاري — مش بننسب ترخيص إصدار معيّن لكل الكتب.",
+  recordUrl: "https://github.com/eljokera2006-jpg/jawaher-rasael/blob/main/SOURCES.md"
+};
+
+function creditBlock(meta, extra) {
+  const box = document.createElement("div");
+  box.className = "book-credit";
+
+  const first = document.createElement("p");
+  first.textContent = "المصدر: " + BOOK_CREDIT.source + ".";
+  box.appendChild(first);
+
+  const lines = [];
+  if (meta && meta.edition) lines.push("النسخة المطبوعة: " + meta.edition);
+  if (extra) lines.push(extra);
+  lines.push(BOOK_CREDIT.note);
+
+  const second = document.createElement("p");
+  second.className = "book-credit-note";
+  second.textContent = lines.join(" · ");
+  box.appendChild(second);
+
+  const third = document.createElement("p");
+  third.className = "book-credit-note";
+  third.append(document.createTextNode(BOOK_CREDIT.licenseNote + " "));
+
+  const link = document.createElement("a");
+  link.href = BOOK_CREDIT.recordUrl;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "سجل المصادر والطبعات";
+  third.appendChild(link);
+
+  box.appendChild(third);
+
+  return box;
+}
 
 const bookCache = {};
 const bookLoading = {};
@@ -3694,8 +3745,15 @@ function openBookChapter(key, index, part) {
   const inner = knowledgeElement("div", "reader-inner");
   inner.appendChild(knowledgeElement("h2", "book-chapter-head", section.heading || meta.title));
 
-  if (safeIndex === 0 && data.source) {
-    inner.appendChild(knowledgeElement("p", "book-source", data.source));
+  if (data.source && /OpenITI/i.test(data.source)) {
+    inner.appendChild(creditBlock(meta));
+  } else if ((data.references || []).length) {
+    const refBox = document.createElement("div");
+    refBox.className = "book-credit";
+    const refLine = document.createElement("p");
+    refLine.textContent = "المصدر: " + data.references.join(" — ");
+    refBox.appendChild(refLine);
+    inner.appendChild(refBox);
   }
 
   (section.paragraphs || []).forEach(paragraph => {
