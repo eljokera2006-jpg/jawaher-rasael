@@ -606,16 +606,8 @@ function nextVerseInfo() {
 
 // القارئ اللي هيقرا الآية الجاية (لو التبديل التلقائي شغال)
 function nextReciterForPreload() {
-  if (!(followMode && autoRotate)) return currentReciter;
-
-  const supported = supportedReciters();
-  if (supported.length < 2) return currentReciter;
-
-  const currentIndex = RECITERS.indexOf(currentReciter);
-  const position = supported.findIndex(item => item.index === currentIndex);
-  const next = supported[(position + 1) % supported.length];
-
-  return (next && next.reciter) ? next.reciter : currentReciter;
+  // التبديل بقى كل نص ساعة تقريبًا، فالآية الجاية غالبًا بنفس الشيخ
+  return currentReciter;
 }
 
 function preloadNextVerse() {
@@ -653,6 +645,18 @@ function playVerse(ayah, box, button) {
 
   activeVerseBox = box;
   activeVerseButton = button;
+
+  // آية واحدة بس تبقى مظللة وقت التشغيل
+  el("ayatList")?.querySelectorAll(".ayah.playing").forEach(node => {
+    if (node !== box) node.classList.remove("playing");
+  });
+
+  el("ayatList")?.querySelectorAll(".ayah-play-btn.is-playing").forEach(node => {
+    if (node !== button) {
+      node.classList.remove("is-playing");
+      node.textContent = "▶ استمع للآية";
+    }
+  });
 
   box.classList.add("playing");
   button.classList.add("is-playing");
@@ -1147,7 +1151,9 @@ const RECITERS = [
   { name: "ماهر المعيقلي", server: "https://cdn.mp3quran.net/audio/maher-muaiqly/r3/", everyayah: "MaherAlMuaiqly128kbps" },
   { name: "محمد صديق المنشاوي", server: "https://cdn.mp3quran.net/audio/muhammad-minshawi/r4/", everyayah: "Minshawy_Murattal_128kbps" },
   { name: "محمود خليل الحصري", server: "https://cdn.mp3quran.net/audio/mahmoud-husary/r5/", everyayah: "Husary_128kbps" },
-  { name: "عبدالباسط عبدالصمد", server: "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/", everyayah: "Abdul_Basit_Murattal_192kbps" }
+  { name: "عبدالباسط عبدالصمد", server: "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/", everyayah: "Abdul_Basit_Murattal_192kbps" },
+  { name: "ناصر القطامي", server: "https://cdn.mp3quran.net/audio/nasser-qatami/r1/", everyayah: "Nasser_Alqatami_128kbps" },
+  { name: "محمد الطبلاوي", server: "https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/", everyayah: "Mohammad_al_Tablaway_128kbps" }
 ];
 
 const FOLLOW_KEY = "temon_follow_mode_v1";
@@ -1338,6 +1344,10 @@ el("radioSurahSelect").addEventListener("change", event => {
 audio.addEventListener("ended", () => {
   const nextSurah =
     playingSurah >= 114 ? 1 : playingSurah + 1;
+
+  // لو التبديل بين الشيوخ شغال، بنكمّل آية بآية عشان الشيخ يتغيّر
+  // بين الآيات والسورة تكمّل من مكانها
+  if (autoRotate && followMode && startVerseSession(nextSurah)) return;
 
   playSurah(nextSurah);
 });
@@ -1948,6 +1958,8 @@ async function buildKnowledge(tab) {
     }
   }
 
+  if (tab === "fiqh") await ensureFiqhExtra();
+
   const data = knowledgeData[tab];
 
   if (!data) return;
@@ -2052,12 +2064,31 @@ function buildHadithSharah(container) {
 // عرض فصل علمي
 // ==========================================
 
-function showKnowledgeDetail(tab, index) {
+async function showKnowledgeDetail(tab, index) {
   const data = knowledgeData[tab];
   const chapter = data?.items[index];
   const body = el("readerBody");
 
   if (!body || !chapter) return;
+
+  if (chapter.file && !chapter.sections) {
+    readerMode = "knowledge";
+    showReaderIndex(false);
+    showReaderSearch(false);
+    body.replaceChildren(
+      knowledgeElement("p", "knowledge-intro", "جارٍ تحميل «" + chapter.title + "»…")
+    );
+    openReader();
+
+    const loaded = await loadFiqhChapter(chapter);
+
+    if (!loaded) {
+      body.replaceChildren(
+        knowledgeElement("p", "knowledge-intro", "تعذر تحميل الباب. جرّب تاني بعد شوية.")
+      );
+      return;
+    }
+  }
 
   currentKnowledgeTab = tab;
   currentKnowledgeIndex = index;
@@ -2068,6 +2099,8 @@ function showKnowledgeDetail(tab, index) {
     knowledgeElement("p", "knowledge-subtitle", chapter.subtitle)
   );
 
+  const sectionNodes = [];
+
   chapter.sections.forEach(section => {
     const box = knowledgeElement("section", "knowledge-section");
     box.appendChild(knowledgeElement("h3", "", section.heading));
@@ -2077,6 +2110,7 @@ function showKnowledgeDetail(tab, index) {
     });
 
     inner.appendChild(box);
+    sectionNodes.push(box);
   });
 
   // الأدلة
@@ -2106,6 +2140,8 @@ function showKnowledgeDetail(tab, index) {
   body.replaceChildren(inner);
   body.scrollTop = 0;
 
+  renderKnowledgeIndex(chapter, sectionNodes);
+
   const previous = el("readerPrev");
   const next = el("readerNext");
 
@@ -2123,6 +2159,46 @@ function showKnowledgeDetail(tab, index) {
   } catch (error) {
     console.warn("تعذر حفظ موضع القراءة:", error);
   }
+}
+
+// فهرس الباب العلمي: يظهر على الجنب وبيوصلك للفصل اللي تختاره
+function renderKnowledgeIndex(chapter, nodes) {
+  const list = el("readerIndexList");
+  const title = el("readerIndexTitle");
+  const parts = el("readerIndexParts");
+  const sections = chapter.sections || [];
+
+  if (!list) return;
+
+  list.replaceChildren();
+
+  if (parts) {
+    parts.hidden = true;
+    parts.replaceChildren();
+  }
+
+  if (title) title.textContent = chapter.title;
+
+  sections.forEach((section, sectionIndex) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "reader-index-item";
+    button.textContent = section.heading || "فصل " + (sectionIndex + 1);
+
+    button.addEventListener("click", () => {
+      const node = nodes[sectionIndex];
+
+      if (node) node.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      el("readerIndex")?.classList.remove("open");
+      list.querySelectorAll(".reader-index-item").forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+    });
+
+    list.appendChild(button);
+  });
+
+  showReaderIndex(sections.length > 2);
 }
 
 // ==========================================
@@ -2267,6 +2343,76 @@ function ensureKnowledgeLoaded() {
 }
 
 window.ensureKnowledgeLoaded = ensureKnowledgeLoaded;
+
+// ==========================================
+// أبواب الفقه الإضافية: كل باب في ملف لوحده وبيتحمّل لما يتفتح
+// ==========================================
+
+let fiqhExtraLoad = null;
+const fiqhChapterLoads = {};
+
+function ensureFiqhExtra() {
+  if (fiqhExtraLoad) return fiqhExtraLoad;
+
+  fiqhExtraLoad = fetch("fiqh/index.json")
+    .then(response => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .then(list => {
+      if (!knowledgeData.fiqh) return list;
+
+      const existing = new Set(knowledgeData.fiqh.items.map(item => item.title));
+
+      list.forEach(item => {
+        if (existing.has(item.title)) return;
+
+        knowledgeData.fiqh.items.push({
+          title: item.title,
+          subtitle: item.subtitle,
+          file: item.file,
+          evidences: [],
+          references: item.references || []
+        });
+      });
+
+      siteSearchIndex = null;
+      return list;
+    })
+    .catch(error => {
+      console.warn("تعذر تحميل أبواب الفقه الإضافية:", error);
+      fiqhExtraLoad = null;
+      return null;
+    });
+
+  return fiqhExtraLoad;
+}
+
+function loadFiqhChapter(item) {
+  if (!item || !item.file) return Promise.resolve(null);
+  if (item.sections) return Promise.resolve(item);
+  if (fiqhChapterLoads[item.file]) return fiqhChapterLoads[item.file];
+
+  fiqhChapterLoads[item.file] = fetch(item.file)
+    .then(response => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .then(data => {
+      item.sections = data.sections || [];
+      item.evidences = data.evidences || [];
+      item.references = data.references || [];
+      if (!item.subtitle && data.subtitle) item.subtitle = data.subtitle;
+      return item;
+    })
+    .catch(error => {
+      console.warn("تعذر تحميل الباب:", item.title, error);
+      fiqhChapterLoads[item.file] = null;
+      return null;
+    });
+
+  return fiqhChapterLoads[item.file];
+}
 
 
 // ==========================================
@@ -2949,7 +3095,7 @@ async function openSearchResult(doc, query) {
     showSiteSection("knowledgeSection");
     activateKnowledgeTab(doc.tab);
     await buildKnowledge(doc.tab);
-    showKnowledgeDetail(doc.tab, doc.index);
+    await showKnowledgeDetail(doc.tab, doc.index);
     highlightMatchIn(el("readerBody"), query);
     return;
   }
@@ -3204,6 +3350,91 @@ const LIBRARY_BOOKS = [
       { title: "الجزء الثالث", file: "books/madarij-3.json" },
       { title: "الجزء الرابع", file: "books/madarij-4.json" }
     ]
+  },
+  {
+    key: "majmu",
+    title: "مجموع الفتاوى",
+    subtitle: "فتاوى ورسائل ومسائل شيخ الإسلام ابن تيمية — خمسة وثلاثون مجلدا",
+    author: "شيخ الإسلام ابن تيمية",
+    parts: [
+      { title: "الجزء ١", file: "books/majmu-01.json" },
+      { title: "الجزء ٢", file: "books/majmu-02.json" },
+      { title: "الجزء ٣", file: "books/majmu-03.json" },
+      { title: "الجزء ٤", file: "books/majmu-04.json" },
+      { title: "الجزء ٥", file: "books/majmu-05.json" },
+      { title: "الجزء ٦", file: "books/majmu-06.json" },
+      { title: "الجزء ٧", file: "books/majmu-07.json" },
+      { title: "الجزء ٨", file: "books/majmu-08.json" },
+      { title: "الجزء ٩", file: "books/majmu-09.json" },
+      { title: "الجزء ١٠", file: "books/majmu-10.json" },
+      { title: "الجزء ١١", file: "books/majmu-11.json" },
+      { title: "الجزء ١٢", file: "books/majmu-12.json" },
+      { title: "الجزء ١٣", file: "books/majmu-13.json" },
+      { title: "الجزء ١٤", file: "books/majmu-14.json" },
+      { title: "الجزء ١٥", file: "books/majmu-15.json" },
+      { title: "الجزء ١٦", file: "books/majmu-16.json" },
+      { title: "الجزء ١٧", file: "books/majmu-17.json" },
+      { title: "الجزء ١٨", file: "books/majmu-18.json" },
+      { title: "الجزء ١٩", file: "books/majmu-19.json" },
+      { title: "الجزء ٢٠", file: "books/majmu-20.json" },
+      { title: "الجزء ٢١", file: "books/majmu-21.json" },
+      { title: "الجزء ٢٢", file: "books/majmu-22.json" },
+      { title: "الجزء ٢٣", file: "books/majmu-23.json" },
+      { title: "الجزء ٢٤", file: "books/majmu-24.json" },
+      { title: "الجزء ٢٥", file: "books/majmu-25.json" },
+      { title: "الجزء ٢٦", file: "books/majmu-26.json" },
+      { title: "الجزء ٢٧", file: "books/majmu-27.json" },
+      { title: "الجزء ٢٨", file: "books/majmu-28.json" },
+      { title: "الجزء ٢٩", file: "books/majmu-29.json" },
+      { title: "الجزء ٣٠", file: "books/majmu-30.json" },
+      { title: "الجزء ٣١", file: "books/majmu-31.json" },
+      { title: "الجزء ٣٢", file: "books/majmu-32.json" },
+      { title: "الجزء ٣٣", file: "books/majmu-33.json" },
+      { title: "الجزء ٣٤", file: "books/majmu-34.json" },
+      { title: "الجزء ٣٥", file: "books/majmu-35.json" }
+    ]
+  },
+  {
+    key: "zad",
+    title: "زاد المعاد في هدي خير العباد",
+    subtitle: "في هدي النبي ﷺ وسيرته وأحكامه — خمسة أجزاء",
+    author: "ابن القيم",
+    parts: [
+      { title: "الجزء ١", file: "books/zad-01.json" },
+      { title: "الجزء ٢", file: "books/zad-02.json" },
+      { title: "الجزء ٣", file: "books/zad-03.json" },
+      { title: "الجزء ٤", file: "books/zad-04.json" },
+      { title: "الجزء ٥", file: "books/zad-05.json" }
+    ]
+  },
+  {
+    key: "ighatha",
+    title: "إغاثة اللهفان من مصايد الشيطان",
+    subtitle: "في مكايد الشيطان وأمراض القلوب وعلاجها — مجلدان",
+    author: "ابن القيم",
+    parts: [
+      { title: "الجزء ١", file: "books/ighatha-01.json" },
+      { title: "الجزء ٢", file: "books/ighatha-02.json" }
+    ]
+  },
+  {
+    key: "sawaiq",
+    title: "الصواعق المرسلة في الرد على الجهمية والمعطلة",
+    subtitle: "في تقرير دلالة القرآن على الصفات والرد على المعطلة — أربعة أجزاء",
+    author: "ابن القيم",
+    parts: [
+      { title: "الجزء ١", file: "books/sawaiq-01.json" },
+      { title: "الجزء ٢", file: "books/sawaiq-02.json" },
+      { title: "الجزء ٣", file: "books/sawaiq-03.json" },
+      { title: "الجزء ٤", file: "books/sawaiq-04.json" }
+    ]
+  },
+  {
+    key: "radd",
+    file: "books/radd.json",
+    title: "الرد على الجهمية والزنادقة",
+    subtitle: "من كلام الإمام أحمد في الرد على الجهمية — جزء واحد",
+    author: "الإمام أحمد بن حنبل"
   }
 ];
 
@@ -3412,6 +3643,7 @@ async function openBook(key, chapterIndex, partIndex) {
 
   showReaderIndex(true);
   renderBookParts(key, part);
+  showReaderSearch(true);
   openReader();
 
   const data = await loadBook(key, part);
@@ -3461,6 +3693,10 @@ function openBookChapter(key, index, part) {
 
   const inner = knowledgeElement("div", "reader-inner");
   inner.appendChild(knowledgeElement("h2", "book-chapter-head", section.heading || meta.title));
+
+  if (safeIndex === 0 && data.source) {
+    inner.appendChild(knowledgeElement("p", "book-source", data.source));
+  }
 
   (section.paragraphs || []).forEach(paragraph => {
     const isPoetry = key === "nuniya" && /^\s*\d+[\.\-\)]/.test(paragraph);
@@ -3539,6 +3775,7 @@ const baseShowKnowledgeDetail = showKnowledgeDetail;
 showKnowledgeDetail = function (tab, index) {
   readerMode = "knowledge";
   showReaderIndex(false);
+  showReaderSearch(false);
 
   const backButton = el("readerClose");
   if (backButton) backButton.textContent = "← رجوع للأبواب";
@@ -3550,12 +3787,280 @@ const baseShowHadithInReader = showHadithInReader;
 showHadithInReader = function (item) {
   readerMode = "hadith";
   showReaderIndex(false);
+  showReaderSearch(false);
 
   const backButton = el("readerClose");
   if (backButton) backButton.textContent = "← رجوع للأبواب";
 
   return baseShowHadithInReader(item);
 };
+
+// ==========================================
+// البحث جوه الكتاب: خانة بتظهر لما يتفتح أي كتاب
+// ==========================================
+
+let bookSearchAllParts = false;
+let bookSearchToken = 0;
+let bookSearchTimer = null;
+const bookSearchIndexes = {};
+
+function showReaderSearch(show) {
+  const bar = el("readerSearch");
+  if (!bar) return;
+
+  bar.hidden = !show;
+
+  if (!show) {
+    hideBookSearchResults();
+    const input = el("readerSearchInput");
+    if (input) input.value = "";
+  }
+}
+
+function hideBookSearchResults() {
+  const box = el("readerSearchResults");
+  const status = el("readerSearchStatus");
+
+  if (box) {
+    box.hidden = true;
+    box.replaceChildren();
+  }
+
+  document.querySelector(".reader-sheet")?.classList.remove("is-searching");
+
+  if (status) {
+    status.hidden = true;
+    status.textContent = "";
+  }
+}
+
+function setBookSearchStatus(text) {
+  const status = el("readerSearchStatus");
+  if (!status) return;
+
+  status.hidden = !text;
+  status.textContent = text || "";
+}
+
+function bookSearchNeedle(query) {
+  return normalizeArabic(query || "").trim();
+}
+
+function bookSearchSnippet(text, needle) {
+  const clean = (text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+
+  const { out, map } = normalizeWithMap(clean);
+  const position = needle ? out.indexOf(needle) : -1;
+
+  if (position < 0) {
+    return clean.length > 170 ? clean.slice(0, 170).trim() + "…" : clean;
+  }
+
+  const raw = map[Math.min(position, map.length - 1)] || 0;
+  const start = Math.max(0, raw - 70);
+  const end = Math.min(clean.length, raw + 150);
+
+  return (start > 0 ? "…" : "") + clean.slice(start, end).trim() + (end < clean.length ? "…" : "");
+}
+
+function bookSearchIndex(key, part) {
+  const cacheKey = bookCacheKey(key, part);
+  if (bookSearchIndexes[cacheKey]) return bookSearchIndexes[cacheKey];
+
+  const data = bookCache[cacheKey];
+  if (!data) return null;
+
+  const list = (data.sections || []).map(section => ({
+    heading: section.heading || "",
+    headingNorm: normalizeArabic(section.heading || ""),
+    paragraphs: section.paragraphs || [],
+    textNorm: normalizeArabic((section.paragraphs || []).join(" ")),
+    page: section.page || 0
+  }));
+
+  bookSearchIndexes[cacheKey] = list;
+  return list;
+}
+
+function renderBookSearchHits(meta, hits, query, limit, stillSearching) {
+  const box = el("readerSearchResults");
+  if (!box) return;
+
+  box.replaceChildren();
+
+  if (!hits.length) {
+    box.hidden = true;
+    return;
+  }
+
+  document.querySelector(".reader-sheet")?.classList.add("is-searching");
+
+  const head = document.createElement("div");
+  head.className = "reader-search-head";
+  head.textContent = (hits.length >= limit ? "أول " + limit + " نتيجة" : hits.length + " نتيجة") +
+    (bookSearchAllParts ? " في الكتاب" : " في " + (bookPartTitle(meta, currentBookPart) || meta.title));
+  box.appendChild(head);
+
+  hits.forEach(hit => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "reader-search-item";
+
+    const title = document.createElement("span");
+    title.className = "rs-title";
+    title.textContent = hit.heading || "صفحة " + arDigits(hit.page);
+
+    const metaLine = document.createElement("span");
+    metaLine.className = "rs-meta";
+    const partTitle = bookPartTitle(meta, hit.part) || meta.title;
+    metaLine.textContent = partTitle + (hit.page ? " — ص " + arDigits(hit.page) : "");
+
+    const snippet = document.createElement("span");
+    snippet.className = "rs-snippet";
+    snippet.textContent = hit.snippet;
+
+    item.append(title, metaLine, snippet);
+
+    item.addEventListener("click", async () => {
+      const input = el("readerSearchInput");
+      const text = input ? input.value : "";
+      hideBookSearchResults();
+      await openBook(meta.key, hit.chapterIndex, hit.part);
+      if (text.trim().length >= 2) highlightMatchIn(el("readerBody"), text);
+    });
+
+    box.appendChild(item);
+  });
+
+  if (stillSearching) {
+    const note = document.createElement("div");
+    note.className = "reader-search-head";
+    note.textContent = "لسه بيدور…";
+    box.appendChild(note);
+  }
+
+  box.hidden = false;
+}
+
+async function runBookSearch(query) {
+  const meta = bookMeta(currentBookKey);
+  if (!meta) return;
+
+  const needle = bookSearchNeedle(query);
+  const token = ++bookSearchToken;
+
+  if (needle.length < 2) {
+    hideBookSearchResults();
+    setBookSearchStatus("اكتب حرفين على الأقل.");
+    return;
+  }
+
+  const LIMIT = 60;
+  const totalParts = bookPartCount(meta);
+  const parts = bookSearchAllParts
+    ? Array.from({ length: totalParts }, (unused, index) => index)
+    : [currentBookPart];
+
+  const hits = [];
+
+  for (let step = 0; step < parts.length; step++) {
+    if (token !== bookSearchToken) return;
+
+    const part = parts[step];
+
+    if (parts.length > 1) {
+      setBookSearchStatus("بيدور في " + (bookPartTitle(meta, part) || "الجزء") + " — " + (step + 1) + " من " + parts.length + "…");
+    }
+
+    if (!bookCache[bookCacheKey(meta.key, part)]) {
+      await loadBook(meta.key, part);
+      if (token !== bookSearchToken) return;
+    }
+
+    const index = bookSearchIndex(meta.key, part);
+    if (index) {
+      for (let i = 0; i < index.length; i++) {
+        const entry = index[i];
+        if (!entry.headingNorm.includes(needle) && !entry.textNorm.includes(needle)) continue;
+
+        let matched = null;
+        for (const paragraph of entry.paragraphs) {
+          if (normalizeArabic(paragraph).includes(needle)) {
+            matched = paragraph;
+            break;
+          }
+        }
+
+        hits.push({
+          part,
+          chapterIndex: i,
+          heading: entry.heading,
+          page: entry.page,
+          snippet: bookSearchSnippet(matched || entry.heading, needle)
+        });
+
+        if (hits.length >= LIMIT) break;
+      }
+    }
+
+    if (hits.length >= LIMIT) break;
+    renderBookSearchHits(meta, hits, query, LIMIT, step + 1 < parts.length);
+  }
+
+  if (token !== bookSearchToken) return;
+
+  renderBookSearchHits(meta, hits, query, LIMIT, false);
+
+  if (!hits.length) {
+    setBookSearchStatus("مفيش نتائج لكلمة «" + query.trim() + "» في " + (bookSearchAllParts ? "الكتاب كله" : "الجزء الحالي") + ".");
+  } else if (bookSearchAllParts) {
+    setBookSearchStatus("");
+  } else if (totalParts > 1) {
+    setBookSearchStatus("البحث في الجزء الحالي بس. اضغط «كل الأجزاء» لو عايز تدور في الكتاب كله.");
+  } else {
+    setBookSearchStatus("");
+  }
+}
+
+function setupReaderSearch() {
+  const input = el("readerSearchInput");
+  const scope = el("readerSearchScope");
+  const close = el("readerSearchClose");
+
+  if (!input) return;
+
+  input.addEventListener("input", () => {
+    clearTimeout(bookSearchTimer);
+    bookSearchTimer = setTimeout(() => runBookSearch(input.value), 320);
+  });
+
+  scope?.addEventListener("click", () => {
+    bookSearchAllParts = !bookSearchAllParts;
+    scope.classList.toggle("is-on", bookSearchAllParts);
+    scope.setAttribute("aria-pressed", String(bookSearchAllParts));
+    scope.textContent = bookSearchAllParts ? "🔍 كل الأجزاء" : "كل الأجزاء";
+
+    if (input.value.trim().length >= 2) runBookSearch(input.value);
+  });
+
+  close?.addEventListener("click", () => {
+    hideBookSearchResults();
+    input.value = "";
+    input.blur();
+  });
+
+  document.addEventListener("keydown", event => {
+    const bar = el("readerSearch");
+    if (event.key === "Escape" && bar && !bar.hidden) hideBookSearchResults();
+  });
+
+  el("readerClose")?.addEventListener("click", () => {
+    showReaderSearch(false);
+  });
+}
+
+setupReaderSearch();
 
 // المكتبة تبقى قسم من أقسام الموقع
 if (!SITE_SECTIONS.includes("librarySection")) SITE_SECTIONS.push("librarySection");
@@ -4185,30 +4690,85 @@ function supportedReciters() {
     .filter(item => !!item.reciter.everyayah);
 }
 
-function rotateReciter() {
+// كل شيخ يقرا حوالي نص ساعة، وبعدها نبدّل لشيخ تاني عشوائي.
+// التبديل بيحصل بين الآيات بس، عشان مفيش آية تتقطع في نصها.
+const ROTATE_MIN_MS = 27 * 60 * 1000;
+const ROTATE_MAX_MS = 33 * 60 * 1000;
+let reciterSwitchAt = 0;
+
+function scheduleReciterSwitch() {
+  const span = ROTATE_MAX_MS - ROTATE_MIN_MS;
+  reciterSwitchAt = Date.now() + ROTATE_MIN_MS + Math.floor(Math.random() * span);
+}
+
+function reciterSwitchDue() {
+  return !!(autoRotate && reciterSwitchAt && Date.now() >= reciterSwitchAt);
+}
+
+// بنغيّر القارئ من غير ما نلمس التشغيل الشغال
+function applyReciter(index) {
   const select = el("reciterSelect");
-  if (!select) return;
+  const chosen = RECITERS[index];
+  if (!select || !chosen) return false;
 
-  const supported = supportedReciters();
-  if (supported.length < 2) return;
+  currentReciter = chosen;
+  radioServer = chosen.server;
+  select.value = String(index);
 
-  const currentIndex = RECITERS.indexOf(currentReciter);
-  const position = supported.findIndex(item => item.index === currentIndex);
-  const next = supported[(position + 1) % supported.length];
+  try {
+    localStorage.setItem(RECITER_KEY, String(index));
+  } catch (error) {
+    // مش مشكلة
+  }
 
-  if (!next || next.index === currentIndex) return;
+  const line = el("radioReciterLine");
+  if (line) {
+    line.textContent = "تلاوة متتابعة بصوت الشيخ " + chosen.name;
+  }
 
-  rotatingReciter = true;
-  select.value = String(next.index);
-  select.dispatchEvent(new Event("change", { bubbles: true }));
-  rotatingReciter = false;
+  return true;
+}
+
+function rotateReciter() {
+  const others = supportedReciters().filter(item => item.reciter !== currentReciter);
+  if (!others.length) return;
+
+  const pick = others[Math.floor(Math.random() * others.length)];
+  applyReciter(pick.index);
+  scheduleReciterSwitch();
+  updateFollowHint();
+}
+
+function startVerseSession(number) {
+  const select = el("surahSelect");
+  if (!select || !allAyahs.length) return false;
+
+  const target = Number(number);
+  const hasSurah = [...select.options].some(option => Number(option.value) === target);
+  if (!hasSurah) return false;
+
+  audio.pause();
+
+  select.value = String(target);
+  showSurah();
+
+  const firstBox = el("ayatList")?.querySelector(".ayah");
+  const firstButton = firstBox?.querySelector(".ayah-play-btn");
+  const ayah = currentAyahs && currentAyahs[0];
+
+  if (!firstBox || !firstButton || !ayah) return false;
+
+  playAyah(ayah, firstBox, firstButton);
+  return true;
 }
 
 function advanceToNextSurah() {
   const select = el("surahSelect");
   if (!select || !currentSurah) return false;
 
-  const nextNumber = Number(currentSurah.number) + 1;
+  let nextNumber = Number(currentSurah.number) + 1;
+  if (nextNumber > 114) nextNumber = 1;
+
   const hasNext = [...select.options].some(option => Number(option.value) === nextNumber);
   if (!hasNext) return false;
 
@@ -4245,8 +4805,8 @@ function playNextVerse() {
     return;
   }
 
-  // نهاية آية نظيفة: هنا بس نبدّل القارئ
-  if (followMode && autoRotate) rotateReciter();
+  // نهاية آية نظيفة: هنا بس نبدّل القارئ، ولو عدّى وقته
+  if (followMode && autoRotate && reciterSwitchDue()) rotateReciter();
 
   const button = nextBox.querySelector(".ayah-play-btn");
   const ayah = (currentAyahs || []).find(item => String(item.number) === nextBox.dataset.globalAyah);
@@ -4267,7 +4827,7 @@ function updateFollowHint() {
   if (!button) return;
 
   if (rotate) {
-    rotate.hidden = !followMode;
+    rotate.hidden = false;
     rotate.classList.toggle("is-on", autoRotate);
     rotate.setAttribute("aria-pressed", String(autoRotate));
     rotate.textContent = autoRotate ? "🔁 التبديل التلقائي شغال" : "🔁 تبديل القرّاء تلقائي";
@@ -4287,7 +4847,9 @@ function updateFollowHint() {
     return;
   }
 
-  const rotateNote = autoRotate ? " — والقرّاء بيتبدلوا مع بعض عند نهاية كل آية، والسورة بتتنقل للي بعدها." : "";
+  const rotateNote = autoRotate
+    ? " — والشيخ بيتبدّل كل نص ساعة تقريبًا عند نهاية آية، والسورة بتكمّل من مكانها وللي بعدها."
+    : "";
 
   hint.textContent = supported
     ? "الآية اللي بتتقرا بتتظلل وتتنقل لوحدها — القارئ: " + reciter.name + rotateNote
@@ -4328,11 +4890,34 @@ function setupFollowMode() {
       // مش مشكلة
     }
 
+    if (autoRotate) {
+      if (!followMode) {
+        followMode = true;
+
+        try {
+          localStorage.setItem(FOLLOW_KEY, "on");
+        } catch (error) {
+          // مش مشكلة
+        }
+
+        message(
+          el("radioStatus"),
+          "التبديل بين الشيوخ بيشتغل آية بآية عشان مفيش آية تتقطع، ففعّلنا معاه «اسمع وتابع». اضغط تشغيل على السورة."
+        );
+      }
+
+      scheduleReciterSwitch();
+    } else {
+      reciterSwitchAt = 0;
+    }
+
     updateFollowHint();
   });
 }
 
 setupFollowMode();
+
+if (autoRotate) scheduleReciterSwitch();
 
 
 // ==========================================

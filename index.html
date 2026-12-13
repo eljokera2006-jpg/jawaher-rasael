@@ -243,7 +243,7 @@
   </section>
 <section class="panel library-panel" id="librarySection" hidden>
     <h2 class="section-title">المكتبة</h2>
-    <p class="library-intro">خمسة كتب من تراث أهل العلم. كل كتاب بيتحمّل لوحده أول ما تفتحه، وبيتفتح في لوحة القراءة بفهرسه على الجنب.</p>
+    <p class="library-intro">عشرة كتب من تراث أهل العلم. كل كتاب بيتحمّل لوحده أول ما تفتحه، وفيه خانة بحث جوه الكتاب نفسه، وبيتفتح في لوحة القراءة بفهرسه على الجنب.</p>
     <div class="continue-reading" id="continueReading" hidden></div>
     <div class="library-grid" id="libraryGrid"></div>
     <div class="small library-note">الكتب كلها من المتون المشهورة، ومصادرها مذكورة في آخر كل كتاب.</div>
@@ -404,6 +404,16 @@
         <button class="action-btn" id="readerNext" type="button">الفصل التالي</button>
       </div>
     </div>
+    <div class="reader-search" id="readerSearch" hidden>
+      <div class="reader-search-row">
+        <input id="readerSearchInput" type="search" placeholder="ابحث جوه الكتاب…" autocomplete="off" aria-label="بحث داخل الكتاب" />
+        <button class="action-btn reader-search-scope" id="readerSearchScope" type="button" aria-pressed="false">كل الأجزاء</button>
+        <button class="action-btn" id="readerSearchClose" type="button" aria-label="إغلاق البحث">✕</button>
+      </div>
+      <div class="reader-search-status" id="readerSearchStatus" hidden></div>
+      <div class="reader-search-results" id="readerSearchResults" hidden></div>
+    </div>
+
     <div class="resume-bar reader-resume" id="readerResume" hidden>
       <span class="resume-text"></span>
       <button class="resume-go" type="button">رجوع</button>

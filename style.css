@@ -4350,3 +4350,156 @@ body.drawer-open {
 }
 
 
+
+/* ---- خانة البحث جوه الكتاب ---- */
+.reader-search {
+  flex: 0 0 auto;
+  padding: 10px 18px 12px;
+  background: #14100b;
+  border-bottom: 1px solid #2a2318;
+}
+
+.reader-search[hidden] {
+  display: none;
+}
+
+.reader-search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#readerSearchInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: #0f0c08;
+  border: 1px solid #3a2d1c;
+  border-radius: 12px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  padding: 9px 12px;
+}
+
+#readerSearchInput:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.reader-search-scope.is-on {
+  border-color: var(--gold);
+  color: var(--gold2);
+}
+
+.reader-search-status {
+  color: #b9a888;
+  font-size: 13.5px;
+  padding: 8px 2px 0;
+}
+
+.reader-search-status[hidden] {
+  display: none;
+}
+
+.reader-search-results {
+  max-height: 44vh;
+  overflow-y: auto;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #4a3a22 transparent;
+}
+
+.reader-search-results[hidden] {
+  display: none;
+}
+
+.reader-search-head {
+  color: var(--gold);
+  font-size: 13.5px;
+  padding: 2px;
+}
+
+.reader-search-item {
+  text-align: start;
+  background: #1a150e;
+  border: 1px solid #2f2517;
+  border-radius: 12px;
+  color: var(--text);
+  font-family: inherit;
+  padding: 9px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.reader-search-item:hover {
+  background: #241d12;
+  border-color: var(--gold);
+}
+
+.rs-title {
+  color: var(--gold2);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rs-meta {
+  color: #9c8b6e;
+  font-size: 12.5px;
+}
+
+.rs-snippet {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.book-source {
+  color: #9c8b6e;
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+
+@media (max-width: 720px) {
+  .reader-search {
+    padding: 8px 12px 10px;
+  }
+
+  .reader-search-results {
+    max-height: 38vh;
+  }
+}
+
+.reader-sheet.is-searching .reader-main {
+  display: none;
+}
+
+.reader-sheet.is-searching .reader-search-results {
+  max-height: none;
+  flex: 1 1 auto;
+}
+
+.reader-search {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#readerSearchInput::-webkit-search-cancel-button,
+#readerSearchInput::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.reader-search-scope {
+  white-space: nowrap;
+}
+
+.reader-sheet.is-searching .reader-search {
+  flex: 1 1 auto;
+}
