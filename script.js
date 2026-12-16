@@ -3627,6 +3627,48 @@ const LIBRARY_BOOKS = [
     author: "شيخ الإسلام ابن تيمية"
   },
   {
+    key: "wasitiyya",
+    file: "books/wasitiyya.json",
+    title: "العقيدة الواسطية",
+    subtitle: "متن في أصول الاعتقاد وصفات الله — شيخ الإسلام ابن تيمية",
+    author: "شيخ الإسلام ابن تيمية"
+  },
+  {
+    key: "tahawiyya",
+    file: "books/tahawiyya.json",
+    title: "شرح العقيدة الطحاوية",
+    subtitle: "متن الطحاوية في اعتقاد أهل السنة مع شرحه لابن أبي العز الحنفي",
+    author: "ابن أبي العز الحنفي"
+  },
+  {
+    key: "lataif",
+    file: "books/lataif.json",
+    title: "لطائف المعارف",
+    subtitle: "فيما لمواسم العام من الوظائف والفضائل والأحكام — ابن رجب الحنبلي",
+    author: "ابن رجب الحنبلي"
+  },
+  {
+    key: "ikhtiyar",
+    file: "books/ikhtiyar.json",
+    title: "اختيار الأولى في شرح حديث اختصام الملأ الأعلى",
+    subtitle: "شرح حديث اختصام الملأ الأعلى — ابن رجب الحنبلي",
+    author: "ابن رجب الحنبلي"
+  },
+  {
+    key: "takhwif",
+    file: "books/takhwif.json",
+    title: "التخويف من النار",
+    subtitle: "في أحوال النار وأهلها وما ورد في التحذير منها — ابن رجب الحنبلي",
+    author: "ابن رجب الحنبلي"
+  },
+  {
+    key: "kashf",
+    file: "books/kashf.json",
+    title: "كشف الكربة في وصف حال أهل الغربة",
+    subtitle: "في وصف حال أهل الغربة والتمسك بالسنة — ابن رجب الحنبلي",
+    author: "ابن رجب الحنبلي"
+  },
+  {
     key: "riyad",
     file: "books/riyad.json",
     title: "رياض الصالحين",

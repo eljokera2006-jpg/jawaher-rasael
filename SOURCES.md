@@ -85,3 +85,9 @@ https://raw.githubusercontent.com/OpenITI/<repo>/master/<path>
 - فتاوى ابن عثيمين: ٥٠٦ فتوى من الموقع الرسمي `binothaimeen.net` (النسخة القديمة `old.binothaimeen.net`)، وكل فتوى معاها رابطها.
 - فتاوى الشيخ صالح الفوزان: لسه — موقعه الرسمي `alfawzan.af.org.sa` بيرجّع «Account Suspended» وقت التجهيز.
 | `books/minhaj.json` | `data/0728IbnTaymiyya/0728IbnTaymiyya.MinhajSunna/...JK000365-ara1` |
+| `books/wasitiyya.json` | `data/0728IbnTaymiyya/0728IbnTaymiyya.CaqidaWasitiyya` |
+| `books/tahawiyya.json` | `data/0792SadrDinIbnAbiCizzAdhraci/0792SadrDinIbnAbiCizzAdhraci.SharhCaqidaTahawiyya` |
+| `books/lataif.json` | `data/0795IbnRajabHanbali/0795IbnRajabHanbali.LataifMacarif` |
+| `books/ikhtiyar.json` | `data/0795IbnRajabHanbali/0795IbnRajabHanbali.IkhtiyarUla` |
+| `books/takhwif.json` | `data/0795IbnRajabHanbali/0795IbnRajabHanbali.TakhwifMinNar` |
+| `books/kashf.json` | `data/0795IbnRajabHanbali/0795IbnRajabHanbali.KashfKurba` |
