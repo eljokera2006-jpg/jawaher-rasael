@@ -6537,6 +6537,13 @@ setupFatwaTab();
 
 const HISTORY_PERIODS = [
   {
+    key: "hist-pre",
+    file: "books/hist-pre.json",
+    title: "ما قبل الهجرة",
+    subtitle: "بدء الخلق وقصص الأنبياء وأخبار بني إسرائيل، ثم السيرة النبوية كاملة إلى الهجرة",
+    author: "ابن كثير — البداية والنهاية"
+  },
+  {
     key: "hist-bakr",
     file: "books/hist-bakr.json",
     title: "خلافة أبي بكر الصديق",
