@@ -2302,7 +2302,32 @@ function buildHadithSharah(container) {
     grid.appendChild(card);
   });
 
-  container.append(heading, intro, grid);
+  container.append(heading, intro, agesHeading, grid);
+
+  const siyarHeading = knowledgeElement("h3", "knowledge-subheading", "سير أعلام النبلاء — طبقات الذهبي");
+  const siyarIntro = knowledgeElement(
+    "p",
+    "knowledge-intro",
+    "الكتاب مرتب على خمس وثلاثين طبقة من بدء الإسلام إلى سنة ٧٠٠هـ، مع السيرة النبوية وسير الخلفاء الراشدين في أوله. مقسّم على سبعة أجزاء لتسهيل القراءة."
+  );
+  const siyarGrid = knowledgeElement("div", "knowledge-grid");
+
+  SIYAR_PARTS.forEach(part => {
+    const card = knowledgeElement("button", "knowledge-item");
+    card.type = "button";
+    card.style.textAlign = "right";
+    card.style.fontFamily = "inherit";
+    card.append(
+      knowledgeElement("h3", "", part.title),
+      knowledgeElement("p", "", part.subtitle)
+    );
+    card.addEventListener("click", () => {
+      openBook(part.key, 0);
+    });
+    siyarGrid.appendChild(card);
+  });
+
+  container.append(siyarHeading, siyarIntro, siyarGrid);
 }
 
 // ==========================================
@@ -6573,6 +6598,22 @@ const HISTORY_PERIODS = [
   }
 ];
 
+const SIYAR_PARTS = [
+  { key: "siyar-1", file: "books/siyar-1.json", title: "سير أعلام النبلاء ١ — السيرة النبوية والخلفاء والصحابة", subtitle: "السيرة النبوية كاملة، ثم سير الخلفاء الراشدين وكبار الصحابة (حتى ترجمة عويم بن ساعدة بن عائش بن قيس الأنصاري)", author: "الذهبي — سير أعلام النبلاء" },
+  { key: "siyar-2", file: "books/siyar-2.json", title: "سير أعلام النبلاء ٢ — بقية الطبقة الأولى من كبراء التابعين — الطبقة الثالثة من التابعين", subtitle: "التراجم من «قصة سلمان الفارسي  (ع)» إلى «البطال أبو محمد عبد الله»", author: "الذهبي — سير أعلام النبلاء" },
+  { key: "siyar-3", file: "books/siyar-3.json", title: "سير أعلام النبلاء ٣ — الطبقة الرابعة من التابعين — الطبقة التاسعة", subtitle: "التراجم من «قتادة بن دعامة بن قتادة بن عزيز السدوسي  (ع)» إلى «أبو قرة موسى بن طارق الزبيدي  (س)»", author: "الذهبي — سير أعلام النبلاء" },
+  { key: "siyar-4", file: "books/siyar-4.json", title: "سير أعلام النبلاء ٤ — الطبقة الحادية عشرة — الطبقة الخامسة عشرة", subtitle: "التراجم من «الخريبي عبد الله بن داود بن عامر بن ربيع  (خ، 4)» إلى «داود بن علي بن خلف البغدادي الظاهري»", author: "الذهبي — سير أعلام النبلاء" },
+  { key: "siyar-5", file: "books/siyar-5.json", title: "سير أعلام النبلاء ٥ — الطبقة السادسة عشرة — الطبقة الثانية والعشرون", subtitle: "التراجم من «محمد بن داود بن علي الظاهري» إلى «الخطابي أبو سليمان حمد بن محمد بن إبراهيم»", author: "الذهبي — سير أعلام النبلاء" },
+  { key: "siyar-6", file: "books/siyar-6.json", title: "سير أعلام النبلاء ٦ — الطبقة الثالثة والعشرون — الطبقة الثلاثون", subtitle: "التراجم من «ابن مندة أبو عبد الله محمد بن إسحاق بن محمد» إلى «القرطبي أبو بكر يحيى بن سعدون بن تمام»", author: "الذهبي — سير أعلام النبلاء" },
+  { key: "siyar-7", file: "books/siyar-7.json", title: "سير أعلام النبلاء ٧ — الطبقة الحادية والثلاثون — الطبقة الخامسة والثلاثون", subtitle: "التراجم من «البطائحي أبو الحسن علي بن عساكر» إلى «المنصور نور الدين علي ابن المعز أيبك التركي التركماني»", author: "الذهبي — سير أعلام النبلاء" }
+];
+
+SIYAR_PARTS.forEach(part => {
+  if (!LIBRARY_BOOKS.some(book => book.key === part.key)) {
+    LIBRARY_BOOKS.push({ ...part, hidden: true });
+  }
+});
+
 // كل فترة بتتفتح في لوحة القراءة زي أي كتاب، بس مش بتظهر في شبكة المكتبة
 HISTORY_PERIODS.forEach(period => {
   if (!LIBRARY_BOOKS.some(book => book.key === period.key)) {
@@ -6600,6 +6641,7 @@ function buildHistoryTab(container) {
     "فترات على ترتيب «البداية والنهاية» لابن كثير: من خلافة أبي بكر إلى الدول والعصور، وكل فترة بتفتح فصولها سنة بسنة."
   );
 
+  const agesHeading = knowledgeElement("h3", "knowledge-subheading", "العصور والفترات");
   const grid = knowledgeElement("div", "knowledge-grid");
 
   HISTORY_PERIODS.forEach(period => {
