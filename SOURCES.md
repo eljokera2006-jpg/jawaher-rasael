@@ -65,3 +65,22 @@ https://raw.githubusercontent.com/OpenITI/<repo>/master/<path>
 
 - `adhan-full.mp3` — أذان كامل (٢:١٣ دقيقة) من مكتبة islamcan.com: <https://www.islamcan.com/audio/adhan/azan1.mp3>
 - الملف القديم `adhan.mp3` (٧ ثواني، «الله أكبر الله أكبر») سايبه في المستودع لكن الموقع مش بيستخدمه خلاص.
+
+## إضافات ١٦ ديسمبر ٢٠٢٦ (المكتبة + العقيدة)
+
+| الكتاب في الموقع | الملف الأصلي في OpenITI |
+| --- | --- |
+| `books/qahtani.json` | `data/0378IbnSalihQahtani/0378IbnSalihQahtani.QasidaNuniyya/...JK001201-ara1` |
+| `books/lumca.json` | `data/0620IbnQudamaMaqdisi/0620IbnQudamaMaqdisi.LumcatIctiqad/...JK000352-ara1` |
+| `books/fawaid.json` | `data/0751IbnQayyimJawziyya/0751IbnQayyimJawziyya.Fawaid/...JK000060-ara1` |
+| `books/badai.json` | `data/0751IbnQayyimJawziyya/0751IbnQayyimJawziyya.BadaicFawaid/...JK000064-ara1` |
+| `books/tabuk.json` | `data/0751IbnQayyimJawziyya/0751IbnQayyimJawziyya.RisalaTabukiyya/...JK000058-ara1` |
+| `books/fawaidh.json` | `data/0751IbnQayyimJawziyya/0751IbnQayyimJawziyya.FawaidHadithiyya/...ShamAY0034405-ara1` |
+| `books/cubudiyya.json` | `data/0728IbnTaymiyya/0728IbnTaymiyya.Cubudiyya/...Shamela0022647-ara1` |
+| `books/iqtida.json` | `data/0728IbnTaymiyya/0728IbnTaymiyya.IqtidaSirat/...JK000367-ara1` |
+
+## فتاوى الموقع (`fatawa/`)
+
+- فتاوى ابن باز: ١٨٬٤٥٠ فتوى من قاعدة بيانات موقع binbaz.org.sa (مستودع `rn0x/binbaz_database`، رخصة MIT) — النصوص منقولة كما هي، وكل فتوى معاها رابطها الأصلي.
+- فتاوى ابن عثيمين: ٥٠٦ فتوى من الموقع الرسمي `binothaimeen.net` (النسخة القديمة `old.binothaimeen.net`)، وكل فتوى معاها رابطها.
+- فتاوى الشيخ صالح الفوزان: لسه — موقعه الرسمي `alfawzan.af.org.sa` بيرجّع «Account Suspended» وقت التجهيز.

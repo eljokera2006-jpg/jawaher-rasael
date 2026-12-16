@@ -3578,6 +3578,48 @@ const LIBRARY_BOOKS = [
     author: "ابن قدامة المقدسي"
   },
   {
+    key: "fawaid",
+    file: "books/fawaid.json",
+    title: "الفوائد",
+    subtitle: "فوائد ولطائف في التفسير والحديث والأصول والسلوك — ابن القيم",
+    author: "ابن القيم"
+  },
+  {
+    key: "badai",
+    file: "books/badai.json",
+    title: "بدائع الفوائد",
+    subtitle: "فوائد واستنباطات علمية ونكات تفسيرية ولغوية — ابن القيم",
+    author: "ابن القيم"
+  },
+  {
+    key: "tabuk",
+    file: "books/tabuk.json",
+    title: "الرسالة التبوكية",
+    subtitle: "في الحث على الجهاد ومقاصد الشريعة — ابن القيم",
+    author: "ابن القيم"
+  },
+  {
+    key: "fawaidh",
+    file: "books/fawaidh.json",
+    title: "الفوائد الحديثية",
+    subtitle: "فوائد ومسائل حديثية — ابن القيم",
+    author: "ابن القيم"
+  },
+  {
+    key: "cubudiyya",
+    file: "books/cubudiyya.json",
+    title: "العبودية",
+    subtitle: "في حقيقة العبودية ومراتبها — شيخ الإسلام ابن تيمية",
+    author: "ابن تيمية"
+  },
+  {
+    key: "iqtida",
+    file: "books/iqtida.json",
+    title: "اقتضاء الصراط المستقيم",
+    subtitle: "في مخالفة أصحاب الجحيم والنهي عن التشبه — شيخ الإسلام ابن تيمية",
+    author: "ابن تيمية"
+  },
+  {
     key: "riyad",
     file: "books/riyad.json",
     title: "رياض الصالحين",
