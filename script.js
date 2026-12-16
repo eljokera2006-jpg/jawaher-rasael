@@ -434,27 +434,145 @@ buildAdhkar();
 // 7) تحميل القرآن الكريم
 // ==========================================
 
+// أسماء السور محفوظة جوه السكربت عشان قائمة الاختيار تظهر فورًا بدون تحميل نص القرآن
+const SURAH_NAMES = [
+  "سُورَةُ ٱلْفَاتِحَةِ",
+  "سُورَةُ البَقَرَةِ",
+  "سُورَةُ آلِ عِمۡرَانَ",
+  "سُورَةُ النِّسَاءِ",
+  "سُورَةُ المَائـِدَةِ",
+  "سُورَةُ الأَنۡعَامِ",
+  "سُورَةُ الأَعۡرَافِ",
+  "سُورَةُ الأَنفَالِ",
+  "سُورَةُ التَّوۡبَةِ",
+  "سُورَةُ يُونُسَ",
+  "سُورَةُ هُودٍ",
+  "سُورَةُ يُوسُفَ",
+  "سُورَةُ الرَّعۡدِ",
+  "سُورَةُ إِبۡرَاهِيمَ",
+  "سُورَةُ الحِجۡرِ",
+  "سُورَةُ النَّحۡلِ",
+  "سُورَةُ الإِسۡرَاءِ",
+  "سُورَةُ الكَهۡفِ",
+  "سُورَةُ مَرۡيَمَ",
+  "سُورَةُ طه",
+  "سُورَةُ الأَنبِيَاءِ",
+  "سُورَةُ الحَجِّ",
+  "سُورَةُ المُؤۡمِنُونَ",
+  "سُورَةُ النُّورِ",
+  "سُورَةُ الفُرۡقَانِ",
+  "سُورَةُ الشُّعَرَاءِ",
+  "سُورَةُ النَّمۡلِ",
+  "سُورَةُ القَصَصِ",
+  "سُورَةُ العَنكَبُوتِ",
+  "سُورَةُ الرُّومِ",
+  "سُورَةُ لُقۡمَانَ",
+  "سُورَةُ السَّجۡدَةِ",
+  "سُورَةُ الأَحۡزَابِ",
+  "سُورَةُ سَبَإٍ",
+  "سُورَةُ فَاطِرٍ",
+  "سُورَةُ يسٓ",
+  "سُورَةُ الصَّافَّاتِ",
+  "سُورَةُ صٓ",
+  "سُورَةُ الزُّمَرِ",
+  "سُورَةُ غَافِرٍ",
+  "سُورَةُ فُصِّلَتۡ",
+  "سُورَةُ الشُّورَىٰ",
+  "سُورَةُ الزُّخۡرُفِ",
+  "سُورَةُ الدُّخَانِ",
+  "سُورَةُ الجَاثِيَةِ",
+  "سُورَةُ الأَحۡقَافِ",
+  "سُورَةُ مُحَمَّدٍ",
+  "سُورَةُ الفَتۡحِ",
+  "سُورَةُ الحُجُرَاتِ",
+  "سُورَةُ قٓ",
+  "سُورَةُ الذَّارِيَاتِ",
+  "سُورَةُ الطُّورِ",
+  "سُورَةُ النَّجۡمِ",
+  "سُورَةُ القَمَرِ",
+  "سُورَةُ الرَّحۡمَٰن",
+  "سُورَةُ الوَاقِعَةِ",
+  "سُورَةُ الحَدِيدِ",
+  "سُورَةُ المُجَادلَةِ",
+  "سُورَةُ الحَشۡرِ",
+  "سُورَةُ المُمۡتَحنَةِ",
+  "سُورَةُ الصَّفِّ",
+  "سُورَةُ الجُمُعَةِ",
+  "سُورَةُ المُنَافِقُونَ",
+  "سُورَةُ التَّغَابُنِ",
+  "سُورَةُ الطَّلَاقِ",
+  "سُورَةُ التَّحۡرِيمِ",
+  "سُورَةُ المُلۡكِ",
+  "سُورَةُ القَلَمِ",
+  "سُورَةُ الحَاقَّةِ",
+  "سُورَةُ المَعَارِجِ",
+  "سُورَةُ نُوحٍ",
+  "سُورَةُ الجِنِّ",
+  "سُورَةُ المُزَّمِّلِ",
+  "سُورَةُ المُدَّثِّرِ",
+  "سُورَةُ القِيَامَةِ",
+  "سُورَةُ الإِنسَانِ",
+  "سُورَةُ المُرۡسَلَاتِ",
+  "سُورَةُ النَّبَإِ",
+  "سُورَةُ النَّازِعَاتِ",
+  "سُورَةُ عَبَسَ",
+  "سُورَةُ التَّكۡوِيرِ",
+  "سُورَةُ الانفِطَارِ",
+  "سُورَةُ المُطَفِّفِينَ",
+  "سُورَةُ الانشِقَاقِ",
+  "سُورَةُ البُرُوجِ",
+  "سُورَةُ الطَّارِقِ",
+  "سُورَةُ الأَعۡلَىٰ",
+  "سُورَةُ الغَاشِيَةِ",
+  "سُورَةُ الفَجۡرِ",
+  "سُورَةُ البَلَدِ",
+  "سُورَةُ الشَّمۡسِ",
+  "سُورَةُ اللَّيۡلِ",
+  "سُورَةُ الضُّحَىٰ",
+  "سُورَةُ الشَّرۡحِ",
+  "سُورَةُ التِّينِ",
+  "سُورَةُ العَلَقِ",
+  "سُورَةُ القَدۡرِ",
+  "سُورَةُ البَيِّنَةِ",
+  "سُورَةُ الزَّلۡزَلَةِ",
+  "سُورَةُ العَادِيَاتِ",
+  "سُورَةُ القَارِعَةِ",
+  "سُورَةُ التَّكَاثُرِ",
+  "سُورَةُ العَصۡرِ",
+  "سُورَةُ الهُمَزَةِ",
+  "سُورَةُ الفِيلِ",
+  "سُورَةُ قُرَيۡشٍ",
+  "سُورَةُ المَاعُونِ",
+  "سُورَةُ الكَوۡثَرِ",
+  "سُورَةُ الكَافِرُونَ",
+  "سُورَةُ النَّصۡرِ",
+  "سُورَةُ المَسَدِ",
+  "سُورَةُ الإِخۡلَاصِ",
+  "سُورَةُ الفَلَقِ",
+  "سُورَةُ النَّاسِ"
+];
+
+let quranLoad = null;
+
+async function ensureQuranLoaded() {
+  if (allAyahs.length) return true;
+  if (quranLoad) return quranLoad;
+
+  quranLoad = loadQuran().catch(() => {
+    quranLoad = null;
+    return false;
+  });
+
+  return quranLoad;
+}
+
 async function loadQuran() {
   try {
     message(el("searchStatus"), "تحميل قائمة السور...");
 
-    // قائمة السور بقت محفوظة جوه الموقع كمان (بدون نت)
-    let surahList = null;
-    try {
-      const local = await fetchJSON("quran/quran-uthmani.json");
-      surahList = Object.keys(local)
-        .map(number => ({ number: Number(number), name: local[number].name }))
-        .sort((a, b) => a.number - b.number);
-    } catch (offlineError) {
-      surahList = null;
-    }
+    // القائمة من الأسماء المحفوظة جوه السكربت (بدون أي تحميل)
+    const data = { data: SURAH_NAMES.map((name, index) => ({ number: index + 1, name })) };
 
-    if (!surahList) {
-      const remote = await fetchJSON(`${API_QURAN}/surah`);
-      surahList = remote.data.map(surah => ({ number: surah.number, name: surah.name }));
-    }
-
-    const data = { data: surahList };
 
     const surahSelect = el("surahSelect");
     const radioSelect = el("radioSurahSelect");
@@ -851,12 +969,19 @@ function renderAyahs(list) {
 // 10) عرض سورة محددة
 // ==========================================
 
-function showSurah() {
+async function showSurah() {
   const number = Number(el("surahSelect").value);
 
   if (!number) {
     alert("اختر سورة أولًا.");
     return;
+  }
+
+  if (!allAyahs.length) {
+    const box = el("ayatList");
+    if (box) box.innerHTML = '<div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div>';
+    message(el("searchStatus"), "بنجهّز نص السورة...");
+    await ensureQuranLoaded();
   }
 
   const list = allAyahs.filter(
@@ -2788,7 +2913,30 @@ function loadFiqhChapter(item) {
 // 18) تشغيل الموقع
 // ==========================================
 
-loadQuran();
+// قائمة السور بتتملي فورًا من غير أي تحميل — نص القرآن بيتحمّل بس لما تحتاجه
+function initSurahSelects() {
+  const surahSelect = el("surahSelect");
+  const radioSelect = el("radioSurahSelect");
+
+  [surahSelect, radioSelect].forEach(select => {
+    if (!select) return;
+    select.replaceChildren();
+
+    const firstOption = document.createElement("option");
+    firstOption.value = "";
+    firstOption.textContent = "اختر السورة";
+    select.appendChild(firstOption);
+
+    SURAH_NAMES.forEach((name, index) => {
+      const option = document.createElement("option");
+      option.value = String(index + 1);
+      option.textContent = (index + 1) + " - " + name;
+      select.appendChild(option);
+    });
+  });
+}
+
+initSurahSelects();
 
 
 // ==========================================
@@ -3213,6 +3361,10 @@ function showSiteSection(id) {
 
   if (id === "knowledgeSection" && window.ensureKnowledgeLoaded) {
     window.ensureKnowledgeLoaded();
+  }
+
+  if (id === "adhkarSection" && typeof ensureAdhkarLoaded === "function") {
+    ensureAdhkarLoaded();
   }
 
   const column = el("readerCol");
@@ -5817,8 +5969,12 @@ function setupAdhkarTabs() {
     });
 }
 
-setupAdhkarTabs();
-
+let adhkarSetupDone = false;
+function ensureAdhkarLoaded() {
+  if (adhkarSetupDone) return;
+  adhkarSetupDone = true;
+  setupAdhkarTabs();
+}
 
 // ذكر عابر: يظهر لوحده كل دقيقتين ويختفي
 const DHIKR_KEY = "temon_dhikr_reminder_v1";
