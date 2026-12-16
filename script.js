@@ -6572,10 +6572,24 @@ const HISTORY_PERIODS = [
     author: "ابن كثير — البداية والنهاية"
   },
   {
-    key: "hist-umawi",
-    file: "books/hist-umawi.json",
-    title: "بداية الدولة الأموية",
-    subtitle: "من سنة ٤١هـ: خلافة معاوية وحركة التاريخ سنة بسنة",
+    key: "hist-umawi2",
+    file: "books/hist-umawi2.json",
+    title: "الدولة الأموية",
+    subtitle: "سنوات ٤١–١٣١هـ: من خلافة معاوية إلى سقوط الدولة الأموية، سنة بسنة",
+    author: "ابن كثير — البداية والنهاية"
+  },
+  {
+    key: "hist-abbasid",
+    file: "books/hist-abbasid.json",
+    title: "الدولة العباسية",
+    subtitle: "سنوات ١٣٢–٦٥٥هـ: من قيام الدولة العباسية إلى سقوط بغداد، سنة بسنة",
+    author: "ابن كثير — البداية والنهاية"
+  },
+  {
+    key: "hist-late",
+    file: "books/hist-late.json",
+    title: "بعد سقوط بغداد إلى سنة ٧٦٨هـ",
+    subtitle: "سنوات ٦٥٦–٧٦٨هـ: دولة المماليك والغزو المغولي وما بعدهم، سنة بسنة",
     author: "ابن كثير — البداية والنهاية"
   }
 ];
