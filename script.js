@@ -292,9 +292,7 @@ function flipBrand() {
   brand.style.animation = "none";
   void brand.offsetWidth;
 
-  brand.textContent = brandArabic
-    ? "جواهر في رسائل 💎"
-    : "جواهر في رسائل";
+  brand.textContent = "Jawaher Fe Rasaeal";
 
   brand.style.animation = "brandSlide .7s ease";
   brandArabic = !brandArabic;
