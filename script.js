@@ -2301,11 +2301,89 @@ function buildBookTab(container) {
 // عرض «حديث وشرحه»
 // ==========================================
 
+let hadithSubTab = "nawawi";
+
+function hadithSubTabs(container, active) {
+  const row = knowledgeElement("div", "hadith-subtabs");
+  const tabs = [
+    { key: "nawawi", label: "الأربعين النووية" },
+    { key: "sahihayn", label: "البخاري ومسلم" }
+  ];
+
+  tabs.forEach(tab => {
+    const button = knowledgeElement("button", "knowledge-tab", tab.label);
+    button.type = "button";
+    button.classList.toggle("active", tab.key === active);
+    button.addEventListener("click", () => {
+      hadithSubTab = tab.key;
+      buildKnowledge("hadith");
+    });
+    row.appendChild(button);
+  });
+
+  container.appendChild(row);
+}
+
+async function buildSahihaynSharah(container) {
+  const heading = knowledgeElement("h2", "knowledge-heading", "حديث وشرحه: البخاري ومسلم");
+  const intro = knowledgeElement(
+    "p",
+    "knowledge-intro",
+    "أحاديث من الصحيحين ومعها شرحها من «شرح النووي على صحيح مسلم» و«فتح الباري» لابن حجر، منقولًا بنصه. المرحلة الأولى، والحديث الجديد بيتضاف على دفعات."
+  );
+
+  container.append(heading, intro);
+
+  const status = knowledgeElement("p", "knowledge-intro", "جارٍ تحميل الشروح...");
+  container.appendChild(status);
+
+  try {
+    const items = await fetchJSON("hadith/bukhari-muslim.json");
+    status.remove();
+
+    const grid = knowledgeElement("div", "knowledge-grid");
+
+    items.forEach((item, index) => {
+      const card = knowledgeElement("div", "hadith-card");
+
+      const title = knowledgeElement("h3", "", item.matn);
+      const meta = knowledgeElement("p", "hadith-source", item.source + " — " + item.ref);
+
+      const toggle = knowledgeElement("button", "action-btn hadith-toggle", "عرض الشرح");
+      toggle.type = "button";
+
+      const box = knowledgeElement("div", "hadith-sharh");
+      box.hidden = true;
+      box.appendChild(knowledgeElement("p", "hadith-sharh-text", item.sharh));
+      box.appendChild(knowledgeElement("p", "hadith-source", "الشرح: " + item.sharhName));
+
+      toggle.addEventListener("click", () => {
+        box.hidden = !box.hidden;
+        toggle.textContent = box.hidden ? "عرض الشرح" : "إخفاء الشرح";
+      });
+
+      card.append(title, meta, toggle, box);
+      grid.appendChild(card);
+    });
+
+    container.appendChild(grid);
+  } catch (error) {
+    status.textContent = "تعذر تحميل الشروح.";
+  }
+}
+
 function buildHadithSharah(container) {
   currentKnowledgeTab = "hadith";
   currentKnowledgeIndex = 0;
   container.replaceChildren();
   container.scrollTop = 0;
+
+  hadithSubTabs(container, hadithSubTab);
+
+  if (hadithSubTab === "sahihayn") {
+    buildSahihaynSharah(container);
+    return;
+  }
 
   const heading = knowledgeElement("h2", "knowledge-heading", "حديث وشرحه: الأربعين النووية");
   const intro = knowledgeElement(

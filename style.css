@@ -4836,3 +4836,12 @@ body.drawer-open {
   background: linear-gradient(90deg, #d4af37, #f6d365);
   transition: width 0.4s ease;
 }
+
+
+/* تبويبات فرعية لحديث وشرحه */
+.hadith-subtabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 14px;
+}
