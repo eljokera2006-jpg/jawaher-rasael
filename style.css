@@ -660,18 +660,22 @@ aside {
   text-align: center;
   color: var(--gold2);
   font-weight: bold;
-  animation: brandMotion 15s ease-in-out infinite;
+  animation: brandSlide .7s ease;
 }
 
-/* العنوان بيطلع لفوق ويختفي، وبعد وقفة يرجع ينزل — لوب كل ١٥ ثانية */
-@keyframes brandMotion {
-  0%, 50% { transform: translateY(0); opacity: 1; }
-  66%, 84% { transform: translateY(-150%); opacity: 0; }
+/* العنوان الكبير: يطلع لفوق ويختفي، وبعد وقفة ينزل تاني — لوب كل ١٥ ثانية */
+#title {
+  animation: titleFloat 15s ease-in-out infinite;
+}
+
+@keyframes titleFloat {
+  0%, 52% { transform: translateY(0); opacity: 1; }
+  68%, 86% { transform: translateY(-38px); opacity: 0; }
   100% { transform: translateY(0); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ticker-brand { animation: none; }
+  #title { animation: none; }
 }
 
 .ticker {
