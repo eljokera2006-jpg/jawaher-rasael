@@ -1371,7 +1371,10 @@ const RECITERS = [
   { name: "عبدالباسط عبدالصمد", server: "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/", everyayah: "Abdul_Basit_Murattal_192kbps" },
   { name: "ناصر القطامي", server: "https://cdn.mp3quran.net/audio/nasser-qatami/r1/", everyayah: "Nasser_Alqatami_128kbps" },
   { name: "محمد الطبلاوي", server: "https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/", everyayah: "Mohammad_al_Tablaway_128kbps" },
-  { name: "خالد الجليل", server: "https://cdn.mp3quran.net/audio/khalid-jalil/r1/", everyayah: null }
+  { name: "خالد الجليل", server: "https://cdn.mp3quran.net/audio/khalid-jalil/r1/", everyayah: null },
+  { name: "محمد أيوب", server: "https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/", everyayah: null },
+  { name: "فارس عباد", server: "https://cdn.mp3quran.net/audio/fares-abbad/r1/", everyayah: null },
+  { name: "علي الحذيفي", server: "https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/", everyayah: null }
 ];
 
 const FOLLOW_KEY = "temon_follow_mode_v1";
