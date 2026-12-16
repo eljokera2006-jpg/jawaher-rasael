@@ -4673,3 +4673,36 @@ body.drawer-open {
   margin-top: 10px;
   color: var(--gold2);
 }
+
+/* نتايج الفتاوى جوه مستطيل بسكرول جواه بدل ما تاخد الصفحة كلها */
+#fatwaResults {
+  max-height: 58vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 10px 4px 4px;
+  margin-top: 8px;
+  border: 1px solid #493925;
+  border-radius: 14px;
+  background: rgba(20, 16, 11, .55);
+  scrollbar-width: thin;
+  scrollbar-color: #6b5228 transparent;
+}
+
+#fatwaResults::-webkit-scrollbar {
+  width: 8px;
+}
+
+#fatwaResults::-webkit-scrollbar-thumb {
+  background: #6b5228;
+  border-radius: 999px;
+}
+
+#fatwaResults:empty {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  #fatwaResults {
+    max-height: 52vh;
+  }
+}
