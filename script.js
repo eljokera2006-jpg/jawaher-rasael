@@ -6709,8 +6709,17 @@ function bookSourceLine(node) {
 
   if (!title) return "";
 
+  const titleParts = title.split(" — ");
+  const authorParts = author.split(" — ");
+  const authorName = authorParts[0] || "";
+  const workName = authorParts[1] || "";
+  const titleName = titleParts[0] || title;
+
+  let name = titleName;
+  if (workName && !titleName.includes(workName)) name = workName + " — " + titleName;
+
   const parts = [];
-  if (title) parts.push(author ? title + " — " + author : title);
+  if (name) parts.push(authorName ? name + " — " + authorName : name);
 
   if (page && page.includes("/")) {
     const [volume, pageNumber] = page.split("/");
