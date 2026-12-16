@@ -2342,9 +2342,7 @@ async function showKnowledgeDetail(tab, index) {
     knowledgeElement("p", "knowledge-subtitle", chapter.subtitle)
   );
 
-  if (chapter.file && String(chapter.file).startsWith("fiqh/")) {
-    inner.appendChild(creditBlock({ edition: "المغني — مكتبة القاهرة، ١٣٨٨هـ/١٩٦٨م" }));
-  }
+  // ملاحظة المصدر/الطبعة بتظهر في تبويب المكتبة بس، مش جوه كل فصل
 
   const sectionNodes = [];
 
@@ -3998,9 +3996,7 @@ function openBookChapter(key, index, part) {
   const inner = knowledgeElement("div", "reader-inner");
   inner.appendChild(knowledgeElement("h2", "book-chapter-head", section.heading || meta.title));
 
-  if (data.source && /OpenITI/i.test(data.source)) {
-    inner.appendChild(creditBlock(meta));
-  }
+  // بلوك المصدر اتشال من جوه الكتاب (أحمد عايزه يختفي) — السجل موجود في آخر تبويب المكتبة وفي SOURCES.md
 
   (section.paragraphs || []).forEach(paragraph => {
     const isPoetry = (key === "nuniya" || key === "qahtani") && /^\s*\d+[\.\-\)]/.test(paragraph);
