@@ -4616,8 +4616,30 @@ function notifySupported() {
   return "Notification" in window;
 }
 
-function notifyUser(title, body) {
+async function notifyUser(title, body) {
   if (!notifySupported() || Notification.permission !== "granted") return;
+
+  // الإشعار عن طريق عامل الخدمة: بيوصل أحسن في الخلفية وعلى الأندرويد
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      const registration = await navigator.serviceWorker.ready;
+      if (registration && registration.showNotification) {
+        await registration.showNotification(title, {
+          body: body,
+          icon: "photo_2025-04-11_09-19-17.jpg",
+          badge: "photo_2025-04-11_09-19-17.jpg",
+          dir: "rtl",
+          lang: "ar",
+          tag: "jawaher-adhan",
+          renotify: true,
+          data: { url: "./" }
+        });
+        return;
+      }
+    }
+  } catch (error) {
+    // نكمل بالطريقة القديمة
+  }
 
   try {
     new Notification(title, {
@@ -4933,7 +4955,10 @@ function schedulePrayerAlert() {
       return;
     }
 
-    if (!adhanPlayedFor(label)) fireAdhanAlert(label);
+    // لو المتصفح كان موقّف المؤقت في الخلفية، نلحق الصلاة في أول ١٥ دقيقة
+    if (!adhanPlayedFor(label) && Date.now() - when < 15 * 60 * 1000) {
+      fireAdhanAlert(label);
+    }
 
     setTimeout(schedulePrayerAlert, 65000);
   }, delay);
@@ -5021,6 +5046,25 @@ function setupAdhanControls() {
     paintAdhanControls();
   });
 
+  el("adhanNotifyTestBtn")?.addEventListener("click", async () => {
+    if (!notifySupported()) {
+      showSiteAlert("الإشعارات مش متاحة", "المتصفح ده مش بيدعم إشعارات المتصفح.", "🔕");
+      return;
+    }
+
+    if (Notification.permission !== "granted") {
+      const result = await Notification.requestPermission();
+      if (result !== "granted") {
+        showSiteAlert("الإشعارات مقفولة", "لازم تسمح بالإشعارات من إعدادات المتصفح عشان توصلك.", "🔕");
+        return;
+      }
+      writeFlag(ADHAN_NOTIFY_KEY, true);
+      paintAdhanControls();
+    }
+
+    notifyUser("إشعار الأذان شغال ✓", "ده شكل الإشعار اللي هيوصلك في ميعاد كل صلاة.");
+  });
+
   unlock?.addEventListener("click", () => {
     adhanAudio.muted = false;
     writeFlag(ADHAN_UNLOCKED_KEY, true);
@@ -5093,6 +5137,9 @@ setupPrayerNotify();
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") schedulePrayerAlert();
 });
+
+window.addEventListener("pageshow", () => schedulePrayerAlert());
+window.addEventListener("focus", () => schedulePrayerAlert());
 
 setInterval(schedulePrayerAlert, 300000);
 
