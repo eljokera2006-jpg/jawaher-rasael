@@ -6197,7 +6197,9 @@ function fatwaScoreDoc(doc, terms, phrase) {
   let score = 0;
   let matched = 0;
 
-  terms.forEach(group => {
+  terms.forEach((group, position) => {
+    // أول كلمة في السؤال هي موضوعه غالبًا، فبنوزنها أعلى
+    const weight = position === 0 ? 1.6 : 1;
     let hit = 0;
 
     group.forEach(term => {
@@ -6216,7 +6218,7 @@ function fatwaScoreDoc(doc, terms, phrase) {
 
     if (hit > 0) {
       matched += 1;
-      score += hit;
+      score += hit * weight;
     }
   });
 
