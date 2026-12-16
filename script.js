@@ -2302,32 +2302,7 @@ function buildHadithSharah(container) {
     grid.appendChild(card);
   });
 
-  container.append(heading, intro, agesHeading, grid);
-
-  const siyarHeading = knowledgeElement("h3", "knowledge-subheading", "سير أعلام النبلاء — طبقات الذهبي");
-  const siyarIntro = knowledgeElement(
-    "p",
-    "knowledge-intro",
-    "الكتاب مرتب على خمس وثلاثين طبقة من بدء الإسلام إلى سنة ٧٠٠هـ، مع السيرة النبوية وسير الخلفاء الراشدين في أوله. مقسّم على سبعة أجزاء لتسهيل القراءة."
-  );
-  const siyarGrid = knowledgeElement("div", "knowledge-grid");
-
-  SIYAR_PARTS.forEach(part => {
-    const card = knowledgeElement("button", "knowledge-item");
-    card.type = "button";
-    card.style.textAlign = "right";
-    card.style.fontFamily = "inherit";
-    card.append(
-      knowledgeElement("h3", "", part.title),
-      knowledgeElement("p", "", part.subtitle)
-    );
-    card.addEventListener("click", () => {
-      openBook(part.key, 0);
-    });
-    siyarGrid.appendChild(card);
-  });
-
-  container.append(siyarHeading, siyarIntro, siyarGrid);
+  container.append(heading, intro, grid);
 }
 
 // ==========================================
@@ -6662,5 +6637,30 @@ function buildHistoryTab(container) {
     grid.appendChild(card);
   });
 
-  container.append(heading, intro, grid);
+  container.append(heading, intro, agesHeading, grid);
+
+  const siyarHeading = knowledgeElement("h3", "knowledge-subheading", "سير أعلام النبلاء — طبقات الذهبي");
+  const siyarIntro = knowledgeElement(
+    "p",
+    "knowledge-intro",
+    "الكتاب مرتب على خمس وثلاثين طبقة من بدء الإسلام إلى سنة ٧٠٠هـ، مع السيرة النبوية وسير الخلفاء الراشدين في أوله، ومقسّم على سبعة أجزاء."
+  );
+  const siyarGrid = knowledgeElement("div", "knowledge-grid");
+
+  SIYAR_PARTS.forEach(part => {
+    const card = knowledgeElement("button", "knowledge-item");
+    card.type = "button";
+    card.style.textAlign = "right";
+    card.style.fontFamily = "inherit";
+    card.append(
+      knowledgeElement("h3", "", part.title),
+      knowledgeElement("p", "", part.subtitle)
+    );
+    card.addEventListener("click", () => {
+      openBook(part.key, 0);
+    });
+    siyarGrid.appendChild(card);
+  });
+
+  container.append(siyarHeading, siyarIntro, siyarGrid);
 }
