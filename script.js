@@ -2179,6 +2179,11 @@ async function buildKnowledge(tab) {
     return;
   }
 
+  if (tab === "history") {
+    buildHistoryTab(container);
+    return;
+  }
+
   if (!knowledgeData[tab]) {
     container.replaceChildren(
       knowledgeElement("p", "knowledge-intro", "جارٍ تحميل الأبواب...")
@@ -3199,7 +3204,7 @@ function buildSiteSearchIndex() {
 
   const docs = [];
 
-  ["prophets", "fiqh", "aqeedah"].forEach(tab => {
+  ["prophets", "fiqh", "aqeedah", "history"].forEach(tab => {
     const data = knowledgeData[tab];
     if (!data || !Array.isArray(data.items)) return;
 
@@ -3858,7 +3863,7 @@ function renderLibrary() {
 
   grid.replaceChildren();
 
-  LIBRARY_BOOKS.forEach(book => {
+  LIBRARY_BOOKS.filter(book => !book.hidden).forEach(book => {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "book-card";
@@ -6524,3 +6529,96 @@ function setupFatwaTab() {
 }
 
 setupFatwaTab();
+
+
+// ==========================================
+// 28) تبويب «التاريخ الإسلامي»: البداية والنهاية (فترات) وسير أعلام النبلاء
+// ==========================================
+
+const HISTORY_PERIODS = [
+  {
+    key: "hist-bakr",
+    file: "books/hist-bakr.json",
+    title: "خلافة أبي بكر الصديق",
+    subtitle: "سنتا ١١–١٣هـ: بيعة أبي بكر، حروب الردة، جمع القرآن، الفتوحات، ووفاته",
+    author: "ابن كثير — البداية والنهاية"
+  },
+  {
+    key: "hist-omar",
+    file: "books/hist-omar.json",
+    title: "خلافة عمر بن الخطاب",
+    subtitle: "سنتا ١٣–٢٣هـ: الفتوحات الكبرى، الدواوين، التاريخ الهجري، ووفاته",
+    author: "ابن كثير — البداية والنهاية"
+  },
+  {
+    key: "hist-othman",
+    file: "books/hist-othman.json",
+    title: "خلافة عثمان بن عفان",
+    subtitle: "سنتا ٢٣–٣٥هـ: جمع الناس على المصحف، الفتوحات، الفتنة، ووفاته",
+    author: "ابن كثير — البداية والنهاية"
+  },
+  {
+    key: "hist-ali",
+    file: "books/hist-ali.json",
+    title: "خلافة علي بن أبي طالب",
+    subtitle: "سنتا ٣٥–٤٠هـ: الجمل وصفين والنهروان، ووفاته",
+    author: "ابن كثير — البداية والنهاية"
+  },
+  {
+    key: "hist-umawi",
+    file: "books/hist-umawi.json",
+    title: "بداية الدولة الأموية",
+    subtitle: "من سنة ٤١هـ: خلافة معاوية وحركة التاريخ سنة بسنة",
+    author: "ابن كثير — البداية والنهاية"
+  }
+];
+
+// كل فترة بتتفتح في لوحة القراءة زي أي كتاب، بس مش بتظهر في شبكة المكتبة
+HISTORY_PERIODS.forEach(period => {
+  if (!LIBRARY_BOOKS.some(book => book.key === period.key)) {
+    LIBRARY_BOOKS.push({
+      key: period.key,
+      file: period.file,
+      title: period.title,
+      subtitle: period.subtitle,
+      author: period.author,
+      hidden: true
+    });
+  }
+});
+
+function buildHistoryTab(container) {
+  currentKnowledgeTab = "history";
+  currentKnowledgeIndex = 0;
+  container.replaceChildren();
+  container.scrollTop = 0;
+
+  const heading = knowledgeElement("h2", "knowledge-heading", "التاريخ الإسلامي");
+  const intro = knowledgeElement(
+    "p",
+    "knowledge-intro",
+    "فترات على ترتيب «البداية والنهاية» لابن كثير: من خلافة أبي بكر إلى الدول والعصور، وكل فترة بتفتح فصولها سنة بسنة."
+  );
+
+  const grid = knowledgeElement("div", "knowledge-grid");
+
+  HISTORY_PERIODS.forEach(period => {
+    const card = knowledgeElement("button", "knowledge-item");
+    card.type = "button";
+    card.style.textAlign = "right";
+    card.style.fontFamily = "inherit";
+
+    card.append(
+      knowledgeElement("h3", "", period.title),
+      knowledgeElement("p", "", period.subtitle)
+    );
+
+    card.addEventListener("click", () => {
+      openBook(period.key, 0);
+    });
+
+    grid.appendChild(card);
+  });
+
+  container.append(heading, intro, grid);
+}

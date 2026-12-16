@@ -91,3 +91,9 @@ https://raw.githubusercontent.com/OpenITI/<repo>/master/<path>
 | `books/ikhtiyar.json` | `data/0795IbnRajabHanbali/0795IbnRajabHanbali.IkhtiyarUla` |
 | `books/takhwif.json` | `data/0795IbnRajabHanbali/0795IbnRajabHanbali.TakhwifMinNar` |
 | `books/kashf.json` | `data/0795IbnRajabHanbali/0795IbnRajabHanbali.KashfKurba` |
+
+## تبويب التاريخ الإسلامي (١٦ ديسمبر ٢٠٢٦)
+
+- فترات الخلافة الراشدة وبداية الأموية من «البداية والنهاية» لابن كثير، طبعة دار هجر (تحقيق التركي)، من نسخة المكتبة الشاملة: <https://shamela.ws/book/4445>
+- السحب من الصفحات ٥٢٨٦–٦٤٢٠ (سنوات ١١هـ إلى ٤٩هـ). الفصول مقسّمة على سنوات الكتاب نفسه («ثم دخلت سنة ...»)، والفترات على الخلافة.
+- نسخ OpenITI من البداية والنهاية ناقصة (مجلدات متفرقة)، فاتستخدمت نسخة الشاملة الكاملة بدلها.
