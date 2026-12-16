@@ -6937,3 +6937,89 @@ function favoriteRender() {
 
 document.addEventListener("DOMContentLoaded", favoriteRender);
 if (document.readyState !== "loading") favoriteRender();
+
+
+// ==========================================
+// 32) أذكار الوقت: الصباح والمساء تطلع لوحدها
+// ==========================================
+
+const TIME_ADHKAR_KEY = "jawaher_time_adhkar_dismissed";
+
+function timeAdhkarPeriod(hour) {
+  if (hour >= 4 && hour < 11) return "morning";
+  if (hour >= 16 && hour < 21) return "evening";
+  return null;
+}
+
+function timeAdhkarDismissedKey(period) {
+  const now = new Date();
+  return now.toISOString().slice(0, 10) + ":" + period;
+}
+
+function refreshTimeAdhkar(forceHour) {
+  const box = el("timeAdhkar");
+  const text = el("timeAdhkarText");
+  if (!box || !text) return null;
+
+  const hour = typeof forceHour === "number" ? forceHour : new Date().getHours();
+  const period = timeAdhkarPeriod(hour);
+
+  if (!period) {
+    box.hidden = true;
+    return null;
+  }
+
+  let dismissed = "";
+  try {
+    dismissed = localStorage.getItem(TIME_ADHKAR_KEY) || "";
+  } catch (error) {
+    dismissed = "";
+  }
+
+  if (dismissed === timeAdhkarDismissedKey(period)) {
+    box.hidden = true;
+    return period;
+  }
+
+  text.textContent = period === "morning"
+    ? "صباح الخير — دول أذكار الصباح، خد دقيقتين واقرأها."
+    : "المساء قرّب — دول أذكار المساء، خد دقيقتين واقرأها.";
+
+  box.dataset.period = period;
+  box.hidden = false;
+  return period;
+}
+
+const timeAdhkarOpen = el("timeAdhkarOpen");
+if (timeAdhkarOpen) {
+  timeAdhkarOpen.addEventListener("click", () => {
+    showSiteSection("adhkarSection");
+    const tabIndex = (adhkarItems() || []).findIndex(item => (item.title || "").includes("الصباح والمساء"));
+    if (tabIndex >= 0) {
+      adhkarTabIndex = tabIndex;
+      adhkarChapterIndex = null;
+      if (typeof renderAdhkarTabs === "function") renderAdhkarTabs();
+      if (typeof renderAdhkarView === "function") renderAdhkarView();
+    }
+    el("adhkarSection")?.scrollIntoView({ block: "start" });
+  });
+}
+
+const timeAdhkarClose = el("timeAdhkarClose");
+if (timeAdhkarClose) {
+  timeAdhkarClose.addEventListener("click", () => {
+    const box = el("timeAdhkar");
+    const period = box?.dataset.period;
+    if (period) {
+      try {
+        localStorage.setItem(TIME_ADHKAR_KEY, timeAdhkarDismissedKey(period));
+      } catch (error) {
+        console.warn("تعذر حفظ إغلاق أذكار الوقت:", error);
+      }
+    }
+    if (box) box.hidden = true;
+  });
+}
+
+refreshTimeAdhkar();
+setInterval(() => refreshTimeAdhkar(), 15 * 60 * 1000);

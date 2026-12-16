@@ -4760,3 +4760,32 @@ body.drawer-open {
 .favorite-remove {
   min-width: 40px;
 }
+
+
+/* أذكار الوقت */
+.time-adhkar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+  padding: 12px 16px;
+  border: 1px solid #483622;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.12), rgba(0, 0, 0, 0.25));
+}
+
+.time-adhkar-text {
+  flex: 1;
+  min-width: 180px;
+  color: #f3e6c8;
+}
+
+.time-adhkar-close {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0 6px;
+}
