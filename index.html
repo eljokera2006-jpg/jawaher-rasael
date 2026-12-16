@@ -21,7 +21,7 @@
   <meta name="twitter:image" content="https://eljokera2006-jpg.github.io/jawaher-rasael/icons/icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261216z">
+  <link rel="stylesheet" href="style.css?v=20261216aa">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#080808">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -97,6 +97,7 @@
       <button class="index-item" type="button" data-target="knowledgeSection">زاد المسلم</button>
       <button class="index-item" type="button" data-target="librarySection">المكتبة</button>
       <button class="index-item" type="button" data-target="fatwaSection">الفتاوى</button>
+      <button class="index-item" type="button" data-target="favoriteSection">المفضلة</button>
       <button class="index-item" type="button" data-target="contactSection">تواصل معنا</button>
     </nav>
 
@@ -273,6 +274,13 @@
 
     <div class="small library-note">الفتاوى منقولة من المواقع الرسمية للشيوخ، وكل فتوى معاها رابطها الأصلي. لو ملقيتش اللي بتدور عليه، اسأل أهل العلم في بلدك.</div>
   </section>
+<section class="panel library-panel" id="favoriteSection" hidden>
+  <h2>المفضلة</h2>
+  <p class="small">كل اللي حفظته من كتب وفتاوى في مكان واحد. اضغط ☆ جنب أي فصل كتاب أو فتوى وهو هيظهر هنا.</p>
+  <div class="knowledge-grid" id="favoriteList"></div>
+  <p class="small" id="favoriteEmpty">لسه مفيش حاجة محفوظة.</p>
+</section>
+
 <section class="panel contact-panel" id="contactSection" hidden>
   <h2 class="section-title">تواصل معنا</h2>
   <p class="library-intro">لو حبيت تتواصل معانا أو تتابع الجديد، تقدر تلاقينا على تليجرام وانستجرام وفيسبوك.</p>
@@ -456,6 +464,6 @@
   </div>
 </div>
 
-<script src="script.js?v=20261216z"></script>
+<script src="script.js?v=20261216aa"></script>
 </body>
 </html>

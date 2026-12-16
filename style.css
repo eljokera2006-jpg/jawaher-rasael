@@ -4716,3 +4716,47 @@ body.drawer-open {
     max-height: 52vh;
   }
 }
+
+
+/* المفضلة */
+.book-fav-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-start;
+  margin: 6px 0 12px;
+}
+
+.book-fav, .fatwa-fav {
+  min-width: 42px;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 4px 10px;
+}
+
+.book-fav.is-on, .fatwa-fav.is-on {
+  color: #f6d365;
+  border-color: #f6d365;
+}
+
+.book-fav-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.favorite-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: right;
+}
+
+.favorite-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.favorite-remove {
+  min-width: 40px;
+}

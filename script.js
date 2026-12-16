@@ -3105,7 +3105,7 @@ setupVisitorName();
 // تخطيط الأعمدة: فهرس + عمود قراءة + أدوات
 // ==========================================
 
-const SITE_SECTIONS = ["quranSection", "adhkarSection", "hadithSection", "knowledgeSection", "contactSection"];
+const SITE_SECTIONS = ["quranSection", "adhkarSection", "hadithSection", "knowledgeSection", "librarySection", "fatwaSection", "favoriteSection", "contactSection", "prayerSection", "radioSection"];
 
 function isMobileShell() {
   return window.matchMedia("(max-width: 1080px)").matches;
@@ -4134,6 +4134,33 @@ function openBookChapter(key, index, part) {
   inner.appendChild(knowledgeElement("h2", "book-chapter-head", section.heading || meta.title));
 
   // بلوك المصدر اتشال من جوه الكتاب (أحمد عايزه يختفي) — السجل موجود في آخر تبويب المكتبة وفي SOURCES.md
+
+  const favBar = knowledgeElement("div", "book-fav-bar");
+  const favBtn = knowledgeElement("button", "action-btn book-fav", "☆");
+  favBtn.type = "button";
+  favBtn.title = "حفظ الفصل في المفضلة";
+  const favId = key + ":" + currentPart + ":" + safeIndex;
+  const syncFav = () => {
+    const on = favoriteHas("book", favId);
+    favBtn.textContent = on ? "★" : "☆";
+    favBtn.classList.toggle("is-on", on);
+    favBtn.title = on ? "إزالة من المفضلة" : "حفظ الفصل في المفضلة";
+  };
+  favBtn.addEventListener("click", () => {
+    favoriteToggle({
+      type: "book",
+      id: favId,
+      key,
+      part: currentPart,
+      index: safeIndex,
+      title: section.heading || meta.title,
+      sub: meta.title
+    });
+    syncFav();
+  });
+  syncFav();
+  favBar.append(favBtn, knowledgeElement("span", "book-fav-hint", "احفظ الفصل"));
+  inner.appendChild(favBar);
 
   (section.paragraphs || []).forEach((paragraph, paragraphIndex) => {
     const isPoetry = (key === "nuniya" || key === "qahtani") && /^\s*\d+[\.\-\)]/.test(paragraph);
@@ -6443,6 +6470,29 @@ function fatwaRenderResults(hits) {
 
     const snippet = knowledgeElement("p", "fatwa-snippet", fatwaSnippet(doc));
 
+    const favId = "fatwa:" + doc.s + ":" + doc.i;
+    const favBtn = knowledgeElement("button", "action-btn fatwa-fav", "☆");
+    favBtn.type = "button";
+    const syncFatwaFav = () => {
+      const on = favoriteHas("fatwa", favId);
+      favBtn.textContent = on ? "★" : "☆";
+      favBtn.classList.toggle("is-on", on);
+      favBtn.title = on ? "إزالة من المفضلة" : "حفظ الفتوى في المفضلة";
+    };
+    favBtn.addEventListener("click", () => {
+      favoriteToggle({
+        type: "fatwa",
+        id: favId,
+        scholar: doc.s,
+        index: doc.i,
+        title: doc.t,
+        sub: "الشيخ " + fatwaScholarName(doc.s)
+      });
+      syncFatwaFav();
+    });
+    syncFatwaFav();
+    head.append(favBtn);
+
     const toggle = knowledgeElement("button", "action-btn fatwa-open", "اقرأ الفتوى");
     toggle.type = "button";
 
@@ -6788,3 +6838,102 @@ document.addEventListener("copy", event => {
   event.clipboardData.setData("text/plain", selection.toString() + line);
   event.preventDefault();
 });
+
+
+// ==========================================
+// 31) المفضلة: كتب وفتاوى
+// ==========================================
+
+const FAV_KEY = "jawaher_favorites_v1";
+let favorites = [];
+
+try {
+  const stored = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+  if (Array.isArray(stored)) favorites = stored;
+} catch (error) {
+  favorites = [];
+}
+
+function favoriteSave() {
+  try {
+    localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+  } catch (error) {
+    console.warn("تعذر حفظ المفضلة:", error);
+  }
+  favoriteRender();
+}
+
+function favoriteHas(type, id) {
+  return favorites.some(item => item.type === type && item.id === id);
+}
+
+function favoriteToggle(entry) {
+  const index = favorites.findIndex(item => item.type === entry.type && item.id === entry.id);
+
+  if (index >= 0) {
+    favorites.splice(index, 1);
+  } else {
+    favorites.unshift({ ...entry, at: Date.now() });
+  }
+
+  favoriteSave();
+}
+
+function favoriteRemove(id) {
+  favorites = favorites.filter(item => item.id !== id);
+  favoriteSave();
+}
+
+function favoriteOpen(entry) {
+  if (entry.type === "book") {
+    showSiteSection("librarySection");
+    openBook(entry.key, entry.index, entry.part);
+    return;
+  }
+
+  if (entry.type === "fatwa") {
+    showSiteSection("fatwaSection");
+    const input = el("fatwaQuery");
+    if (input) {
+      input.value = entry.title;
+      input.dispatchEvent(new Event("input"));
+    }
+    fatwaActiveScholar = "all";
+    fatwaRunSearch();
+  }
+}
+
+function favoriteRender() {
+  const list = el("favoriteList");
+  if (!list) return;
+
+  list.replaceChildren();
+
+  const empty = el("favoriteEmpty");
+  if (empty) empty.hidden = favorites.length > 0;
+
+  favorites.forEach(entry => {
+    const card = knowledgeElement("div", "knowledge-item favorite-card");
+
+    const title = knowledgeElement("h3", "", entry.title || "");
+    const sub = knowledgeElement("p", "", entry.sub || "");
+
+    const open = knowledgeElement("button", "action-btn", "افتح");
+    open.type = "button";
+    open.addEventListener("click", () => favoriteOpen(entry));
+
+    const remove = knowledgeElement("button", "action-btn favorite-remove", "×");
+    remove.type = "button";
+    remove.title = "إزالة من المفضلة";
+    remove.addEventListener("click", () => favoriteRemove(entry.id));
+
+    const actions = knowledgeElement("div", "favorite-actions");
+    actions.append(open, remove);
+
+    card.append(title, sub, actions);
+    list.appendChild(card);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", favoriteRender);
+if (document.readyState !== "loading") favoriteRender();
