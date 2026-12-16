@@ -1,15 +1,80 @@
-/* Service worker بسيط للموقع: بدون أي كاش.
-   وظيفته الوحيدة إن المتصفح يعتبر الموقع تطبيق قابل للتثبيت،
-   وكل الطلبات بتروح للشبكة زي ما هي عشان التحديثات توصل على طول. */
+/* جواهر في رسائل — عامل الخدمة: الموقع يشتغل بدون نت بعد أول زيارة */
+const CACHE_NAME = "jawaher-offline-v1";
+const CORE_ASSETS = [
+  "./",
+  "./index.html",
+  "./script.js",
+  "./style.css"
+];
 
-self.addEventListener('install', function () {
-  self.skipWaiting();
+self.addEventListener("install", event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.all(
+        CORE_ASSETS.map(url =>
+          cache.add(new Request(url, { cache: "reload" })).catch(() => null)
+        )
+      )
+    ).then(() => self.skipWaiting())
+  );
 });
 
-self.addEventListener('activate', function (event) {
-  event.waitUntil(self.clients.claim());
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))
+    ).then(() => self.clients.claim())
+  );
 });
 
-self.addEventListener('fetch', function () {
-  /* من غير respondWith: المتصفح يكمّل الطلب للشبكة طبيعي، ومفيش أي تخزين. */
+function isAudio(request) {
+  const url = request.url;
+  return request.destination === "audio" ||
+    /\.(mp3|m4a|ogg|wav)(\?|$)/i.test(url) ||
+    /mp3quran|everyayah|islamcan|altilawat/i.test(url);
+}
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  const sameOrigin = url.origin === self.location.origin;
+
+  // الصوت مش بنخزنه: كبير ومش محتاج أوفلاين
+  if (isAudio(request)) return;
+
+  // صفحات الموقع: جرّب النت الأول، ولو مفيش نت هات الصفحة المخزنة
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy)).catch(() => {});
+          return response;
+        })
+        .catch(() => caches.match("./index.html").then(hit => hit || caches.match("./")))
+    );
+    return;
+  }
+
+  if (!sameOrigin) return;
+
+  // باقي ملفات الموقع (نصوص الكتب، الفتاوى، الستايل، السكربت): من الكاش فورًا مع تحديث في الخلفية
+  event.respondWith(
+    caches.match(request).then(cached => {
+      const network = fetch(request)
+        .then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => cached);
+
+      return cached || network;
+    })
+  );
 });
