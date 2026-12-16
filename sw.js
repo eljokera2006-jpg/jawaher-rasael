@@ -1,5 +1,18 @@
 /* جواهر في رسائل — عامل الخدمة: الموقع يشتغل بدون نت بعد أول زيارة */
-const CACHE_NAME = "jawaher-offline-v5";
+const CACHE_NAME = "jawaher-offline-v6";
+
+// مفتاح اختبار: بيخلّي العامل يتصرف كأن النت مقطوع (لاختبار الأوفلاين بجد)
+let offlineTest = false;
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "offline-test") {
+    offlineTest = Boolean(event.data.value);
+  }
+});
+
+function netFetch(request) {
+  if (offlineTest) return Promise.reject(new Error("offline-test"));
+  return netFetch(request);
+}
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -49,13 +62,33 @@ self.addEventListener("fetch", event => {
   // صفحات الموقع: جرّب النت الأول، ولو مفيش نت هات الصفحة المخزنة
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      netFetch(request)
         .then(response => {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy)).catch(() => {});
           return response;
         })
         .catch(() => caches.match("./index.html").then(hit => hit || caches.match("./")))
+    );
+    return;
+  }
+
+  // التفسير بييجي من CDN خارجي: بنخزنه أول ما يتفتح عشان يشتغل بعدها أوفلاين
+  if (/cdn\.jsdelivr\.net\/gh\/spa5k\/tafsir_api/.test(url.href)) {
+    event.respondWith(
+      caches.match(request).then(cached => {
+        const network = netFetch(request)
+          .then(response => {
+            if (response && response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
+            }
+            return response;
+          })
+          .catch(error => cached || Promise.reject(error));
+
+        return cached || network;
+      })
     );
     return;
   }
@@ -67,7 +100,7 @@ self.addEventListener("fetch", event => {
   // ملفات البيانات (الكتب، الشروح، الفتاوى): النت الأول عشان التحديثات تبان فورًا، والكاش لو مفيش نت
   if (isData) {
     event.respondWith(
-      fetch(request)
+      netFetch(request)
         .then(response => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -83,7 +116,7 @@ self.addEventListener("fetch", event => {
   // باقي الملفات (الستايل، السكربت، الصور): من الكاش فورًا مع تحديث في الخلفية
   event.respondWith(
     caches.match(request).then(cached => {
-      const network = fetch(request)
+      const network = netFetch(request)
         .then(response => {
           if (response && response.ok) {
             const copy = response.clone();
