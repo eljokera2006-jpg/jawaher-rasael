@@ -6086,7 +6086,13 @@ const FATWA_SYNONYM_GROUPS = [
   ["يمين", "حلف", "قسم", "كفارة اليمين"],
   ["ماء", "وضوء", "نجاسة", "نجاسه", "بول", "دم"],
   ["بورصة", "تداول", "عملات", "بيتكوين", "ذهب", "فضة"],
-  ["مواريث", "وصايا", "وقف", "أوقاف", "اوقاف"]
+  ["مواريث", "وصايا", "وقف", "أوقاف", "اوقاف"],
+  ["جوال", "هاتف", "موبايل", "تليفون", "جوالة"],
+  ["إنترنت", "انترنت", "سوشيال", "واتساب", "فيسبوك", "تويتر", "تيك توك"],
+  ["بنطال", "سروال", "ملابس", "لباس", "ثياب", "زي"],
+  ["سيارة", "مركبة", "عربية", "تاكسي"],
+  ["سفر", "مطار", "طيران", "تذكرة", "تذكره"],
+  ["مدرسة", "جامعة", "دراسة", "تعليم", "طالب"]
 ];
 
 const FATWA_STOP_WORDS = new Set([
@@ -6105,7 +6111,15 @@ let fatwaSynonymMap = null;
 let fatwaActiveScholar = "all";
 
 function fatwaStripArticle(word) {
-  if (word.length > 3 && word.startsWith("ال")) return word.slice(2);
+  const prefixes = ["بال", "وال", "كال", "فال", "ال", "لل"];
+
+  for (const prefix of prefixes) {
+    if (!word.startsWith(prefix)) continue;
+
+    const rest = word.slice(prefix.length);
+    if (rest.length >= 3) return rest;
+  }
+
   return word;
 }
 
@@ -6190,8 +6204,9 @@ function fatwaScoreDoc(doc, terms, phrase) {
       if (doc.titleTokens.has(term)) hit = Math.max(hit, 3);
       else if (doc.allTokens.has(term)) hit = Math.max(hit, 2);
       else if (term.length > 3) {
+        // بس لو كلمة السؤال هي بداية كلمة أطول في الفتوى (زي «زكاة» و«زكوات»)
         for (const token of doc.allTokens) {
-          if (token.startsWith(term) || term.startsWith(token)) {
+          if (token.length > term.length && token.length - term.length <= 3 && token.startsWith(term)) {
             hit = Math.max(hit, 1);
             break;
           }
