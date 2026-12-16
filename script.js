@@ -288,13 +288,12 @@ function updateDate() {
 
 function flipBrand() {
   const brand = el("tickerBrand");
+  if (!brand) return;
 
-  brand.style.animation = "none";
-  void brand.offsetWidth;
+  brand.textContent = brandArabic
+    ? "جواهر في رسائل"
+    : "Jawaher Fe Rasaeal";
 
-  brand.textContent = "Jawaher Fe Rasaeal";
-
-  brand.style.animation = "brandSlide .7s ease";
   brandArabic = !brandArabic;
 }
 

@@ -652,6 +652,7 @@ aside {
   gap: 16px;
   min-width: 0;
   flex: 1;
+  overflow: hidden;
 }
 
 .ticker-brand {
@@ -659,7 +660,18 @@ aside {
   text-align: center;
   color: var(--gold2);
   font-weight: bold;
-  animation: brandSlide .7s ease;
+  animation: brandMotion 15s ease-in-out infinite;
+}
+
+/* العنوان بيطلع لفوق ويختفي، وبعد وقفة يرجع ينزل — لوب كل ١٥ ثانية */
+@keyframes brandMotion {
+  0%, 50% { transform: translateY(0); opacity: 1; }
+  66%, 84% { transform: translateY(-150%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-brand { animation: none; }
 }
 
 .ticker {
@@ -4656,60 +4668,4 @@ body.drawer-open {
   display: inline-block;
   margin-top: 10px;
   color: var(--gold2);
-}
-
-/* ===== شريط مقولة الأشهر الحرم (زينة متحركة فوق شريط الأذكار) ===== */
-
-.rajab-quote {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 66px;
-  z-index: 19;
-  overflow: hidden;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  border-top: 1px solid #3a2d1a;
-  border-bottom: 1px solid #3a2d1a;
-  background:
-    linear-gradient(90deg, rgba(201, 162, 77, .14), rgba(201, 162, 77, .04) 40%, rgba(201, 162, 77, .14));
-  direction: rtl;
-}
-
-.rajab-quote-track {
-  display: flex;
-  flex-direction: row;
-  width: max-content;
-  will-change: transform;
-  animation: rajabQuote 38s linear infinite;
-}
-
-.rajab-quote-track span {
-  padding: 0 60px;
-  color: var(--gold2);
-  font-size: 15px;
-  white-space: nowrap;
-  letter-spacing: .2px;
-}
-
-.rajab-quote-track span::before,
-.rajab-quote-track span::after {
-  content: "✦";
-  color: #8a6f36;
-  margin: 0 18px;
-}
-
-@keyframes rajabQuote {
-  from { transform: translateX(0); }
-  to { transform: translateX(50%); }
-}
-
-@media (max-width: 1080px) {
-  .rajab-quote { height: 30px; bottom: 60px; }
-  .rajab-quote-track span { font-size: 13px; padding: 0 34px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rajab-quote-track { animation: none; }
 }
