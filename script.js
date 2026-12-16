@@ -438,7 +438,23 @@ async function loadQuran() {
   try {
     message(el("searchStatus"), "تحميل قائمة السور...");
 
-    const data = await fetchJSON(`${API_QURAN}/surah`);
+    // قائمة السور بقت محفوظة جوه الموقع كمان (بدون نت)
+    let surahList = null;
+    try {
+      const local = await fetchJSON("quran/quran-uthmani.json");
+      surahList = Object.keys(local)
+        .map(number => ({ number: Number(number), name: local[number].name }))
+        .sort((a, b) => a.number - b.number);
+    } catch (offlineError) {
+      surahList = null;
+    }
+
+    if (!surahList) {
+      const remote = await fetchJSON(`${API_QURAN}/surah`);
+      surahList = remote.data.map(surah => ({ number: surah.number, name: surah.name }));
+    }
+
+    const data = { data: surahList };
 
     const surahSelect = el("surahSelect");
     const radioSelect = el("radioSurahSelect");
@@ -467,24 +483,49 @@ async function loadQuran() {
       "تحميل نص القرآن لتفعيل البحث..."
     );
 
-    const quran = await fetchJSON(
-      `${API_QURAN}/quran/quran-uthmani`
-    );
+    // نص القرآن بقى محفوظ جوه الموقع، فبيشتغل بدون نت من أول مرة
+    let quran = null;
+    try {
+      quran = await fetchJSON("quran/quran-uthmani.json");
+    } catch (offlineError) {
+      quran = null;
+    }
 
     allAyahs = [];
 
-    quran.data.surahs.forEach(surah => {
-      surah.ayahs.forEach(ayah => {
-        allAyahs.push({
-          ...ayah,
-          surah: {
-            number: surah.number,
-            name: surah.name,
-            englishName: surah.englishName
-          }
+    if (quran) {
+      Object.keys(quran).forEach(number => {
+        const surah = quran[number];
+        surah.ayahs.forEach(ayah => {
+          allAyahs.push({
+            number: ayah.n,
+            text: ayah.t,
+            numberInSurah: ayah.n,
+            surah: {
+              number: Number(number),
+              name: surah.name
+            }
+          });
         });
       });
-    });
+    } else {
+      const remote = await fetchJSON(
+        `${API_QURAN}/quran/quran-uthmani`
+      );
+
+      remote.data.surahs.forEach(surah => {
+        surah.ayahs.forEach(ayah => {
+          allAyahs.push({
+            ...ayah,
+            surah: {
+              number: surah.number,
+              name: surah.name,
+              englishName: surah.englishName
+            }
+          });
+        });
+      });
+    }
 
     message(
       el("searchStatus"),
