@@ -694,6 +694,15 @@ function playAyah(ayah, box, button) {
 function onVerseEnded(event) {
   if (event.currentTarget !== currentAudio) return;
 
+  // الأذان قرّب أو شغال: نقف عند نهاية الآية، وبعد الأذان نرجع من اللي بعدها
+  if (typeof adhanHold !== "undefined" && adhanHold) {
+    const next = nextVerseInfo();
+    verseResumeTarget = next ? { box: next.box, ayah: next.ayah } : null;
+    stopVersePlayback();
+    message(el("radioStatus"), "وقفنا التلاوة عند نهاية الآية عشان الأذان، وهنرجع بعد الأذان.");
+    return;
+  }
+
   if (followMode && activeVerseBox) {
     playNextVerse();
     return;
@@ -1364,7 +1373,8 @@ const RECITERS = [
   { name: "محمود خليل الحصري", server: "https://cdn.mp3quran.net/audio/mahmoud-husary/r5/", everyayah: "Husary_128kbps" },
   { name: "عبدالباسط عبدالصمد", server: "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/", everyayah: "Abdul_Basit_Murattal_192kbps" },
   { name: "ناصر القطامي", server: "https://cdn.mp3quran.net/audio/nasser-qatami/r1/", everyayah: "Nasser_Alqatami_128kbps" },
-  { name: "محمد الطبلاوي", server: "https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/", everyayah: "Mohammad_al_Tablaway_128kbps" }
+  { name: "محمد الطبلاوي", server: "https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/", everyayah: "Mohammad_al_Tablaway_128kbps" },
+  { name: "خالد الجليل", server: "https://cdn.mp3quran.net/audio/khalid-jalil/r1/", everyayah: null }
 ];
 
 const FOLLOW_KEY = "temon_follow_mode_v1";
@@ -3677,10 +3687,6 @@ function creditBlock(meta, extra) {
   const box = document.createElement("div");
   box.className = "book-credit";
 
-  const first = document.createElement("p");
-  first.textContent = "المصدر: " + BOOK_CREDIT.source + ".";
-  box.appendChild(first);
-
   const lines = [];
   if (meta && meta.edition) lines.push("النسخة المطبوعة: " + meta.edition);
   if (extra) lines.push(extra);
@@ -3965,13 +3971,6 @@ function openBookChapter(key, index, part) {
 
   if (data.source && /OpenITI/i.test(data.source)) {
     inner.appendChild(creditBlock(meta));
-  } else if ((data.references || []).length) {
-    const refBox = document.createElement("div");
-    refBox.className = "book-credit";
-    const refLine = document.createElement("p");
-    refLine.textContent = "المصدر: " + data.references.join(" — ");
-    refBox.appendChild(refLine);
-    inner.appendChild(refBox);
   }
 
   (section.paragraphs || []).forEach(paragraph => {
@@ -4474,7 +4473,7 @@ const ADHAN_NOTIFY_KEY = "temon_adhan_notify_v1";
 const ADHAN_UNLOCKED_KEY = "temon_adhan_unlocked_v1";
 const ADHAN_PLAYED_KEY = "temon_adhan_played_v1";
 
-const adhanAudio = new Audio("adhan.mp3");
+const adhanAudio = new Audio("adhan-full.mp3");
 adhanAudio.preload = "none";
 
 let adhanPlaying = false;
@@ -4537,6 +4536,125 @@ function stopAdhan() {
 
   adhanPlaying = false;
   showAdhanStop(false);
+  endAdhanHold();
+}
+
+// ==========================================
+// إيقاف القرآن قبل الأذان والرجوع بعده
+// ==========================================
+// قبل الأذان بـ١٢ ثانية: التلاوة تقف عند نهاية الآية اللي بتتقرا (مش في نصها).
+// وبعد ما الأذان يخلص بـ١٠ ثواني: ترجع من الآية اللي بعدها.
+const ADHAN_PRE_GAP_MS = 12 * 1000;
+const ADHAN_RESUME_GAP_MS = 10 * 1000;
+const ADHAN_HOLD_LIMIT_MS = 6 * 60 * 1000;
+
+let adhanPrepTimer = null;
+let adhanResumeTimer = null;
+let adhanWatchdog = null;
+let adhanHold = false;
+let verseResumeTarget = null;
+let surahPausedForAdhan = false;
+
+function quranIsPlaying() {
+  if (currentAudio && !currentAudio.paused) return true;
+  if (typeof audio !== "undefined" && audio && !audio.paused && !audio.ended) return true;
+  return false;
+}
+
+function beginAdhanHold() {
+  if (adhanHold) return;
+  if (!adhanSoundOn()) return;
+
+  adhanHold = true;
+
+  if (adhanWatchdog) clearTimeout(adhanWatchdog);
+  adhanWatchdog = setTimeout(() => {
+    if (adhanHold) resumeQuranAfterAdhan();
+  }, ADHAN_HOLD_LIMIT_MS);
+
+  if (!quranIsPlaying()) return;
+
+  // تلاوة آية آية: نسيب الآية الحالية تكمّل لآخرها وبعدها نقف
+  if (currentAudio && !currentAudio.paused) {
+    message(el("radioStatus"), "الأذان قرّب — التلاوة هتقف بنهاية الآية الحالية.");
+    return;
+  }
+
+  // تلاوة سورة كاملة: مفيش طريقة نعرف نهاية الآية، فبنوقف على طول ونرجع بعد الأذان
+  if (typeof audio !== "undefined" && audio && !audio.paused) {
+    try { audio.pause(); } catch (error) { /* مش مشكلة */ }
+    surahPausedForAdhan = true;
+    message(el("radioStatus"), "الأذان قرّب — وقفنا التلاوة، وهنرجع بعد الأذان.");
+  }
+}
+
+// مؤقت قبل الأذان ب١٢ ثانية
+function scheduleAdhanHold() {
+  if (adhanPrepTimer) {
+    clearTimeout(adhanPrepTimer);
+    adhanPrepTimer = null;
+  }
+
+  if (!prayerTimings) return;
+
+  const next = nextPrayerTime();
+  if (!next) return;
+
+  const prepDelay = next.at.getTime() - Date.now() - ADHAN_PRE_GAP_MS;
+  if (prepDelay <= 0 || prepDelay > 24 * 3600 * 1000) return;
+
+  adhanPrepTimer = setTimeout(beginAdhanHold, prepDelay);
+}
+
+// بعد الأذان: ١٠ ثواني سكوت وبعدها نرجع للتلاوة
+function endAdhanHold() {
+  if (!adhanHold) return;
+
+  if (adhanResumeTimer) clearTimeout(adhanResumeTimer);
+  adhanResumeTimer = setTimeout(resumeQuranAfterAdhan, ADHAN_RESUME_GAP_MS);
+}
+
+function resumeQuranAfterAdhan() {
+  if (adhanResumeTimer) {
+    clearTimeout(adhanResumeTimer);
+    adhanResumeTimer = null;
+  }
+  if (adhanWatchdog) {
+    clearTimeout(adhanWatchdog);
+    adhanWatchdog = null;
+  }
+
+  const wasHolding = adhanHold;
+  adhanHold = false;
+
+  if (!wasHolding) return;
+
+  if (verseResumeTarget) {
+    const target = verseResumeTarget;
+    verseResumeTarget = null;
+
+    const button = target.box ? target.box.querySelector(".ayah-play-btn") : null;
+
+    if (target.ayah && target.box && button) {
+      message(el("radioStatus"), "خلص الأذان — رجعنا للتلاوة من الآية اللي بعدها.");
+      playAyah(target.ayah, target.box, button);
+      return;
+    }
+  }
+
+  if (surahPausedForAdhan) {
+    surahPausedForAdhan = false;
+
+    if (typeof audio !== "undefined" && audio && playingSurah) {
+      audio.play()
+        .then(() => {
+          message(el("radioStatus"), "خلص الأذان — رجعنا للتلاوة.");
+        })
+        .catch(() => {
+          message(el("radioStatus"), "خلص الأذان — اضغط تشغيل عشان نكمّل التلاوة.");
+        });
+    }
+  }
 }
 
 function paintAdhanControls() {
@@ -4578,6 +4696,7 @@ function playAdhanSound() {
       console.warn("المتصفح منع تشغيل الأذان:", error);
       adhanPlaying = false;
       showAdhanStop(false);
+      endAdhanHold();
 
       const unlock = el("adhanUnlockBtn");
       if (unlock) unlock.hidden = false;
@@ -4590,6 +4709,7 @@ function fireAdhanAlert(label, options) {
   const title = "حان الآن وقت صلاة " + label;
 
   showSiteAlert(title, "الله أكبر. قم للصلاة، وتقبّل الله منك.", "🕌");
+  beginAdhanHold();
   playAdhanSound();
   notifyUser(title, "الله أكبر — قم للصلاة.");
 
@@ -4623,6 +4743,8 @@ function schedulePrayerAlert() {
 
     setTimeout(schedulePrayerAlert, 65000);
   }, delay);
+
+  scheduleAdhanHold();
 }
 
 function setupAdhanControls() {
@@ -4634,6 +4756,7 @@ function setupAdhanControls() {
   adhanAudio.addEventListener("ended", () => {
     adhanPlaying = false;
     showAdhanStop(false);
+    endAdhanHold();
   });
 
   el("siteAlertStop")?.addEventListener("click", stopAdhan);
@@ -4970,6 +5093,8 @@ function supportedReciters() {
 // التبديل بيحصل بين الآيات بس، عشان مفيش آية تتقطع في نصها.
 const ROTATE_MIN_MS = 27 * 60 * 1000;
 const ROTATE_MAX_MS = 33 * 60 * 1000;
+// سكوت قصير بين كل شيخ والشيخ اللي بعده في التبديل التلقائي
+const RECITER_SWITCH_GAP_MS = 5500;
 let reciterSwitchAt = 0;
 
 function scheduleReciterSwitch() {
@@ -5082,13 +5207,35 @@ function playNextVerse() {
   }
 
   // نهاية آية نظيفة: هنا بس نبدّل القارئ، ولو عدّى وقته
-  if (followMode && autoRotate && reciterSwitchDue()) rotateReciter();
+  let switchGap = 0;
+
+  if (followMode && autoRotate && reciterSwitchDue()) {
+    rotateReciter();
+    switchGap = RECITER_SWITCH_GAP_MS;
+  }
 
   const button = nextBox.querySelector(".ayah-play-btn");
   const ayah = (currentAyahs || []).find(item => String(item.number) === nextBox.dataset.globalAyah);
 
   if (!ayah || !button) {
     stopVersePlayback();
+    return;
+  }
+
+  if (switchGap) {
+    // سكوت ٥ ثواني قبل ما الشيخ الجديد يبدأ
+    const myRequest = ++verseRequestId;
+
+    message(
+      el("radioStatus"),
+      "بنبدّل الشيخ — سكوت " + Math.round(switchGap / 1000) + " ثواني وبعدها نكمّل بصوت " + currentReciter.name + "."
+    );
+
+    setTimeout(() => {
+      if (myRequest !== verseRequestId) return;
+      playAyah(ayah, nextBox, button);
+    }, switchGap);
+
     return;
   }
 
@@ -5124,7 +5271,7 @@ function updateFollowHint() {
   }
 
   const rotateNote = autoRotate
-    ? " — والشيخ بيتبدّل كل نص ساعة تقريبًا عند نهاية آية، والسورة بتكمّل من مكانها وللي بعدها."
+    ? " — والشيخ بيتبدّل كل نص ساعة تقريبًا عند نهاية آية، وبين كل شيخ وشيخ ٥ ثواني سكوت، والسورة بتكمّل من مكانها وللي بعدها."
     : "";
 
   hint.textContent = supported
