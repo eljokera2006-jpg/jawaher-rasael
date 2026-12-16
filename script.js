@@ -4094,9 +4094,14 @@ function openBookChapter(key, index, part) {
 
   // بلوك المصدر اتشال من جوه الكتاب (أحمد عايزه يختفي) — السجل موجود في آخر تبويب المكتبة وفي SOURCES.md
 
-  (section.paragraphs || []).forEach(paragraph => {
+  (section.paragraphs || []).forEach((paragraph, paragraphIndex) => {
     const isPoetry = (key === "nuniya" || key === "qahtani") && /^\s*\d+[\.\-\)]/.test(paragraph);
-    inner.appendChild(knowledgeElement("p", isPoetry ? "knowledge-paragraph book-poetry" : "knowledge-paragraph", paragraph));
+    const node = knowledgeElement("p", isPoetry ? "knowledge-paragraph book-poetry" : "knowledge-paragraph", paragraph);
+    // رقم الصفحة بيجي من نسخة الشاملة نفسها (PageVxxPyyy) — مش رقم مزوّر
+    node.dataset.bookTitle = meta.title || "";
+    node.dataset.bookAuthor = meta.author || "";
+    node.dataset.bookPage = (section.pages && section.pages[paragraphIndex]) || "";
+    inner.appendChild(node);
   });
 
   body.replaceChildren(inner);
@@ -6689,3 +6694,47 @@ function buildHistoryTab(container) {
 
   container.append(siyarHeading, siyarIntro, siyarGrid);
 }
+
+
+// ==========================================
+// 29) سطر المصدر لما حد ينسخ نص من كتاب
+// ==========================================
+
+function bookSourceLine(node) {
+  if (!node) return "";
+
+  const title = (node.dataset.bookTitle || "").trim();
+  const author = (node.dataset.bookAuthor || "").trim();
+  const page = (node.dataset.bookPage || "").trim();
+
+  if (!title) return "";
+
+  const parts = [];
+  if (title) parts.push(author ? title + " — " + author : title);
+
+  if (page && page.includes("/")) {
+    const [volume, pageNumber] = page.split("/");
+    parts.push("المجلد " + arNum(volume) + "، صفحة " + arNum(pageNumber));
+  }
+
+  return "\n\n—— المصدر: " + parts.join(" — ") + " ——";
+}
+
+document.addEventListener("copy", event => {
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed) return;
+
+  const body = el("readerBody");
+  if (!body || !body.contains(selection.anchorNode)) return;
+
+  const anchor = selection.anchorNode.nodeType === 1
+    ? selection.anchorNode
+    : selection.anchorNode.parentElement;
+  const paragraph = anchor ? anchor.closest(".knowledge-paragraph") : null;
+
+  const line = bookSourceLine(paragraph);
+  if (!line || !event.clipboardData) return;
+
+  event.clipboardData.setData("text/plain", selection.toString() + line);
+  event.preventDefault();
+});
