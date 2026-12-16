@@ -6356,7 +6356,7 @@ function fatwaScholarName(key) {
   const scholar = (fatwaMetaIndex?.scholars || []).find(item => item.k === key);
   if (scholar) return scholar.name;
 
-  return key === "baz" ? "ابن باز" : key === "uth" ? "ابن عثيمين" : "الشيخ";
+  return key === "baz" ? "ابن باز" : key === "uth" ? "ابن عثيمين" : key === "faw" ? "الفوزان" : "الشيخ";
 }
 
 function fatwaSnippet(doc) {
@@ -6496,7 +6496,8 @@ function fatwaSetupFilters() {
   const options = [
     { key: "all", label: "الكل" },
     { key: "baz", label: "الشيخ ابن باز" },
-    { key: "uth", label: "الشيخ ابن عثيمين" }
+    { key: "uth", label: "الشيخ ابن عثيمين" },
+    { key: "faw", label: "الشيخ الفوزان" }
   ];
 
   box.replaceChildren();
