@@ -1,10 +1,15 @@
 /* جواهر في رسائل — عامل الخدمة: الموقع يشتغل بدون نت بعد أول زيارة */
-const CACHE_NAME = "jawaher-offline-v1";
+const CACHE_NAME = "jawaher-offline-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./script.js",
-  "./style.css"
+  "./style.css",
+  "./manifest.json",
+  "./adhkar.json",
+  "./knowledge.json",
+  "./quran/quran-uthmani.json",
+  "./fatawa/index.json"
 ];
 
 self.addEventListener("install", event => {
