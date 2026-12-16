@@ -3813,19 +3813,8 @@ function setupSiteSearch() {
 
 setupSiteSearch();
 
-// تحميل المحتوى في الخلفية بعد ما الصفحة تخلص (مش بيأخّر فتح الصفحة،
-// وبيسيب المحتوى جاهز لما حد يفتح «زاد المسلم»)
-window.addEventListener("load", () => {
-  const start = () => {
-    if (typeof ensureKnowledgeLoaded === "function") ensureKnowledgeLoaded();
-  };
-
-  if ("requestIdleCallback" in window) {
-    requestIdleCallback(start, { timeout: 6000 });
-  } else {
-    setTimeout(start, 3000);
-  }
-});
+// محتوى «زاد المسلم» (٢.٦ ميجا) بيتحمّل بس لما حد يفتح التاب فعلاً —
+// مفيش تحميل في الخلفية عشان الصفحة تفتح خفيفة على نت الموبايل.
 
 // ==========================================
 // المكتبة: خمسة كتب، كل واحد بيتحمّل لوحده
