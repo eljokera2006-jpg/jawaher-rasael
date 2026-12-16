@@ -7023,3 +7023,139 @@ if (timeAdhkarClose) {
 
 refreshTimeAdhkar();
 setInterval(() => refreshTimeAdhkar(), 15 * 60 * 1000);
+
+
+// ==========================================
+// 33) الورد اليومي وخطة ختم القرآن
+// ==========================================
+
+const WARD_KEY = "jawaher_ward_plan_v1";
+const QURAN_TOTAL_AYAT = 6236;
+let wardPlan = null;
+
+try {
+  wardPlan = JSON.parse(localStorage.getItem(WARD_KEY) || "null");
+} catch (error) {
+  wardPlan = null;
+}
+
+function wardTodayKey() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return now.getFullYear() + "-" + month + "-" + day;
+}
+
+function wardDaysBetween(fromKey, toKey) {
+  const from = new Date(fromKey + "T00:00:00");
+  const to = new Date(toKey + "T00:00:00");
+  return Math.max(0, Math.round((to - from) / 86400000));
+}
+
+function wardSave() {
+  try {
+    localStorage.setItem(WARD_KEY, JSON.stringify(wardPlan));
+  } catch (error) {
+    console.warn("تعذر حفظ خطة الورد:", error);
+  }
+  wardRender();
+}
+
+function wardStartPlan(days) {
+  wardPlan = {
+    start: wardTodayKey(),
+    days: days,
+    target: Math.ceil(QURAN_TOTAL_AYAT / days),
+    read: 0,
+    log: {}
+  };
+  wardSave();
+}
+
+function wardMarkToday() {
+  if (!wardPlan) return;
+
+  const today = wardTodayKey();
+
+  if (wardPlan.log[today]) return;
+
+  const remaining = Math.max(0, QURAN_TOTAL_AYAT - wardPlan.read);
+  const amount = Math.min(wardPlan.target, remaining);
+
+  wardPlan.read += amount;
+  wardPlan.log[today] = amount;
+  wardSave();
+}
+
+function wardRender() {
+  const setup = el("wardSetup");
+  const body = el("wardBody");
+  const intro = el("wardIntro");
+
+  if (!setup || !body) return;
+
+  if (!wardPlan) {
+    setup.hidden = false;
+    body.hidden = true;
+    if (intro) intro.textContent = "اختار خطة الختم، والموقع يحسبلك وردك اليومي والفايت.";
+    return;
+  }
+
+  setup.hidden = true;
+  body.hidden = false;
+
+  const today = wardTodayKey();
+  const daysElapsed = wardDaysBetween(wardPlan.start, today) + 1;
+  const daysWithLog = Object.keys(wardPlan.log || {}).length;
+  const missed = Math.max(0, daysElapsed - daysWithLog - (wardPlan.log[today] ? 0 : 1));
+  const left = Math.max(0, wardPlan.days - daysWithLog);
+  const percent = Math.min(100, Math.round((wardPlan.read / QURAN_TOTAL_AYAT) * 100));
+
+  if (intro) {
+    intro.textContent = "خطتك: ختم القرآن في " + arNum(wardPlan.days) + " يوم، بدأت " + wardPlan.start + ".";
+  }
+
+  const setText = (id, value) => {
+    const node = el(id);
+    if (node) node.textContent = value;
+  };
+
+  setText("wardTarget", arNum(wardPlan.target));
+  setText("wardToday", arNum(wardPlan.log[today] || 0));
+  setText("wardMissed", arNum(missed));
+  setText("wardLeft", arNum(left));
+
+  const bar = el("wardBar");
+  if (bar) bar.style.width = percent + "%";
+
+  const range = el("wardRange");
+  if (range) {
+    range.textContent = "خلصت " + arNum(wardPlan.read) + " آية من " + arNum(QURAN_TOTAL_AYAT) +
+      " (" + arNum(percent) + "٪ من المصحف).";
+  }
+
+  const done = el("wardDone");
+  if (done) {
+    done.disabled = Boolean(wardPlan.log[today]);
+    done.textContent = wardPlan.log[today] ? "خلصت ورد النهاردة ✓" : "خلصت ورد النهاردة";
+  }
+}
+
+el("wardStart")?.addEventListener("click", () => {
+  const days = Number(el("wardDays")?.value) || 30;
+  wardStartPlan(days);
+});
+
+el("wardDone")?.addEventListener("click", wardMarkToday);
+
+el("wardReset")?.addEventListener("click", () => {
+  wardPlan = null;
+  try {
+    localStorage.removeItem(WARD_KEY);
+  } catch (error) {
+    console.warn("تعذر إلغاء الخطة:", error);
+  }
+  wardRender();
+});
+
+wardRender();

@@ -21,7 +21,7 @@
   <meta name="twitter:image" content="https://eljokera2006-jpg.github.io/jawaher-rasael/icons/icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261216ab">
+  <link rel="stylesheet" href="style.css?v=20261216ac">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#080808">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -180,6 +180,36 @@
       <span class="timer-clock" id="timerClock">٠٠:٠٠</span>
       <span class="timer-caption" id="timerCaption"></span>
       <button class="timer-stop" type="button" id="timerStop">إيقاف</button>
+    </div>
+
+    <div class="card ward-card" id="wardCard">
+      <h3>وردك اليومي وختم القرآن</h3>
+      <p class="small" id="wardIntro">اختار خطة الختم، والموقع يحسبلك وردك اليومي والفايت.</p>
+
+      <div class="ward-setup" id="wardSetup">
+        <select id="wardDays" aria-label="خطة الختم">
+          <option value="30">ختم في شهر (٣٠ يوم)</option>
+          <option value="60">ختم في شهرين (٦٠ يوم)</option>
+          <option value="90">ختم في ٣ شهور (٩٠ يوم)</option>
+          <option value="180">ختم في ٦ شهور (١٨٠ يوم)</option>
+        </select>
+        <button class="action-btn" type="button" id="wardStart">ابدأ الخطة</button>
+      </div>
+
+      <div class="ward-body" id="wardBody" hidden>
+        <div class="ward-stats">
+          <div class="ward-stat"><span class="ward-num" id="wardTarget">٠</span><span class="ward-label">آية في اليوم</span></div>
+          <div class="ward-stat"><span class="ward-num" id="wardToday">٠</span><span class="ward-label">آيات النهاردة</span></div>
+          <div class="ward-stat"><span class="ward-num" id="wardMissed">٠</span><span class="ward-label">أيام فايتة</span></div>
+          <div class="ward-stat"><span class="ward-num" id="wardLeft">٠</span><span class="ward-label">يوم للختم</span></div>
+        </div>
+        <div class="ward-progress"><span id="wardBar"></span></div>
+        <p class="small" id="wardRange"></p>
+        <div class="ward-actions">
+          <button class="action-btn" type="button" id="wardDone">خلصت ورد النهاردة</button>
+          <button class="action-btn" type="button" id="wardReset">إلغاء الخطة</button>
+        </div>
+      </div>
     </div>
 
     <div class="ayat-list panel" id="ayatList">
@@ -470,6 +500,6 @@
   </div>
 </div>
 
-<script src="script.js?v=20261216ab"></script>
+<script src="script.js?v=20261216ac"></script>
 </body>
 </html>
