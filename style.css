@@ -4661,7 +4661,11 @@ body.drawer-open {
 /* ===== شريط مقولة الأشهر الحرم (زينة متحركة فوق شريط الأذكار) ===== */
 
 .rajab-quote {
-  position: relative;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 66px;
+  z-index: 19;
   overflow: hidden;
   height: 34px;
   display: flex;
@@ -4702,7 +4706,7 @@ body.drawer-open {
 }
 
 @media (max-width: 1080px) {
-  .rajab-quote { height: 30px; }
+  .rajab-quote { height: 30px; bottom: 60px; }
   .rajab-quote-track span { font-size: 13px; padding: 0 34px; }
 }
 
