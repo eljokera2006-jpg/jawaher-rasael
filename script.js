@@ -1573,9 +1573,24 @@ audio.addEventListener("ended", () => {
   const nextSurah =
     playingSurah >= 114 ? 1 : playingSurah + 1;
 
-  // لو التبديل بين الشيوخ شغال، بنكمّل آية بآية عشان الشيخ يتغيّر
-  // بين الآيات والسورة تكمّل من مكانها
-  if (autoRotate && followMode && startVerseSession(nextSurah)) return;
+  // الشيخ مبيتغيّرش غير لما يخلّص السورة اللي بيقراها، وبعده ٥ ثواني سكوت
+  if (autoRotate) {
+    let gap = 0;
+
+    if (reciterSwitchDue()) {
+      rotateReciter();
+      gap = RECITER_SWITCH_GAP_MS;
+    }
+
+    if (gap) {
+      message(
+        el("radioStatus"),
+        "خلصت السورة — سكوت " + Math.round(gap / 1000) + " ثواني وبعدها نكمّل بصوت " + currentReciter.name + "."
+      );
+      setTimeout(() => playSurah(nextSurah), gap);
+      return;
+    }
+  }
 
   playSurah(nextSurah);
 });
@@ -5199,19 +5214,35 @@ function playNextVerse() {
   const index = boxes.indexOf(activeVerseBox);
   const nextBox = index >= 0 ? boxes[index + 1] : null;
 
-  // نهاية السورة: ننقل للسورة اللي بعدها (لو التبديل التلقائي شغال)
+  // نهاية السورة: هنا بس بنبدّل الشيخ، وبعده ٥ ثواني سكوت قبل السورة الجديدة
   if (!nextBox) {
-    if (followMode && autoRotate && advanceToNextSurah()) return;
+    if (followMode && autoRotate) {
+      let gap = 0;
+
+      if (reciterSwitchDue()) {
+        rotateReciter();
+        gap = RECITER_SWITCH_GAP_MS;
+      }
+
+      const go = () => {
+        if (!advanceToNextSurah()) stopVersePlayback();
+      };
+
+      if (gap) {
+        message(
+          el("radioStatus"),
+          "خلصت السورة — سكوت " + Math.round(gap / 1000) + " ثواني وبعدها نكمّل بصوت " + currentReciter.name + "."
+        );
+        setTimeout(go, gap);
+      } else {
+        go();
+      }
+
+      return;
+    }
+
     stopVersePlayback();
     return;
-  }
-
-  // نهاية آية نظيفة: هنا بس نبدّل القارئ، ولو عدّى وقته
-  let switchGap = 0;
-
-  if (followMode && autoRotate && reciterSwitchDue()) {
-    rotateReciter();
-    switchGap = RECITER_SWITCH_GAP_MS;
   }
 
   const button = nextBox.querySelector(".ayah-play-btn");
@@ -5219,23 +5250,6 @@ function playNextVerse() {
 
   if (!ayah || !button) {
     stopVersePlayback();
-    return;
-  }
-
-  if (switchGap) {
-    // سكوت ٥ ثواني قبل ما الشيخ الجديد يبدأ
-    const myRequest = ++verseRequestId;
-
-    message(
-      el("radioStatus"),
-      "بنبدّل الشيخ — سكوت " + Math.round(switchGap / 1000) + " ثواني وبعدها نكمّل بصوت " + currentReciter.name + "."
-    );
-
-    setTimeout(() => {
-      if (myRequest !== verseRequestId) return;
-      playAyah(ayah, nextBox, button);
-    }, switchGap);
-
     return;
   }
 
@@ -5271,7 +5285,7 @@ function updateFollowHint() {
   }
 
   const rotateNote = autoRotate
-    ? " — والشيخ بيتبدّل كل نص ساعة تقريبًا عند نهاية آية، وبين كل شيخ وشيخ ٥ ثواني سكوت، والسورة بتكمّل من مكانها وللي بعدها."
+    ? " — والشيخ بيتبدّل بعد ما يخلّص السورة اللي بيقراها (مش في وسطها)، وبين كل شيخ وشيخ ٥ ثواني سكوت."
     : "";
 
   hint.textContent = supported
