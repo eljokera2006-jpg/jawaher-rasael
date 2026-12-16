@@ -1,5 +1,5 @@
 /* جواهر في رسائل — عامل الخدمة: الموقع يشتغل بدون نت بعد أول زيارة */
-const CACHE_NAME = "jawaher-offline-v3";
+const CACHE_NAME = "jawaher-offline-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -66,7 +66,25 @@ self.addEventListener("fetch", event => {
 
   if (!sameOrigin) return;
 
-  // باقي ملفات الموقع (نصوص الكتب، الفتاوى، الستايل، السكربت): من الكاش فورًا مع تحديث في الخلفية
+  const isData = /\.json(\?|$)/i.test(url.pathname + url.search);
+
+  // ملفات البيانات (الكتب، الشروح، الفتاوى): النت الأول عشان التحديثات تبان فورًا، والكاش لو مفيش نت
+  if (isData) {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // باقي الملفات (الستايل، السكربت، الصور): من الكاش فورًا مع تحديث في الخلفية
   event.respondWith(
     caches.match(request).then(cached => {
       const network = fetch(request)
