@@ -81,6 +81,7 @@
     <button class="nav-btn nav-extra" data-target="prayerSection" onclick="scrollToSection('prayerSection')">المواقيت</button>
     <button class="nav-btn nav-extra" data-target="knowledgeSection" onclick="scrollToSection('knowledgeSection')">زاد المسلم</button>
     <button class="nav-btn nav-extra" data-target="librarySection" onclick="scrollToSection('librarySection')">المكتبة</button>
+    <button class="nav-btn nav-extra" data-target="fatwaSection" onclick="scrollToSection('fatwaSection')">الفتاوى</button>
     <button class="nav-btn nav-extra" data-target="contactSection" onclick="scrollToSection('contactSection')">تواصل معنا</button>
   </nav>
 </header>
@@ -95,6 +96,7 @@
       <button class="index-item" type="button" data-target="hadithSection">الأحاديث النبوية</button>
       <button class="index-item" type="button" data-target="knowledgeSection">زاد المسلم</button>
       <button class="index-item" type="button" data-target="librarySection">المكتبة</button>
+      <button class="index-item" type="button" data-target="fatwaSection">الفتاوى</button>
       <button class="index-item" type="button" data-target="contactSection">تواصل معنا</button>
     </nav>
 
@@ -243,7 +245,7 @@
   </section>
 <section class="panel library-panel" id="librarySection" hidden>
     <h2 class="section-title">المكتبة</h2>
-    <p class="library-intro">عشرة كتب من تراث أهل العلم. كل كتاب بيتحمّل لوحده أول ما تفتحه، وفيه خانة بحث جوه الكتاب نفسه، وبيتفتح في لوحة القراءة بفهرسه على الجنب.</p>
+    <p class="library-intro">اتناشر كتاب من تراث أهل العلم. كل كتاب بيتحمّل لوحده أول ما تفتحه، وفيه خانة بحث جوه الكتاب نفسه، وبيتفتح في لوحة القراءة بفهرسه على الجنب.</p>
     <div class="continue-reading" id="continueReading" hidden></div>
     <div class="library-grid" id="libraryGrid"></div>
     <div class="small library-note">الكتب كلها من المتون المشهورة، ومصادرها مذكورة في أول كل كتاب.</div>
@@ -253,6 +255,22 @@
       <p>النص اتحوّل لملفات JSON واتقسّم لفصول وأجزاء، وكلام العلماء زي ما هو من غير تعديل. والطبعة اللي النص جاي منها مكتوبة في أول كل كتاب.</p>
       <p>الترخيص بيتأكد لكل ملف على حدة قبل أي استخدام تجاري — مش بننسب ترخيص إصدار معيّن لكل الكتب. <a href="https://github.com/eljokera2006-jpg/jawaher-rasael/blob/main/SOURCES.md" target="_blank" rel="noopener">سجل المصادر والطبعات</a></p>
     </div>
+  </section>
+<section class="panel library-panel" id="fatwaSection" hidden>
+    <h2 class="section-title">الفتاوى</h2>
+    <p class="library-intro">اكتب السؤال اللي في بالك، والموقع بيدوّرلك أقرب الفتاوى من كلام أهل العلم — ولو الكلمة نفسها مش موجودة بيدوّر بالمعنى، مثلًا «السجائر» بيروح لـ«التدخين».</p>
+
+    <div class="fatwa-search">
+      <input type="search" id="fatwaQuery" placeholder="مثال: هل شرب السجائر حرام؟" autocomplete="off">
+      <button class="action-btn" id="fatwaSearchBtn" type="button">ابحث</button>
+    </div>
+
+    <div class="fatwa-filters" id="fatwaFilters"></div>
+
+    <div class="small fatwa-status" id="fatwaStatus"></div>
+    <div id="fatwaResults" aria-live="polite"></div>
+
+    <div class="small library-note">الفتاوى منقولة من المواقع الرسمية للشيوخ، وكل فتوى معاها رابطها الأصلي. لو ملقيتش اللي بتدور عليه، اسأل أهل العلم في بلدك.</div>
   </section>
 <section class="panel contact-panel" id="contactSection" hidden>
   <h2 class="section-title">تواصل معنا</h2>

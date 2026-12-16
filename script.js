@@ -2342,7 +2342,7 @@ async function showKnowledgeDetail(tab, index) {
     knowledgeElement("p", "knowledge-subtitle", chapter.subtitle)
   );
 
-  if (chapter.file) {
+  if (chapter.file && String(chapter.file).startsWith("fiqh/")) {
     inner.appendChild(creditBlock({ edition: "المغني — مكتبة القاهرة، ١٣٨٨هـ/١٩٦٨م" }));
   }
 
@@ -3566,6 +3566,20 @@ const LIBRARY_BOOKS = [
     author: "ابن القيم"
   },
   {
+    key: "qahtani",
+    file: "books/qahtani.json",
+    title: "نونية القحطاني",
+    subtitle: "قصيدة في العقيدة والتوحيد والرد على أهل البدع — ٦٨٣ بيتًا",
+    author: "أبو محمد القحطاني"
+  },
+  {
+    key: "lumca",
+    file: "books/lumca.json",
+    title: "لمعة الاعتقاد",
+    subtitle: "متن في اعتقاد أهل السنة والجماعة — ابن قدامة المقدسي",
+    author: "ابن قدامة المقدسي"
+  },
+  {
     key: "riyad",
     file: "books/riyad.json",
     title: "رياض الصالحين",
@@ -3989,7 +4003,7 @@ function openBookChapter(key, index, part) {
   }
 
   (section.paragraphs || []).forEach(paragraph => {
-    const isPoetry = key === "nuniya" && /^\s*\d+[\.\-\)]/.test(paragraph);
+    const isPoetry = (key === "nuniya" || key === "qahtani") && /^\s*\d+[\.\-\)]/.test(paragraph);
     inner.appendChild(knowledgeElement("p", isPoetry ? "knowledge-paragraph book-poetry" : "knowledge-paragraph", paragraph));
   });
 
@@ -6034,3 +6048,378 @@ setTimeout(paintResumeBars, 1500);
     showInstructions();
   });
 })();
+
+
+// ==========================================
+// 27) تبويب الفتاوى: بحث بالمعنى في فتاوى أهل العلم
+// ==========================================
+
+if (!SITE_SECTIONS.includes("fatwaSection")) SITE_SECTIONS.push("fatwaSection");
+
+const FATWA_DIR = "fatawa/";
+const FATWA_MAX_RESULTS = 12;
+
+// كلمات بنفس المعنى عشان البحث يلاقي الفتوى لو الكلمة نفسها مش مكتوبة
+const FATWA_SYNONYM_GROUPS = [
+  ["سجائر", "سيجارة", "سجارة", "تدخين", "دخان", "شيشة", "معسل", "فيب", "سجائر"],
+  ["مخدرات", "حشيش", "بانجو", "كبتاجون", "ترامادول", "هيروين", "كوكايين"],
+  ["خمر", "مسكر", "شرب", "سكر", "بيرة", "ويسكي"],
+  ["ربا", "فائدة", "فوائد", "بنك", "بنوك", "قرض", "تمويل"],
+  ["زكاة", "زكاه", "صدقة", "صدقه", "تبرع", "تبرعات"],
+  ["صلاة", "صلاه", "فرض", "فريضة", "نافلة", "سنة"],
+  ["وضوء", "طهارة", "طهاره", "غسل", "استنجاء"],
+  ["صيام", "صوم", "صائم", "فطر", "افطار", "سحور", "رمضان"],
+  ["حج", "عمرة", "عمره", "طواف", "إحرام", "احرام"],
+  ["زواج", "نكاح", "خطبة", "خطبه", "عقد", "مهر", "زوج"],
+  ["طلاق", "تطليق", "خلع", "عدة", "عده", "نفقة", "نفقه"],
+  ["ميراث", "ارث", "إرث", "تركة", "تركه", "وصية", "وصيه", "فرائض"],
+  ["موسيقى", "اغاني", "أغاني", "غناء", "معازف", "أناشيد", "اناشيد"],
+  ["تصوير", "صور", "صورة", "صوره", "كاميرا", "فيديو"],
+  ["حجاب", "نقاب", "خمار", "عباءة", "عبايه", "لباس", "ثياب"],
+  ["لحية", "لحيه", "شعر", "حلق", "تقصير"],
+  ["عقيدة", "عقيده", "توحيد", "شرك", "بدعة", "بدعه", "كفر", "إيمان", "ايمان"],
+  ["تأمين", "تامين", "شركة", "اسهم", "أسهم", "بورصة", "استثمار"],
+  ["عمل", "وظيفة", "وظيفه", "راتب", "اجازة", "إجازة", "توظيف"],
+  ["عقيقة", "عقيقه", "ذبح", "أضحية", "اضحية", "هدي", "نسك"],
+  ["عيد", "جمعة", "جمعه", "خطيب", "خطبة الجمعة"],
+  ["جن", "سحر", "حسد", "عين", "رقية", "رقيه", "مس"],
+  ["توبة", "توبه", "استغفار", "ذنب", "ذنوب", "كفارة", "كفاره"],
+  ["والدين", "والد", "والده", "أب", "ام", "بر", "صلة", "صله"],
+  ["جهاد", "قتال", "نفير", "هجرة", "هجره"],
+  ["ميت", "جنازة", "جنازه", "دفن", "قبر", "تعزية"],
+  ["يمين", "حلف", "قسم", "كفارة اليمين"],
+  ["ماء", "وضوء", "نجاسة", "نجاسه", "بول", "دم"],
+  ["بورصة", "تداول", "عملات", "بيتكوين", "ذهب", "فضة"],
+  ["مواريث", "وصايا", "وقف", "أوقاف", "اوقاف"]
+];
+
+const FATWA_STOP_WORDS = new Set([
+  "هل", "ما", "ماذا", "من", "في", "على", "عن", "الى", "إلى", "هو", "هي",
+  "انا", "أنا", "انت", "نحن", "لو", "اذا", "إذا", "ثم", "او", "أو", "و",
+  "يا", "هذا", "هذه", "ذلك", "تلك", "التي", "الذي", "الذين", "ان", "أن",
+  "كان", "كانت", "يكون", "مع", "كل", "بعد", "قبل", "حتى", "قد", "لا", "ما",
+  "شيء", "شي", "حكم", "حكمه", "حكمها", "يجوز", "جائز", "حرام", "حلال"
+]);
+
+let fatwaSearchIndex = null;
+let fatwaSearchLoading = null;
+let fatwaMetaIndex = null;
+let fatwaChunkCache = new Map();
+let fatwaSynonymMap = null;
+let fatwaActiveScholar = "all";
+
+function fatwaStripArticle(word) {
+  if (word.length > 3 && word.startsWith("ال")) return word.slice(2);
+  return word;
+}
+
+function fatwaNormalizeTokens(text) {
+  return normalizeArabic(text)
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter(word => word.length > 1)
+    .map(fatwaStripArticle)
+    .filter(word => word.length > 1);
+}
+
+function fatwaBuildSynonymMap() {
+  const map = new Map();
+
+  FATWA_SYNONYM_GROUPS.forEach(group => {
+    const words = group.map(word => normalizeArabic(word)).filter(Boolean);
+
+    words.forEach(word => {
+      const bucket = map.get(word) || new Set();
+
+      words.forEach(other => bucket.add(other));
+      map.set(word, bucket);
+    });
+  });
+
+  return map;
+}
+
+function fatwaSynonymsFor(word) {
+  if (!fatwaSynonymMap) fatwaSynonymMap = fatwaBuildSynonymMap();
+
+  const bucket = fatwaSynonymMap.get(word);
+  return bucket ? [...bucket] : [];
+}
+
+function fatwaLoadIndex() {
+  if (fatwaSearchIndex) return Promise.resolve(fatwaSearchIndex);
+  if (fatwaSearchLoading) return fatwaSearchLoading;
+
+  fatwaSearchLoading = Promise.all([
+    fetch(FATWA_DIR + "search.json").then(response => response.json()),
+    fetch(FATWA_DIR + "index.json").then(response => response.json()).catch(() => null)
+  ])
+    .then(([search, meta]) => {
+      const docs = search.map(entry => {
+        const titleTokens = new Set(fatwaNormalizeTokens(entry.t));
+        const allTokens = new Set([...titleTokens, ...fatwaNormalizeTokens(entry.q)]);
+
+        return {
+          s: entry.s,
+          i: entry.i,
+          t: entry.t,
+          q: entry.q,
+          titleTokens,
+          allTokens,
+          titleNorm: normalizeArabic(entry.t)
+        };
+      });
+
+      fatwaSearchIndex = docs;
+      fatwaMetaIndex = meta;
+      fatwaSearchLoading = null;
+      return docs;
+    })
+    .catch(error => {
+      fatwaSearchLoading = null;
+      throw error;
+    });
+
+  return fatwaSearchLoading;
+}
+
+function fatwaScoreDoc(doc, terms, phrase) {
+  let score = 0;
+  let matched = 0;
+
+  terms.forEach(group => {
+    let hit = 0;
+
+    group.forEach(term => {
+      if (doc.titleTokens.has(term)) hit = Math.max(hit, 3);
+      else if (doc.allTokens.has(term)) hit = Math.max(hit, 2);
+      else if (term.length > 3) {
+        for (const token of doc.allTokens) {
+          if (token.startsWith(term) || term.startsWith(token)) {
+            hit = Math.max(hit, 1);
+            break;
+          }
+        }
+      }
+    });
+
+    if (hit > 0) {
+      matched += 1;
+      score += hit;
+    }
+  });
+
+  if (!matched) return 0;
+
+  // لو كل كلمات السؤال اتلقت، الفتوى أقرب بكتير
+  score += matched * 4;
+
+  if (phrase && phrase.length > 5 && doc.titleNorm.includes(phrase)) score += 8;
+
+  return score;
+}
+
+function fatwaSearch(query) {
+  const normalized = normalizeArabic(query || "").trim();
+  if (normalized.length < 3) return [];
+
+  const words = normalized.split(/\s+/).filter(word => word.length > 1).map(fatwaStripArticle);
+  const contentWords = words.filter(word => !FATWA_STOP_WORDS.has(word));
+  const baseWords = contentWords.length ? contentWords : words;
+
+  const terms = baseWords.map(word => [word, ...fatwaSynonymsFor(word)]);
+
+  const hits = [];
+
+  fatwaSearchIndex.forEach(doc => {
+    if (fatwaActiveScholar !== "all" && doc.s !== fatwaActiveScholar) return;
+
+    const score = fatwaScoreDoc(doc, terms, normalized);
+    if (score > 0) hits.push({ doc, score });
+  });
+
+  hits.sort((a, b) => b.score - a.score);
+
+  return hits.slice(0, FATWA_MAX_RESULTS);
+}
+
+function fatwaScholarName(key) {
+  const scholar = (fatwaMetaIndex?.scholars || []).find(item => item.k === key);
+  if (scholar) return scholar.name;
+
+  return key === "baz" ? "ابن باز" : key === "uth" ? "ابن عثيمين" : "الشيخ";
+}
+
+function fatwaSnippet(doc) {
+  const text = (doc.q || doc.t || "").replace(/\s+/g, " ").trim();
+  return text.length > 190 ? text.slice(0, 190) + "…" : text;
+}
+
+function fatwaChunkFile(doc) {
+  return doc.s + "-" + Math.floor(doc.i / 1000) + ".json";
+}
+
+async function fatwaLoadEntry(doc) {
+  const file = fatwaChunkFile(doc);
+
+  if (!fatwaChunkCache.has(file)) {
+    const data = await fetch(FATWA_DIR + file).then(response => response.json());
+    fatwaChunkCache.set(file, data);
+  }
+
+  const chunk = fatwaChunkCache.get(file);
+  return chunk[doc.i % 1000] || null;
+}
+
+function fatwaRenderResults(hits) {
+  const box = el("fatwaResults");
+  if (!box) return;
+
+  box.replaceChildren();
+
+  hits.forEach(({ doc }) => {
+    const card = knowledgeElement("div", "fatwa-result");
+
+    const head = knowledgeElement("div", "fatwa-result-head");
+    head.append(
+      knowledgeElement("span", "fatwa-scholar", "الشيخ " + fatwaScholarName(doc.s)),
+      knowledgeElement("h3", "fatwa-title", doc.t)
+    );
+
+    const snippet = knowledgeElement("p", "fatwa-snippet", fatwaSnippet(doc));
+
+    const toggle = knowledgeElement("button", "action-btn fatwa-open", "اقرأ الفتوى");
+    toggle.type = "button";
+
+    const body = knowledgeElement("div", "fatwa-answer");
+    body.hidden = true;
+
+    toggle.addEventListener("click", async () => {
+      if (!body.hidden) {
+        body.hidden = true;
+        toggle.textContent = "اقرأ الفتوى";
+        return;
+      }
+
+      body.hidden = false;
+      toggle.textContent = "إخفاء الفتوى";
+
+      if (body.dataset.loaded === "true") return;
+
+      body.textContent = "جارٍ تحميل الفتوى...";
+
+      try {
+        const entry = await fatwaLoadEntry(doc);
+
+        if (!entry) {
+          body.textContent = "تعذر تحميل نص الفتوى. جرّب تاني.";
+          return;
+        }
+
+        body.replaceChildren();
+
+        if (entry.q && entry.q !== doc.t) {
+          body.appendChild(knowledgeElement("p", "fatwa-question", "السؤال: " + entry.q));
+        }
+
+        body.appendChild(knowledgeElement("p", "fatwa-text", entry.a));
+
+        if (entry.l) {
+          const link = document.createElement("a");
+          link.href = entry.l;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.className = "fatwa-link";
+          link.textContent = "الفتوى على الموقع الرسمي";
+          body.appendChild(link);
+        }
+
+        body.dataset.loaded = "true";
+      } catch (error) {
+        console.warn("تعذر تحميل الفتوى:", error);
+        body.textContent = "تعذر تحميل نص الفتوى. جرّب تاني.";
+      }
+    });
+
+    card.append(head, snippet, toggle, body);
+    box.appendChild(card);
+  });
+}
+
+async function fatwaRunSearch() {
+  const input = el("fatwaQuery");
+  const status = el("fatwaStatus");
+  const results = el("fatwaResults");
+  if (!input || !results) return;
+
+  const query = input.value.trim();
+
+  if (query.length < 3) {
+    message(status, "اكتب سؤال كامل شوية عشان نلاقي أقرب فتوى.");
+    return;
+  }
+
+  message(status, "بندوّر...");
+  results.replaceChildren();
+
+  try {
+    await fatwaLoadIndex();
+  } catch (error) {
+    message(status, "تعذر تحميل قاعدة الفتاوى. اتأكد من النت وجرّب تاني.");
+    return;
+  }
+
+  const hits = fatwaSearch(query);
+
+  if (!hits.length) {
+    message(status, "مفيش فتوى قريبة من السؤال ده. جرّب كلمات تانية، أو اسأل أهل العلم في بلدك.");
+    return;
+  }
+
+  message(status, "أقرب " + hits.length + " فتوى للسؤال اللي كتبته:");
+  fatwaRenderResults(hits);
+}
+
+function fatwaSetupFilters() {
+  const box = el("fatwaFilters");
+  if (!box) return;
+
+  const options = [
+    { key: "all", label: "الكل" },
+    { key: "baz", label: "الشيخ ابن باز" },
+    { key: "uth", label: "الشيخ ابن عثيمين" }
+  ];
+
+  box.replaceChildren();
+
+  options.forEach(option => {
+    const button = knowledgeElement("button", "fatwa-chip", option.label);
+    button.type = "button";
+    button.classList.toggle("is-on", option.key === fatwaActiveScholar);
+
+    button.addEventListener("click", () => {
+      fatwaActiveScholar = option.key;
+      box.querySelectorAll(".fatwa-chip").forEach(chip => chip.classList.remove("is-on"));
+      button.classList.add("is-on");
+
+      if (el("fatwaQuery")?.value.trim().length >= 3) fatwaRunSearch();
+    });
+
+    box.appendChild(button);
+  });
+}
+
+function setupFatwaTab() {
+  fatwaSetupFilters();
+
+  el("fatwaSearchBtn")?.addEventListener("click", fatwaRunSearch);
+
+  el("fatwaQuery")?.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      fatwaRunSearch();
+    }
+  });
+}
+
+setupFatwaTab();
