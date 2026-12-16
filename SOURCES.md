@@ -84,3 +84,4 @@ https://raw.githubusercontent.com/OpenITI/<repo>/master/<path>
 - فتاوى ابن باز: ١٨٬٤٥٠ فتوى من قاعدة بيانات موقع binbaz.org.sa (مستودع `rn0x/binbaz_database`، رخصة MIT) — النصوص منقولة كما هي، وكل فتوى معاها رابطها الأصلي.
 - فتاوى ابن عثيمين: ٥٠٦ فتوى من الموقع الرسمي `binothaimeen.net` (النسخة القديمة `old.binothaimeen.net`)، وكل فتوى معاها رابطها.
 - فتاوى الشيخ صالح الفوزان: لسه — موقعه الرسمي `alfawzan.af.org.sa` بيرجّع «Account Suspended» وقت التجهيز.
+| `books/minhaj.json` | `data/0728IbnTaymiyya/0728IbnTaymiyya.MinhajSunna/...JK000365-ara1` |

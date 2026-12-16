@@ -3620,6 +3620,13 @@ const LIBRARY_BOOKS = [
     author: "ابن تيمية"
   },
   {
+    key: "minhaj",
+    file: "books/minhaj.json",
+    title: "منهاج السنة النبوية",
+    subtitle: "في الرد على الرافضة والقدرية والجهمية وتقرير مذهب أهل السنة — ابن تيمية",
+    author: "شيخ الإسلام ابن تيمية"
+  },
+  {
     key: "riyad",
     file: "books/riyad.json",
     title: "رياض الصالحين",
