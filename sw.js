@@ -1,5 +1,5 @@
 /* جواهر في رسائل — عامل الخدمة: الموقع يشتغل بدون نت بعد أول زيارة */
-const CACHE_NAME = "jawaher-offline-v8";
+const CACHE_NAME = "jawaher-offline-v9";
 
 // مفتاح اختبار: بيخلّي العامل يتصرف كأن النت مقطوع (لاختبار الأوفلاين بجد)
 let offlineTest = false;
@@ -58,6 +58,12 @@ self.addEventListener("fetch", event => {
 
   // الصوت مش بنخزنه: كبير ومش محتاج أوفلاين
   if (isAudio(request)) return;
+
+  // صفحات تانية تحت نفس النطاق (زي /db/) مالهاش علاقة بالموقع: نسيبها للشبكة عادي
+  const appRoot = new URL("./", self.location).pathname;
+  if (request.mode === "navigate" && url.pathname !== appRoot && url.pathname !== appRoot + "index.html") {
+    return;
+  }
 
   // صفحات الموقع: جرّب النت الأول، ولو مفيش نت هات الصفحة المخزنة
   if (request.mode === "navigate") {

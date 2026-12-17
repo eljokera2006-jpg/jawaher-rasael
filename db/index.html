@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قواعد البيانات — أسئلة وأجوبة</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#f6f4ef;--card:#fff;--ink:#17222b;--muted:#5d6f7a;--line:#e4ddd1;--accent:#0f766e;--accent2:#1e3a8a;
+}
+@media (prefers-color-scheme: dark){
+ :root{--bg:#0f1519;--card:#161f26;--ink:#e8eef2;--muted:#9fb0ba;--line:#26323b;--accent:#2dd4bf;--accent2:#93b4ff}
+}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Segoe UI","Noto Naskh Arabic","Traditional Arabic",Tahoma,Arial,sans-serif;
+ font-size:17px;line-height:1.9;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
+ box-shadow:0 2px 14px rgba(0,0,0,.05);padding:14px 16px 10px}
+.h1{font-size:20px;font-weight:800;margin:0 0 2px}
+.sub{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#q{flex:1 1 180px;min-width:0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);
+ background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+#q:focus{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+ background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;font-family:inherit}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+main{max-width:860px;margin:0 auto;padding:18px 14px 70px}
+.sec{margin-bottom:30px;scroll-margin-top:150px}
+.shead{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.badge{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--accent);
+ color:#fff;letter-spacing:.2px}
+.sec:nth-child(even) .badge{background:var(--accent2)}
+.shead h2{font-size:19px;margin:0;font-weight:800}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.q h3{margin:0 0 8px;font-size:17px;font-weight:800;line-height:1.7;display:flex;gap:9px;align-items:flex-start}
+.q h3 .n{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--bg);border:1px solid var(--line);
+ display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);margin-top:3px}
+.a{color:var(--ink)}
+.a p{margin:0 0 6px}
+.a ul{margin:4px 0 0;padding-right:20px}
+.a li{margin-bottom:4px}
+.a li::marker{color:var(--accent)}
+.q.empty p{color:var(--muted);margin:0;font-size:15px}
+mark{background:#ffe27a;color:#1a1a1a;border-radius:3px;padding:0 2px}
+@media (prefers-color-scheme: dark){mark{background:#7a6a1f;color:#fff}}
+.hide{display:none}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 40px}
+@media print{
+ header{position:static;box-shadow:none}
+ .chips,#q{display:none}
+ .q{break-inside:avoid;border-color:#ccc}
+ body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="h1">قواعد البيانات — أسئلة وأجوبة</h1>
+  <p class="sub">31 سؤال مقالي · من الفصل الأول لحد Access</p>
+  <div class="bar"><input id="q" type="search" placeholder="دوّر على سؤال أو كلمة…" autocomplete="off"></div>
+  <div class="chips" id="chips"></div>
+</header>
+<main id="main">
+<section class="sec" id="s1" data-name="الفصل الأول"><div class="shead"><span class="badge">الفصل الأول</span><h2>أساسيات قواعد البيانات</h2></div><article class="q"><h3><span class="n">1</span>عرّف قاعدة البيانات واذكر أهم أهداف استخدامها.</h3><div class="a"><p>قاعدة البيانات هي مجموعة منظمة ومترابطة من البيانات تُخزن إلكترونيًا لتسهيل إدارتها واستخدامها، وتهدف إلى تقليل تكرار البيانات، وتحسين دقتها، وتسهيل البحث والاسترجاع والتحديث، ومشاركة البيانات وحمايتها.</p></div></article><article class="q"><h3><span class="n">2</span>وضّح الفرق بين البيانات والمعلومات.</h3><div class="a"><p>البيانات هي حقائق خام مثل الأسماء والأرقام والتواريخ، أما المعلومات فهي بيانات تمت معالجتها وتنظيمها فأصبحت ذات معنى ويمكن الاستفادة منها في اتخاذ القرار.</p></div></article><article class="q"><h3><span class="n">3</span>اذكر مكونات نظام قواعد البيانات.</h3><div class="a"><p>تتكون منظومة قواعد البيانات من:</p><ul><li>الأجهزة والمكونات المادية Hardware.</li><li>البرمجيات Software.</li><li>البيانات Data.</li><li>الإجراءات Procedures.</li><li>المستخدمون Users.</li><li>مسؤول قاعدة البيانات DBA.</li><li>نظام إدارة قواعد البيانات DBMS.</li></ul></div></article><article class="q"><h3><span class="n">4</span>ما المقصود بـ DBMS؟ واذكر وظائفه.</h3><div class="a"><p>DBMS هو اختصار Database Management System، ويعني نظام إدارة قواعد البيانات، وهو برنامج يتيح إنشاء قواعد البيانات وتنظيمها والتعامل معها.</p><ul><li>وظائفه:</li><li>تعريف البيانات وإنشاء الجداول.</li><li>إضافة البيانات وتعديلها وحذفها والاستعلام عنها.</li><li>إدارة صلاحيات المستخدمين.</li><li>الحفاظ على تكامل البيانات.</li><li>النسخ الاحتياطي واستعادة البيانات.</li></ul></div></article></section>
+<section class="sec" id="s2" data-name="الفصل الثاني"><div class="shead"><span class="badge">الفصل الثاني</span><h2>متطلبات المنظمة ونماذج البيانات</h2></div><article class="q empty"><p>مفيش أسئلة مقالية مباشرة من الفصل ده في المراجعة.</p></article></section>
+<section class="sec" id="s3" data-name="الفصل الثالث"><div class="shead"><span class="badge">الفصل الثالث</span><h2>تصميم قواعد البيانات والجداول والعلاقات</h2></div><article class="q"><h3><span class="n">1</span>ما المقصود بالجدول والسجل والحقل؟</h3><div class="a"><p>الجدول Table: مجموعة من البيانات المنظمة التي تخص كيانًا معينًا.</p><ul><li>السجل Record: صف يمثل عنصرًا واحدًا داخل الجدول.</li><li>الحقل Field: عمود يمثل صفة محددة مثل الاسم أو الرقم.</li></ul></div></article><article class="q"><h3><span class="n">2</span>اشرح المفتاح الأساسي Primary Key مع مثال.</h3><div class="a"><p>المفتاح الأساسي هو حقل أو مجموعة حقول تُستخدم لتمييز كل سجل داخل الجدول تمييزًا فريدًا، ولا يسمح بتكرار قيمته أو تركها فارغة NULL.</p><ul><li>مثال: رقم الطالب StudentID في جدول الطلاب.</li></ul></div></article><article class="q"><h3><span class="n">3</span>اشرح المفتاح الأجنبي Foreign Key وأهميته.</h3><div class="a"><p>المفتاح الأجنبي هو حقل في جدول يشير إلى المفتاح الأساسي في جدول آخر، ويُستخدم لربط الجداول وتحقيق التكامل المرجعي.</p><ul><li>مثال: حقل DepartmentID في جدول الطلاب يشير إلى DepartmentID في جدول الأقسام.</li></ul></div></article><article class="q"><h3><span class="n">4</span>قارن بين أنواع العلاقات في قواعد البيانات.</h3><div class="a"><p>علاقة واحد لواحد (1:1): كل سجل في الجدول الأول يرتبط بسجل واحد فقط في الجدول الثاني.</p><ul><li>علاقة واحد لمتعدد (1:N): سجل واحد في الجدول الأول يرتبط بعدة سجلات في الجدول الثاني.</li><li>علاقة متعدد لمتعدد (M:N): عدة سجلات من الجدول الأول ترتبط بعدة سجلات من الجدول الثاني، وغالبًا تُنفذ باستخدام جدول وسيط.</li></ul></div></article><article class="q"><h3><span class="n">5</span>ما المقصود بالفهرس Index؟ وما فائدته؟</h3><div class="a"><p>الفهرس هو بنية تساعد نظام إدارة قواعد البيانات على الوصول إلى السجلات بسرعة، خاصة عند البحث والترتيب، وقد يستهلك مساحة تخزينية إضافية ويجعل عمليات التعديل أبطأ قليلًا بسبب الحاجة إلى تحديث الفهرس.</p></div></article><article class="q"><h3><span class="n">6</span>وضّح أهمية النسخ الاحتياطي Backup والاستعادة Restore.</h3><div class="a"><p>Backup: هو إنشاء نسخة احتياطية من البيانات لحمايتها من الفقد أو التلف.</p><ul><li>Restore: هي عملية استعادة البيانات من النسخة الاحتياطية عند حدوث مشكلة أو فقد للبيانات.</li></ul></div></article><article class="q"><h3><span class="n">7</span>اذكر وسائل حماية قواعد البيانات.</h3><div class="a"><p>تحديد صلاحيات المستخدمين.</p><ul><li>استخدام كلمات مرور قوية.</li><li>تشفير البيانات عند الحاجة.</li><li>تحديث البرامج باستمرار.</li><li>مراقبة عمليات الدخول.</li><li>إجراء نسخ احتياطي منتظم.</li></ul></div></article><article class="q"><h3><span class="n">8</span>ما المقصود بالتكامل المرجعي Referential Integrity؟</h3><div class="a"><p>التكامل المرجعي هو ضمان صحة العلاقات بين الجداول، بحيث لا يشير المفتاح الأجنبي إلى سجل غير موجود في الجدول المرتبط، مع تطبيق قواعد مناسبة عند الحذف أو التعديل.</p></div></article><article class="q"><h3><span class="n">9</span>لماذا نستخدم المفتاح الأساسي؟</h3><div class="a"><p>لتمييز كل سجل داخل الجدول ومنع تكرار قيمة المفتاح أو تركها فارغة.</p></div></article><article class="q"><h3><span class="n">10</span>ما فائدة ربط الجداول؟</h3><div class="a"><p>تقليل تكرار البيانات وتحقيق الترابط والاتساق بين الجداول.</p></div></article><article class="q"><h3><span class="n">11</span>لماذا نستخدم الفهارس؟</h3><div class="a"><p>لتسريع البحث والوصول إلى السجلات داخل قاعدة البيانات.</p></div></article><article class="q"><h3><span class="n">12</span>ما الفرق بين Backup وRestore؟</h3><div class="a"><p>Backup ينشئ نسخة احتياطية من البيانات للحماية من الفقد، أما Restore فيعيد البيانات من النسخة الاحتياطية عند الحاجة.</p></div></article></section>
+<section class="sec" id="s4" data-name="الفصل الرابع"><div class="shead"><span class="badge">الفصل الرابع</span><h2>التطبيع Normalization</h2></div><article class="q"><h3><span class="n">1</span>ما المقصود بالتطبيع Normalization؟ وما أهميته؟</h3><div class="a"><p>التطبيع هو تنظيم الجداول وتقسيمها بطريقة تقلل تكرار البيانات ومشكلات الإضافة والتعديل والحذف، مع الحفاظ على العلاقات الصحيحة والتكامل بين البيانات.</p></div></article><article class="q"><h3><span class="n">2</span>اشرح بإيجاز صور التطبيع الأولى والثانية والثالثة.</h3><div class="a"><p>1NF: يجب أن تحتوي كل خلية على قيمة واحدة فقط، ولا توجد مجموعات متكررة.</p><ul><li>2NF: تحقق 1NF، ويعتمد كل حقل غير مفتاحي على المفتاح الأساسي بالكامل، مع إزالة الاعتماد الجزئي.</li><li>3NF: تحقق 2NF، مع إزالة الاعتماد الانتقالي بين الحقول غير المفتاحية.</li></ul></div></article></section>
+<section class="sec" id="s5" data-name="الفصل الخامس"><div class="shead"><span class="badge">الفصل الخامس</span><h2>SQL وأنواع البيانات والاستعلامات</h2></div><article class="q"><h3><span class="n">1</span>قارن بين INT وVARCHAR وDATE.</h3><div class="a"><p>INT: يُستخدم لتخزين الأعداد الصحيحة.</p><ul><li>VARCHAR(n): يُستخدم لتخزين النصوص متغيرة الطول بحد أقصى n من الأحرف.</li><li>DATE: يُستخدم لتخزين التاريخ.</li></ul></div></article><article class="q"><h3><span class="n">2</span>ما الفرق بين CHAR وVARCHAR؟</h3><div class="a"><p>CHAR يُستخدم لتخزين نص ثابت الطول ويحجز مساحة محددة مسبقًا، بينما VARCHAR يُستخدم لتخزين نص متغير الطول ويستهلك مساحة تتناسب مع طول النص الفعلي ضمن الحد المسموح.</p></div></article><article class="q"><h3><span class="n">3</span>ما المقصود بالاستعلام Query؟ وما استخداماته؟</h3><div class="a"><p>الاستعلام Query هو طلب محدد لاستخراج بيانات من قاعدة البيانات أو تنفيذ عملية عليها، ويُستخدم للبحث والتصفية والترتيب وإجراء الحسابات، وكذلك الإضافة والتعديل والحذف حسب نوع الاستعلام.</p></div></article><article class="q"><h3><span class="n">4</span>اذكر أوامر SQL الأساسية ووظيفة كل منها.</h3><div class="a"><p>SELECT: استرجاع وعرض البيانات.</p><ul><li>INSERT: إضافة سجلات جديدة.</li><li>UPDATE: تعديل بيانات موجودة.</li><li>DELETE: حذف سجلات.</li><li>CREATE: إنشاء قاعدة بيانات أو جدول.</li><li>ALTER: تعديل بنية الجدول.</li></ul></div></article><article class="q"><h3><span class="n">5</span>اشرح وظيفة WHERE وORDER BY وGROUP BY.</h3><div class="a"><p>WHERE: تُستخدم لتحديد السجلات التي تحقق شرطًا معينًا.</p><ul><li>ORDER BY: تُستخدم لترتيب النتائج تصاعديًا أو تنازليًا.</li><li>GROUP BY: تُستخدم لتجميع السجلات المتشابهة لاستخدام دوال التجميع.</li></ul></div></article><article class="q"><h3><span class="n">6</span>اكتب استعلامًا يعرض أسماء الطلاب من جدول Students.</h3><div class="a"><p>SELECT StudentName</p><ul><li>FROM Students;</li></ul></div></article><article class="q"><h3><span class="n">7</span>اكتب استعلامًا يعرض الطلاب الذين رقم قسمهم 10.</h3><div class="a"><p>SELECT *</p><ul><li>FROM Students</li><li>WHERE DepartmentID = 10;</li></ul></div></article><article class="q"><h3><span class="n">8</span>ما الفرق بين DELETE وUPDATE؟</h3><div class="a"><p>DELETE يُستخدم لحذف سجلات من الجدول، بينما UPDATE يُستخدم لتعديل قيم البيانات داخل سجلات موجودة.</p></div></article><article class="q"><h3><span class="n">9</span>ما فائدة تحديد نوع البيانات؟</h3><div class="a"><p>ضمان صحة البيانات المدخلة، وتنظيم طريقة تخزينها، وتسهيل معالجتها والبحث فيها.</p></div></article></section>
+<section class="sec" id="s6" data-name="الفصل السادس"><div class="shead"><span class="badge">الفصل السادس</span><h2>تطبيقات قواعد البيانات والتجارة الإلكترونية واستخبارات الأعمال</h2></div><article class="q empty"><p>مفيش أسئلة مقالية مباشرة من الفصل ده في المراجعة.</p></article></section>
+<section class="sec" id="s7" data-name="قسم إضافي"><div class="shead"><span class="badge">قسم إضافي</span><h2>تطبيقات Microsoft Access</h2></div><article class="q"><h3><span class="n">1</span>اذكر الكائنات الأساسية في Access ووظيفة كل منها.</h3><div class="a"><p>Tables: تُستخدم لتخزين البيانات.</p><ul><li>Queries: تُستخدم للاستعلام عن البيانات ومعالجتها.</li><li>Forms: تُستخدم لإدخال البيانات وعرضها بطريقة سهلة.</li><li>Reports: تُستخدم لتنسيق البيانات وتجهيزها للعرض والطباعة.</li><li>Macros: تُستخدم لأتمتة بعض المهام.</li><li>Modules: تُستخدم لكتابة الأكواد والبرمجة.</li></ul></div></article><article class="q"><h3><span class="n">2</span>اشرح خطوات إنشاء جدول الطلاب في Access.</h3><div class="a"><p>فتح قاعدة بيانات جديدة.</p><ul><li>اختيار Create ثم Table Design.</li><li>إدخال أسماء الحقول وتحديد أنواع البيانات.</li><li>تحديد StudentID كمفتاح أساسي Primary Key.</li><li>حفظ الجدول باسم Students.</li><li>فتح الجدول وإدخال السجلات.</li></ul></div></article><article class="q"><h3><span class="n">3</span>اشرح خطوات إنشاء علاقة بين جدول الطلاب وجدول الأقسام.</h3><div class="a"><p>إنشاء جدول Departments يحتوي على DepartmentID كمفتاح أساسي.</p><ul><li>إضافة DepartmentID في جدول Students كمفتاح أجنبي.</li><li>فتح Database Tools واختيار Relationships.</li><li>إضافة الجدولين.</li><li>سحب المفتاح الأساسي من جدول الأقسام إلى المفتاح الأجنبي في جدول الطلاب.</li><li>تفعيل Enforce Referential Integrity.</li><li>حفظ العلاقة.</li></ul></div></article><article class="q"><h3><span class="n">4</span>ما الفرق بين Form وReport في Access؟</h3><div class="a"><p>Form يُستخدم لإدخال البيانات وعرضها وتعديلها بطريقة سهلة، أما Report فيُستخدم لتنسيق البيانات وتجهيزها للعرض والطباعة.</p></div></article></section>
+</main>
+<footer>ذاكر بالترتيب · ولو نسيت حاجة ارجع للخريطة الذهنية بتاعة الفصل</footer>
+<script>
+const chips=document.getElementById('chips');
+document.querySelectorAll('.sec').forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='chip'; b.textContent=s.dataset.name;
+  b.onclick=()=>{s.scrollIntoView({behavior:'smooth',block:'start'})};
+  chips.appendChild(b);
+});
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{
+  const t=q.value.trim();
+  document.querySelectorAll('mark').forEach(m=>{m.replaceWith(document.createTextNode(m.textContent))});
+  document.querySelectorAll('.sec').forEach(s=>{
+    let any=false;
+    s.querySelectorAll('.q').forEach(c=>{
+      const hit=!t||c.textContent.includes(t);
+      c.classList.toggle('hide',!hit);
+      if(hit)any=true;
+    });
+    s.classList.toggle('hide',!any);
+  });
+});
+</script>
+</body>
+</html>
