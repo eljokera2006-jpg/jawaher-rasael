@@ -762,7 +762,7 @@ function nextVerseInfo() {
 
 // القارئ اللي هيقرا الآية الجاية (لو التبديل التلقائي شغال)
 function nextReciterForPreload() {
-  // التبديل بقى كل نص ساعة تقريبًا، فالآية الجاية غالبًا بنفس الشيخ
+  // التبديل كل ٢٠ دقيقة وبيستنى آخر السورة، فالآية الجاية غالبًا بنفس الشيخ
   return currentReciter;
 }
 
@@ -1739,7 +1739,7 @@ audio.addEventListener("ended", () => {
   const nextSurah =
     playingSurah >= 114 ? 1 : playingSurah + 1;
 
-  // الشيخ مبيتغيّرش غير لما يخلّص السورة اللي بيقراها، وبعده ٥ ثواني سكوت
+  // الشيخ مبيتغيّرش غير لما يخلّص السورة اللي بيقراها
   if (autoRotate) {
     let gap = 0;
 
@@ -1751,7 +1751,7 @@ audio.addEventListener("ended", () => {
     if (gap) {
       message(
         el("radioStatus"),
-        "خلصت السورة — سكوت " + Math.round(gap / 1000) + " ثواني وبعدها نكمّل بصوت " + currentReciter.name + "."
+        "خلصت السورة — نكمّل بصوت الشيخ " + currentReciter.name + "."
       );
       setTimeout(() => playSurah(nextSurah), gap);
       return;
@@ -5549,17 +5549,15 @@ function supportedReciters() {
     .filter(item => !!item.reciter.everyayah);
 }
 
-// كل شيخ يقرا حوالي نص ساعة، وبعدها نبدّل لشيخ تاني عشوائي.
-// التبديل بيحصل بين الآيات بس، عشان مفيش آية تتقطع في نصها.
-const ROTATE_MIN_MS = 27 * 60 * 1000;
-const ROTATE_MAX_MS = 33 * 60 * 1000;
+// كل شيخ يقرا ٢٠ دقيقة بالظبط، وبعدها نبدّل لشيخ تاني عشوائي.
+// التبديل بيستنى آخر السورة: لو الـ٢٠ دقيقة خلصوا في نص سورة، الشيخ يكمّلها لآخرها وبعدين نبدّل.
+const ROTATE_MS = 20 * 60 * 1000;
 // سكوت قصير بين كل شيخ والشيخ اللي بعده في التبديل التلقائي
 const RECITER_SWITCH_GAP_MS = 5500;
 let reciterSwitchAt = 0;
 
 function scheduleReciterSwitch() {
-  const span = ROTATE_MAX_MS - ROTATE_MIN_MS;
-  reciterSwitchAt = Date.now() + ROTATE_MIN_MS + Math.floor(Math.random() * span);
+  reciterSwitchAt = Date.now() + ROTATE_MS;
 }
 
 function reciterSwitchDue() {
@@ -5659,7 +5657,7 @@ function playNextVerse() {
   const index = boxes.indexOf(activeVerseBox);
   const nextBox = index >= 0 ? boxes[index + 1] : null;
 
-  // نهاية السورة: هنا بس بنبدّل الشيخ، وبعده ٥ ثواني سكوت قبل السورة الجديدة
+  // نهاية السورة: هنا بس بنبدّل الشيخ، وبعده سكوت قصير قبل السورة الجديدة
   if (!nextBox) {
     if (followMode && autoRotate) {
       let gap = 0;
@@ -5676,7 +5674,7 @@ function playNextVerse() {
       if (gap) {
         message(
           el("radioStatus"),
-          "خلصت السورة — سكوت " + Math.round(gap / 1000) + " ثواني وبعدها نكمّل بصوت " + currentReciter.name + "."
+          "خلصت السورة — نكمّل بصوت الشيخ " + currentReciter.name + "."
         );
         setTimeout(go, gap);
       } else {
@@ -5722,20 +5720,10 @@ function updateFollowHint() {
   if (!hint) return;
 
   const reciter = typeof currentReciter !== "undefined" ? currentReciter : null;
-  const supported = !!(reciter && reciter.everyayah);
 
-  if (!followMode) {
-    hint.textContent = "الآية اللي بتتقرا بتتظلل وتتنقل لوحدها مع الصوت.";
-    return;
-  }
-
-  const rotateNote = autoRotate
-    ? " — والشيخ بيتبدّل بعد ما يخلّص السورة اللي بيقراها (مش في وسطها)، وبين كل شيخ وشيخ ٥ ثواني سكوت."
-    : "";
-
-  hint.textContent = supported
-    ? "الآية اللي بتتقرا بتتظلل وتتنقل لوحدها — القارئ: " + reciter.name + rotateNote
-    : "القارئ " + reciter.name + " مش متاح آية بآية على everyayah، فهنشغّل بصوت سعد الغامدي." + rotateNote;
+  hint.textContent = reciter
+    ? "الآية اللي بتتقرا بتتظلل وتتنقل لوحدها — القارئ: " + reciter.name
+    : "الآية اللي بتتقرا بتتظلل وتتنقل لوحدها مع الصوت.";
 }
 
 function setupFollowMode() {
