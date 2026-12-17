@@ -3375,6 +3375,46 @@ function showSiteSection(id) {
 
 window.showSiteSection = showSiteSection;
 
+// ==========================================
+// إحصاءات: حدث GoatCounter لكل تبويب بيتفتح (من غير أي تغيير في مسار الصفحة)
+// ==========================================
+const GC_TAB_EVENTS = {
+  quranSection: { path: "tab-quran", title: "تبويب: القرآن الكريم" },
+  adhkarSection: { path: "tab-adhkar", title: "تبويب: الأذكار" },
+  hadithSection: { path: "tab-hadith", title: "تبويب: الأحاديث النبوية" },
+  knowledgeSection: { path: "tab-knowledge", title: "تبويب: زاد المسلم" },
+  librarySection: { path: "tab-library", title: "تبويب: المكتبة" },
+  fatwaSection: { path: "tab-fatwa", title: "تبويب: الفتاوى" },
+  favoriteSection: { path: "tab-favorites", title: "تبويب: المفضلة" },
+  contactSection: { path: "tab-contact", title: "تبويب: تواصل معنا" },
+  prayerSection: { path: "tab-prayer", title: "تبويب: مواقيت الصلاة" },
+  radioSection: { path: "tab-radio", title: "تبويب: إذاعة القرآن" }
+};
+
+function activeSiteSection() {
+  return SITE_SECTIONS.find(id => {
+    const node = el(id);
+    return !!(node && !node.hidden);
+  }) || "";
+}
+
+// بنسجّل الحدث بس لما المستخدم يفتح تبويب مختلف فعلاً، وبنستكمل في صمت لو النت مقطوع
+// أو الإحصاءات متحجّبة، عشان عمرها ما تأثر على تشغيل الموقع
+function trackTabOpen(id) {
+  const event = GC_TAB_EVENTS[id];
+  if (!event) return;
+  if (!navigator.onLine) return;
+  if (id === activeSiteSection()) return;
+
+  try {
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({ path: event.path, title: event.title, event: true });
+    }
+  } catch (error) {
+    // الإحصاءات عمرها ما تكسر الموقع
+  }
+}
+
 function openDrawer(id) {
   closeDrawers();
 
@@ -3404,6 +3444,7 @@ function setupSiteShell() {
       if (!target) return;
 
       if (SITE_SECTIONS.includes(target)) {
+        trackTabOpen(target);
         showSiteSection(target);
         closeDrawers();
         return;
@@ -3438,6 +3479,7 @@ function setupSiteShell() {
 // تابات الهيدر: كل تاب يفتح القسم بتاعه (وعلى الموبايل الأدوات بتفتح الدرج)
 window.scrollToSection = function (id) {
   if (SITE_SECTIONS.includes(id)) {
+    trackTabOpen(id);
     showSiteSection(id);
     return;
   }
