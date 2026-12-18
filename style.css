@@ -5053,3 +5053,15 @@ body.drawer-open {
     transform: none;
   }
 }
+
+/* ---------- شرح تحت بيت الشعر (النونية) — بيظهر لما يكون فيه نص ---------- */
+
+.verse-sharh {
+  margin: 2px 0 14px;
+  padding: 8px 12px;
+  border-inline-start: 2px solid var(--gold);
+  border-radius: 8px;
+  background: #ffffff08;
+  color: var(--muted);
+  font-size: 16px;
+}

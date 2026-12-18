@@ -4368,6 +4368,28 @@ async function openBook(key, chapterIndex, partIndex) {
   openBookChapter(key, start, part);
 }
 
+// شرح النونية: المكان جاهز، والملف فاضي لحد ما يبقى فيه مصدر نصي مسموح.
+// شكل البيانات: { "verses": { "<رقم الفصل>:<رقم البيت>": "نص الشرح" } }
+let nuniyaSharhMap = null;
+let nuniyaSharhLoading = null;
+
+function ensureNuniyaSharh() {
+  if (nuniyaSharhMap) return Promise.resolve(nuniyaSharhMap);
+  if (nuniyaSharhLoading) return nuniyaSharhLoading;
+
+  nuniyaSharhLoading = fetchJSON("books/nuniya-sharh.json")
+    .then(data => {
+      nuniyaSharhMap = (data && data.verses) || {};
+      return nuniyaSharhMap;
+    })
+    .catch(() => {
+      nuniyaSharhMap = {};
+      return nuniyaSharhMap;
+    });
+
+  return nuniyaSharhLoading;
+}
+
 function openBookChapter(key, index, part) {
   const meta = bookMeta(key);
   if (!meta) return;
@@ -4390,6 +4412,15 @@ function openBookChapter(key, index, part) {
   currentBookChapter = safeIndex;
   currentBookPart = currentPart;
   readerMode = "book";
+
+  if (key === "nuniya") {
+    ensureNuniyaSharh().then(map => {
+      if (!map || !Object.keys(map).length) return;
+      if (currentBookKey === "nuniya" && currentBookChapter === safeIndex && currentBookPart === currentPart) {
+        openBookChapter("nuniya", safeIndex, currentPart);
+      }
+    });
+  }
 
   const inner = knowledgeElement("div", "reader-inner");
   inner.appendChild(knowledgeElement("h2", "book-chapter-head", section.heading || meta.title));
@@ -4431,6 +4462,14 @@ function openBookChapter(key, index, part) {
     node.dataset.bookAuthor = meta.author || "";
     node.dataset.bookPage = (section.pages && section.pages[paragraphIndex]) || "";
     inner.appendChild(node);
+
+    // شرح تحت البيت (بيظهر بس لما يكون فيه نص في books/nuniya-sharh.json)
+    if (key === "nuniya" && nuniyaSharhMap) {
+      const sharhText = nuniyaSharhMap[safeIndex + ":" + paragraphIndex];
+      if (sharhText) {
+        inner.appendChild(knowledgeElement("p", "knowledge-paragraph verse-sharh", sharhText));
+      }
+    }
   });
 
   body.replaceChildren(inner);
