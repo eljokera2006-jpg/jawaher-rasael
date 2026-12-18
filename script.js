@@ -5829,6 +5829,81 @@ function setupFollowMode() {
 
 setupFollowMode();
 
+// ==========================================
+// بادج «جمعة مباركة»: يوم الجمعة بس، بينزل ويطلع كل ١٥ ثانية، وبيقف خالص ١٠ الصبح
+// ==========================================
+const JUMA_HIDE_HOUR = 10;
+const JUMA_CYCLE_MS = 15 * 1000;   // دورة كاملة: نزول + ثبات + طلوع + استنى
+const JUMA_VISIBLE_MS = 6 * 1000;  // مدة الظهور جوه الدورة
+
+function setupJumaBadge() {
+  const badge = el("jumaBadge");
+  if (!badge) return;
+
+  const now = new Date();
+  const isFriday = now.getDay() === 5;
+  const beforeCutoff = now.getHours() < JUMA_HIDE_HOUR;
+
+  // باقي الأيام، أو بعد ١٠ الصبح: مفيش بادج خالص
+  if (!isFriday || !beforeCutoff) return;
+
+  // ينزل تحت الهيدر من غير ما يغطي اللوجو ولا البحث ولا التابات، ومن غير أي زحزحة للتصميم
+  const place = () => {
+    const header = document.querySelector("header");
+    const bottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
+    badge.style.top = Math.max(8, bottom + 10) + "px";
+  };
+
+  place();
+  window.addEventListener("resize", place, { passive: true });
+
+  const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), JUMA_HIDE_HOUR, 0, 0, 0).getTime();
+
+  let showTimer = 0;
+  let hideTimer = 0;
+  let cycleTimer = 0;
+  let stopped = false;
+
+  const stopAll = () => {
+    stopped = true;
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+    clearInterval(cycleTimer);
+    badge.classList.remove("is-in");
+  };
+
+  const hideNow = () => {
+    if (stopped) return;
+    if (Date.now() >= cutoff) {
+      stopAll();
+      return;
+    }
+    badge.classList.remove("is-in");
+  };
+
+  const showNow = () => {
+    if (stopped) return;
+    if (Date.now() >= cutoff) {
+      stopAll();
+      return;
+    }
+    place();
+    badge.classList.add("is-in");
+    hideTimer = setTimeout(hideNow, JUMA_VISIBLE_MS);
+  };
+
+  // أول نزول بعد ثانية من فتح الموقع، وبعدها دورة كل ١٥ ثانية
+  showTimer = setTimeout(() => {
+    showNow();
+    cycleTimer = setInterval(showNow, JUMA_CYCLE_MS);
+  }, 1000);
+
+  // زرار الإغلاق: يوقف الحركة خالص للجلسة دي
+  el("jumaBadgeClose")?.addEventListener("click", stopAll);
+}
+
+setupJumaBadge();
+
 if (autoRotate) scheduleReciterSwitch();
 
 

@@ -24,7 +24,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="style.css?v=20261217b">
+  <link rel="stylesheet" href="style.css?v=20261218a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#080808">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -57,6 +57,12 @@
   </script>
 </head>
 <body>
+
+<!-- بادج «جمعة مباركة»: بيظهر يوم الجمعة بس ولحد ١٠ الصبح بتوقيت المستخدم -->
+<div class="juma-badge" id="jumaBadge" role="status" aria-live="polite">
+  <span class="juma-badge-text">جمعة مباركة</span>
+  <button class="juma-badge-close" type="button" id="jumaBadgeClose" aria-label="إغلاق">×</button>
+</div>
 
 <header>
   <div class="brand">
@@ -504,6 +510,6 @@
   </div>
 </div>
 
-<script src="script.js?v=20261217b"></script>
+<script src="script.js?v=20261218a"></script>
 </body>
 </html>
