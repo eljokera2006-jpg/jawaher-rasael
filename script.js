@@ -5977,6 +5977,12 @@ function setupHangingBall() {
 
   label.textContent = BALL_TEXT;
 
+  // كورة الخيط بتظهر يوم الجمعة بس (زي بادج الجمعة)، وباقي الأيام مخفية خالص
+  if (new Date().getDay() !== 5) {
+    ball.classList.add("is-off");
+    return;
+  }
+
   // بنحطها في أول مكان فاضي في أعلى الصفحة، ومبتغطيش أي نص
   const place = () => {
     const rect = ball.getBoundingClientRect();
