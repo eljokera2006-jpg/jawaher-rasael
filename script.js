@@ -6044,6 +6044,10 @@ function setupHangingBall() {
   };
 
   place();
+  // التخطيط بيستقر بعد تحميل الخطوط والأشرطة، فبنعيد الحساب كام مرة في الأول وبعدها مع كل دورة
+  setTimeout(place, 1200);
+  setTimeout(place, 3500);
+  ball.addEventListener("animationiteration", place);
   window.addEventListener("resize", place, { passive: true });
   window.addEventListener("scroll", place, { passive: true });
 }
