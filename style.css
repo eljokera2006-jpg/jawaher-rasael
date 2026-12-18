@@ -4962,6 +4962,11 @@ body.drawer-open {
   will-change: transform, opacity;
 }
 
+.juma-ball.is-off {
+  visibility: hidden;
+  animation: none;
+}
+
 .juma-ball-swing {
   display: flex;
   flex-direction: column;

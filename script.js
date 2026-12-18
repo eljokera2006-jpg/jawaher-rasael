@@ -5972,10 +5972,10 @@ function setupHangingBall() {
   // بنحطها في أول مكان فاضي في أعلى الصفحة، ومبتغطيش أي نص
   const place = () => {
     const rect = ball.getBoundingClientRect();
-    const width = Math.round(rect.width) || 58;
-    const height = Math.round(rect.height) || 76;
     const viewport = window.innerWidth;
     const isMobile = window.matchMedia("(max-width: 1080px)").matches;
+    const width = Math.round(rect.width) || (isMobile ? 34 : 56);
+    const height = Math.round(rect.height) || (isMobile ? 40 : 64);
     const transparent = value => !value || value === "transparent" || value === "rgba(0, 0, 0, 0)";
     const header = document.querySelector("header");
     const headerBottom = Math.max(8, header ? Math.round(header.getBoundingClientRect().bottom) : 0);
@@ -6034,11 +6034,11 @@ function setupHangingBall() {
 
     if (!chosen) {
       // مفيش مكان آمن: نخفيها بدل ما نغطي كلام
-      ball.style.display = "none";
+      ball.classList.add("is-off");
       return;
     }
 
-    ball.style.display = "";
+    ball.classList.remove("is-off");
     ball.style.left = Math.round(chosen.left) + "px";
     ball.style.top = Math.round(chosen.top) + "px";
   };
