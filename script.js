@@ -5847,11 +5847,49 @@ function setupJumaBadge() {
   // باقي الأيام، أو بعد ١٠ الصبح: مفيش بادج خالص
   if (!isFriday || !beforeCutoff) return;
 
-  // ينزل تحت الهيدر من غير ما يغطي اللوجو ولا البحث ولا التابات، ومن غير أي زحزحة للتصميم
+  // ينزل تحت الهيدر من غير ما يغطي اللوجو ولا البحث ولا التابات، ومن غير أي زحزحة للتصميم.
+  // على الموبايل بندوّر على أول مساحة فاضية مفيش فيها أي كلام عشان ميتقاطعش مع نص.
   const place = () => {
     const header = document.querySelector("header");
-    const bottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
-    badge.style.top = Math.max(8, bottom + 10) + "px";
+    const headerBottom = Math.max(8, header ? Math.round(header.getBoundingClientRect().bottom) : 0);
+    const isMobile = window.matchMedia("(max-width: 1080px)").matches;
+
+    if (!isMobile) {
+      badge.style.top = (headerBottom + 10) + "px";
+      return;
+    }
+
+    const height = badge.offsetHeight || 42;
+    const occupied = [];
+    const transparent = value => !value || value === "transparent" || value === "rgba(0, 0, 0, 0)";
+
+    for (const node of document.querySelectorAll("body *")) {
+      if (node === badge || badge.contains(node)) continue;
+
+      const rect = node.getBoundingClientRect();
+      if (rect.height < 4 || rect.width < 4) continue;
+      if (rect.bottom < headerBottom || rect.top > headerBottom + 360) continue;
+
+      const hasOwnText = [...node.childNodes].some(child => child.nodeType === 3 && child.textContent.trim().length > 1);
+      const style = getComputedStyle(node);
+      const looksLikeBox = rect.height < 130 && (style.backgroundImage !== "none" || !transparent(style.backgroundColor));
+      const isControl = /^(IMG|INPUT|SELECT|TEXTAREA|BUTTON)$/.test(node.tagName);
+
+      if (hasOwnText || looksLikeBox || isControl) occupied.push(rect);
+    }
+
+    let top = headerBottom + 2;
+    const limit = headerBottom + 340;
+    while (top < limit) {
+      const clash = occupied.find(rect => top < rect.bottom && top + height > rect.top);
+      if (!clash) break;
+      top = Math.ceil(clash.bottom) + 4;
+    }
+
+    // لو ملقيناش مساحة فاضية قريبة، نرجع للمكان الافتراضي تحت الهيدر
+    if (top >= limit) top = headerBottom + 10;
+
+    badge.style.top = Math.round(top) + "px";
   };
 
   place();
