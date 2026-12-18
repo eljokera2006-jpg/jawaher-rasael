@@ -6010,14 +6010,9 @@ function setupHangingBall() {
     const candidates = [];
 
     if (!isMobile) {
-      // على الديسكتوب: جنب المحتوى من ناحية اليمين، نازل من الشريط العلوي
-      candidates.push(
-        { left: viewport - width - 12, top: 0 },
-        { left: viewport - width - 12, top: headerBottom + 2 },
-        { left: viewport - width - 12, top: headerBottom + 24 },
-        { left: viewport - width - 12, top: headerBottom + 56 },
-        { left: 8, top: headerBottom + 2 }
-      );
+      // على الديسكتوب: بتدور على أول فراغ فاضي في الشريط العلوي (بين التابات والبحث مثلاً)
+      for (let x = 12; x <= viewport - width - 12; x += 8) candidates.push({ left: x, top: 0 });
+      candidates.push({ left: viewport - width - 12, top: headerBottom + 2 }, { left: 8, top: headerBottom + 2 });
     } else {
       // على الموبايل: أول فراغ تحت الهيدر (نفس منطق بادج الجمعة) وبعيد عن البادج
       const boxes = occupied.map(box => ({ top: box.top, bottom: box.bottom })).sort((a, b) => a.top - b.top);

@@ -4972,7 +4972,7 @@ body.drawer-open {
 
 .juma-ball-string {
   width: 2px;
-  height: 16px;
+  height: 8px;
   background: linear-gradient(180deg, #f3d58b, #7d6029);
   border-radius: 2px;
 }
@@ -4981,8 +4981,8 @@ body.drawer-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 58px;
-  height: 58px;
+  width: 56px;
+  height: 56px;
   padding: 6px;
   border-radius: 50%;
   text-align: center;
