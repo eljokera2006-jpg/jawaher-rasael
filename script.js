@@ -5853,12 +5853,6 @@ function setupJumaBadge() {
     const header = document.querySelector("header");
     const headerBottom = Math.max(8, header ? Math.round(header.getBoundingClientRect().bottom) : 0);
     const isMobile = window.matchMedia("(max-width: 1080px)").matches;
-
-    if (!isMobile) {
-      badge.style.top = (headerBottom + 10) + "px";
-      return;
-    }
-
     const height = Math.ceil(badge.getBoundingClientRect().height) || 32;
     const from = headerBottom + 2;
     const to = headerBottom + 360;
@@ -5880,9 +5874,28 @@ function setupJumaBadge() {
       if (hasOwnText || looksLikeBox || isControl) boxes.push({ top: rect.top, bottom: rect.bottom });
     }
 
+    const clashesAt = top => boxes.some(box => top < box.bottom && top + height > box.top);
+
+    if (!isMobile) {
+      // على الديسكتوب مكانه المعتاد تحت الهيدر، وبنرفعه لفوق بس لو كان هيلمس نص
+      let top = headerBottom + 10;
+      if (clashesAt(top)) {
+        boxes.sort((a, b) => a.top - b.top);
+        let cursor = from;
+        let free = null;
+        for (const box of boxes) {
+          if (box.top - cursor >= height + 4) { free = cursor + 2; break; }
+          cursor = Math.max(cursor, box.bottom);
+        }
+        if (free !== null) top = free;
+      }
+      badge.style.top = Math.round(top) + "px";
+      return;
+    }
+
     boxes.sort((a, b) => a.top - b.top);
 
-    // أول فراغ حقيقي تحت الهيدر يكفي البادج من غير ما يلمس أي نص أو صندوق
+    // على الموبايل: أول فراغ حقيقي تحت الهيدر يكفي البادج من غير ما يلمس أي نص أو صندوق
     let cursor = from;
     let chosen = null;
     for (const box of boxes) {
