@@ -5975,7 +5975,11 @@ function setupHangingBall() {
     const width = Math.round(rect.width) || 58;
     const height = Math.round(rect.height) || 76;
     const viewport = window.innerWidth;
+    const isMobile = window.matchMedia("(max-width: 1080px)").matches;
     const transparent = value => !value || value === "transparent" || value === "rgba(0, 0, 0, 0)";
+    const header = document.querySelector("header");
+    const headerBottom = Math.max(8, header ? Math.round(header.getBoundingClientRect().bottom) : 0);
+    const limit = headerBottom + 380;
     const occupied = [];
 
     for (const node of document.querySelectorAll("body *")) {
@@ -5983,11 +5987,12 @@ function setupHangingBall() {
 
       const box = node.getBoundingClientRect();
       if (box.height < 4 || box.width < 4) continue;
-      if (box.bottom < 0 || box.top > height + 120) continue;
+      if (box.bottom < 0 || box.top > limit) continue;
 
       const hasOwnText = [...node.childNodes].some(child => child.nodeType === 3 && child.textContent.trim().length > 1);
       const style = getComputedStyle(node);
-      const looksLikeBox = box.height < 160 && (style.backgroundImage !== "none" || !transparent(style.backgroundColor));
+      // الصناديق العريضة (زي خلفيات الأشرطة) مش بنحسبها، نصّها متسجّل لوحده
+      const looksLikeBox = box.height < 160 && box.width < viewport * 0.6 && (style.backgroundImage !== "none" || !transparent(style.backgroundColor));
       const isControl = /^(IMG|INPUT|SELECT|TEXTAREA|BUTTON)$/.test(node.tagName);
 
       if (hasOwnText || looksLikeBox || isControl) occupied.push(box);
@@ -5997,24 +6002,33 @@ function setupHangingBall() {
       left < box.right && left + width > box.left && top < box.bottom && top + height > box.top
     );
 
-    const header = document.querySelector("header");
-    const headerBottom = Math.max(8, header ? Math.round(header.getBoundingClientRect().bottom) : 0);
     const badge = el("jumaBadge");
-    const badgeBox = badge ? badge.getBoundingClientRect() : null;
+    const badgeBox = badge && badge.offsetHeight ? badge.getBoundingClientRect() : null;
+    const clearOfBadge = spot => !badgeBox || spot.left + width <= badgeBox.left || spot.left >= badgeBox.right ||
+      spot.top + height <= badgeBox.top || spot.top >= badgeBox.bottom;
 
-    // الأماكن المرشّحة: يمين فوق، شمال فوق، وبعدها تحت الهيدر بعيد عن بادج الجمعة
-    const candidates = [
-      { left: viewport - width - 8, top: 0 },
-      { left: 8, top: 0 },
-      { left: 8, top: headerBottom + 4 },
-      { left: viewport - width - 8, top: headerBottom + 4 }
-    ];
+    const candidates = [];
 
-    const chosen = candidates.find(spot => {
-      if (spot.left < 0) return false;
-      if (badgeBox && badgeBox.height > 0 && !(spot.left + width <= badgeBox.left || spot.left >= badgeBox.right || spot.top + height <= badgeBox.top || spot.top >= badgeBox.bottom)) return false;
-      return fits(spot.left, spot.top);
-    });
+    if (!isMobile) {
+      candidates.push({ left: viewport - width - 8, top: 0 }, { left: 8, top: 0 });
+    } else {
+      // على الموبايل: أول فراغ تحت الهيدر (نفس منطق بادج الجمعة) وبعيد عن البادج
+      const boxes = occupied.map(box => ({ top: box.top, bottom: box.bottom })).sort((a, b) => a.top - b.top);
+      let cursor = headerBottom + 2;
+      let band = null;
+
+      for (const box of boxes) {
+        if (box.top - cursor >= height + 2) { band = cursor + 1; break; }
+        cursor = Math.max(cursor, box.bottom);
+      }
+      if (band === null && limit - cursor >= height + 2) band = cursor + 1;
+
+      if (band !== null) {
+        candidates.push({ left: 8, top: band }, { left: viewport - width - 8, top: band });
+      }
+    }
+
+    const chosen = candidates.find(spot => spot.left >= 0 && clearOfBadge(spot) && fits(spot.left, spot.top));
 
     if (!chosen) {
       // مفيش مكان آمن: نخفيها بدل ما نغطي كلام
