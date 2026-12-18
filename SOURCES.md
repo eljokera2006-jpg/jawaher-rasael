@@ -108,3 +108,7 @@ https://raw.githubusercontent.com/OpenITI/<repo>/master/<path>
 - ملفات الكتب دلوقتي فيها حقل `pages` لكل فصل: رقم المجلد/الصفحة المطبوعة مأخوذ من علامات `PageVxxPyyy` الموجودة في نسخ OpenITI الأصلية.
 - الكتب اللي اتضاف لها الحقل: `hist-pre`, `hist-umawi2`, `hist-abbasid`, `hist-late`, `siyar-1..7`.
 - باقي كتب المكتبة لسه من غير أرقام صفحات (مفيش علامات صفحات في النسخ اللي بنيت منها) — محتاجة إعادة استخراج من مصدر فيه ترقيم.
+
+- **المنتقى من فتاوى الفوزان** (٩٤٨ فتوى جديدة، مجلدات ١-٥): كتاب جامع الكتب الإسلامية https://ketabonline.com/ar/books/16747 — مصدره المعلن «المكتبة الشاملة الذهبية» (نفس مصدر thahabi.org/book/13711 اللي كان واقع)، ١٣٣٨ صفحة، واتحمّل من ملف البيانات الرسمي https://s2.ketabonline.com/books/16747/16747.data.zip
+  - سبب التبديل: thahabi.org رجع 503 (تطبيق Coolify متوقف) يومي ١٧ و١٨ ديسمبر.
+  - التحقق: ٣ فتاوى قُورنت بنصوص مستقلة (موقع الشيخ alfawzan.af.org.sa/node/8890، shamela.ws/book/8612/43، islamway.net/fatwa/6767، islamarchive.cc/ketab_content/70181/p-42) وطلعت مطابقة حرفيًا.
