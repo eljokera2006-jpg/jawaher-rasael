@@ -5859,8 +5859,12 @@ function setupJumaBadge() {
     const boxes = [];
     const transparent = value => !value || value === "transparent" || value === "rgba(0, 0, 0, 0)";
 
+    const hangingBall = el("jumaBall");
+
     for (const node of document.querySelectorAll("body *")) {
       if (node === badge || badge.contains(node)) continue;
+      // كورة الخيط ليها مكانها لوحدها، مش بنحسبها في حساب مكان البادج
+      if (hangingBall && (node === hangingBall || hangingBall.contains(node))) continue;
 
       const rect = node.getBoundingClientRect();
       if (rect.height < 4 || rect.width < 4) continue;
