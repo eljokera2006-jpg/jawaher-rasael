@@ -5912,6 +5912,10 @@ function setupJumaBadge() {
   };
 
   place();
+  // التخطيط بيستقر بعد الخطوط والبيانات، فبنعيد الحساب كام مرة في الأول
+  [800, 2000, 5000, 9000].forEach(delay => setTimeout(place, delay));
+  window.addEventListener("load", place);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place).catch(() => {});
   window.addEventListener("resize", place, { passive: true });
 
   const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), JUMA_HIDE_HOUR, 0, 0, 0).getTime();
@@ -6049,8 +6053,9 @@ function setupHangingBall() {
 
   place();
   // التخطيط بيستقر بعد تحميل الخطوط والأشرطة، فبنعيد الحساب كام مرة في الأول وبعدها مع كل دورة
-  setTimeout(place, 1200);
-  setTimeout(place, 3500);
+  [800, 2000, 5000, 9000].forEach(delay => setTimeout(place, delay));
+  window.addEventListener("load", place);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place).catch(() => {});
   ball.addEventListener("animationiteration", place);
   window.addEventListener("resize", place, { passive: true });
   window.addEventListener("scroll", place, { passive: true });
