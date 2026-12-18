@@ -4937,7 +4937,14 @@ body.drawer-open {
 
 @media (max-width: 600px) {
   .juma-badge {
-    font-size: 16.5px;
-    padding: 8px 10px 8px 14px;
+    font-size: 15px;
+    padding: 5px 8px 5px 12px;
+    gap: 7px;
+  }
+
+  .juma-badge-close {
+    width: 18px;
+    height: 18px;
+    font-size: 13px;
   }
 }

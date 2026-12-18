@@ -5859,8 +5859,10 @@ function setupJumaBadge() {
       return;
     }
 
-    const height = badge.offsetHeight || 42;
-    const occupied = [];
+    const height = Math.ceil(badge.getBoundingClientRect().height) || 32;
+    const from = headerBottom + 2;
+    const to = headerBottom + 360;
+    const boxes = [];
     const transparent = value => !value || value === "transparent" || value === "rgba(0, 0, 0, 0)";
 
     for (const node of document.querySelectorAll("body *")) {
@@ -5868,28 +5870,28 @@ function setupJumaBadge() {
 
       const rect = node.getBoundingClientRect();
       if (rect.height < 4 || rect.width < 4) continue;
-      if (rect.bottom < headerBottom || rect.top > headerBottom + 360) continue;
+      if (rect.bottom < from || rect.top > to) continue;
 
       const hasOwnText = [...node.childNodes].some(child => child.nodeType === 3 && child.textContent.trim().length > 1);
       const style = getComputedStyle(node);
       const looksLikeBox = rect.height < 130 && (style.backgroundImage !== "none" || !transparent(style.backgroundColor));
       const isControl = /^(IMG|INPUT|SELECT|TEXTAREA|BUTTON)$/.test(node.tagName);
 
-      if (hasOwnText || looksLikeBox || isControl) occupied.push(rect);
+      if (hasOwnText || looksLikeBox || isControl) boxes.push({ top: rect.top, bottom: rect.bottom });
     }
 
-    let top = headerBottom + 2;
-    const limit = headerBottom + 340;
-    while (top < limit) {
-      const clash = occupied.find(rect => top < rect.bottom && top + height > rect.top);
-      if (!clash) break;
-      top = Math.ceil(clash.bottom) + 4;
+    boxes.sort((a, b) => a.top - b.top);
+
+    // أول فراغ حقيقي تحت الهيدر يكفي البادج من غير ما يلمس أي نص أو صندوق
+    let cursor = from;
+    let chosen = null;
+    for (const box of boxes) {
+      if (box.top - cursor >= height + 4) { chosen = cursor + 2; break; }
+      cursor = Math.max(cursor, box.bottom);
     }
+    if (chosen === null && to - cursor >= height + 4) chosen = cursor + 2;
 
-    // لو ملقيناش مساحة فاضية قريبة، نرجع للمكان الافتراضي تحت الهيدر
-    if (top >= limit) top = headerBottom + 10;
-
-    badge.style.top = Math.round(top) + "px";
+    badge.style.top = Math.round(chosen === null ? headerBottom + 10 : chosen) + "px";
   };
 
   place();
