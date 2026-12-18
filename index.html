@@ -24,7 +24,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="style.css?v=20261218d">
+  <link rel="stylesheet" href="style.css?v=20261218e">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#080808">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,6 +62,14 @@
 <div class="juma-badge" id="jumaBadge" role="status" aria-live="polite">
   <span class="juma-badge-text">جمعة مباركة</span>
   <button class="juma-badge-close" type="button" id="jumaBadgeClose" aria-label="إغلاق">×</button>
+</div>
+
+<!-- كورة معلقة بخيط (ديكور): النص بتاعها في BALL_TEXT جوه script.js -->
+<div class="juma-ball" id="jumaBall" aria-hidden="true">
+  <div class="juma-ball-swing">
+    <span class="juma-ball-string"></span>
+    <span class="juma-ball-body"><span class="juma-ball-text" id="jumaBallText"></span></span>
+  </div>
 </div>
 
 <header>
@@ -510,6 +518,6 @@
   </div>
 </div>
 
-<script src="script.js?v=20261218d"></script>
+<script src="script.js?v=20261218e"></script>
 </body>
 </html>

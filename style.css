@@ -4948,3 +4948,101 @@ body.drawer-open {
     font-size: 13px;
   }
 }
+
+/* ---------- كورة معلقة بخيط (ديكور): بتتحرك يمين وشمال وتطلع وتنزل ---------- */
+
+.juma-ball {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 62;
+  pointer-events: none;
+  opacity: 0;
+  animation: jumaBallRise 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.juma-ball-swing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: jumaBallSwing 14s ease-in-out infinite;
+}
+
+.juma-ball-string {
+  width: 2px;
+  height: 16px;
+  background: linear-gradient(180deg, #f3d58b, #7d6029);
+  border-radius: 2px;
+}
+
+.juma-ball-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  padding: 6px;
+  border-radius: 50%;
+  text-align: center;
+  font-family: "Amiri", serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #1c1305;
+  background: radial-gradient(circle at 34% 28%, #f8e4ad, #cf9f48 62%, #7a5820);
+  box-shadow: 0 8px 20px #0008, inset 0 -6px 12px #00000030, inset 0 4px 8px #ffffff40;
+}
+
+.juma-ball-text {
+  display: block;
+}
+
+@keyframes jumaBallRise {
+  0%   { transform: translateY(-130%); opacity: 0; }
+  7%   { transform: translateY(0); opacity: 1; }
+  88%  { transform: translateY(0); opacity: 1; }
+  95%  { transform: translateY(-130%); opacity: 0; }
+  100% { transform: translateY(-130%); opacity: 0; }
+}
+
+@keyframes jumaBallSwing {
+  0%, 8%    { transform: rotate(0deg); }
+  14%       { transform: rotate(-7deg); }
+  20%       { transform: rotate(6deg); }
+  26%       { transform: rotate(-4.5deg); }
+  32%       { transform: rotate(3deg); }
+  38%       { transform: rotate(-1.5deg); }
+  44%, 52%  { transform: rotate(0deg); }
+  58%       { transform: rotate(-7deg); }
+  64%       { transform: rotate(6deg); }
+  70%       { transform: rotate(-4deg); }
+  76%       { transform: rotate(2deg); }
+  82%, 100% { transform: rotate(0deg); }
+}
+
+@media (max-width: 600px) {
+  .juma-ball-body {
+    width: 50px;
+    height: 50px;
+    font-size: 11px;
+  }
+
+  .juma-ball-string {
+    height: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .juma-ball {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .juma-ball-swing {
+    animation: none;
+    transform: none;
+  }
+}

@@ -5957,6 +5957,83 @@ function setupJumaBadge() {
 
 setupJumaBadge();
 
+// ==========================================
+// كورة معلقة بخيط (ديكور): النص بيتغيّر من المتغيّر ده
+// ==========================================
+const BALL_TEXT = "جمعة مباركة";
+
+function setupHangingBall() {
+  const ball = el("jumaBall");
+  const label = el("jumaBallText");
+  if (!ball || !label) return;
+
+  label.textContent = BALL_TEXT;
+
+  // بنحطها في أول مكان فاضي في أعلى الصفحة، ومبتغطيش أي نص
+  const place = () => {
+    const rect = ball.getBoundingClientRect();
+    const width = Math.round(rect.width) || 58;
+    const height = Math.round(rect.height) || 76;
+    const viewport = window.innerWidth;
+    const transparent = value => !value || value === "transparent" || value === "rgba(0, 0, 0, 0)";
+    const occupied = [];
+
+    for (const node of document.querySelectorAll("body *")) {
+      if (node === ball || ball.contains(node)) continue;
+
+      const box = node.getBoundingClientRect();
+      if (box.height < 4 || box.width < 4) continue;
+      if (box.bottom < 0 || box.top > height + 120) continue;
+
+      const hasOwnText = [...node.childNodes].some(child => child.nodeType === 3 && child.textContent.trim().length > 1);
+      const style = getComputedStyle(node);
+      const looksLikeBox = box.height < 160 && (style.backgroundImage !== "none" || !transparent(style.backgroundColor));
+      const isControl = /^(IMG|INPUT|SELECT|TEXTAREA|BUTTON)$/.test(node.tagName);
+
+      if (hasOwnText || looksLikeBox || isControl) occupied.push(box);
+    }
+
+    const fits = (left, top) => !occupied.some(box =>
+      left < box.right && left + width > box.left && top < box.bottom && top + height > box.top
+    );
+
+    const header = document.querySelector("header");
+    const headerBottom = Math.max(8, header ? Math.round(header.getBoundingClientRect().bottom) : 0);
+    const badge = el("jumaBadge");
+    const badgeBox = badge ? badge.getBoundingClientRect() : null;
+
+    // الأماكن المرشّحة: يمين فوق، شمال فوق، وبعدها تحت الهيدر بعيد عن بادج الجمعة
+    const candidates = [
+      { left: viewport - width - 8, top: 0 },
+      { left: 8, top: 0 },
+      { left: 8, top: headerBottom + 4 },
+      { left: viewport - width - 8, top: headerBottom + 4 }
+    ];
+
+    const chosen = candidates.find(spot => {
+      if (spot.left < 0) return false;
+      if (badgeBox && badgeBox.height > 0 && !(spot.left + width <= badgeBox.left || spot.left >= badgeBox.right || spot.top + height <= badgeBox.top || spot.top >= badgeBox.bottom)) return false;
+      return fits(spot.left, spot.top);
+    });
+
+    if (!chosen) {
+      // مفيش مكان آمن: نخفيها بدل ما نغطي كلام
+      ball.style.display = "none";
+      return;
+    }
+
+    ball.style.display = "";
+    ball.style.left = Math.round(chosen.left) + "px";
+    ball.style.top = Math.round(chosen.top) + "px";
+  };
+
+  place();
+  window.addEventListener("resize", place, { passive: true });
+  window.addEventListener("scroll", place, { passive: true });
+}
+
+setupHangingBall();
+
 if (autoRotate) scheduleReciterSwitch();
 
 
