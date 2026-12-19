@@ -7810,3 +7810,33 @@ function setupUiPolish() {
 }
 
 setupUiPolish();
+
+// ==========================================
+// شاشة الافتتاح: بتقفل أول ما الصفحة تجهز (وفي شبكة أمان في CSS)
+// ==========================================
+function setupBootScreen() {
+  const screen = el("bootScreen");
+  if (!screen) return;
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const minShow = reduce ? 200 : 900;
+  const started = performance.now();
+
+  const done = () => {
+    screen.classList.add("is-done");
+    setTimeout(() => screen.remove(), 900);
+  };
+
+  const finish = () => {
+    const left = Math.max(0, minShow - (performance.now() - started));
+    setTimeout(done, left);
+  };
+
+  if (document.readyState === "complete") finish();
+  else window.addEventListener("load", finish, { once: true });
+
+  // لو حصل أي حاجة عطّلت التحميل، الشاشة متقعدش أكتر من ٤ ثواني
+  setTimeout(done, 4000);
+}
+
+setupBootScreen();
