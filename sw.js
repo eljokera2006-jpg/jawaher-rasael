@@ -1,5 +1,5 @@
 /* جواهر في رسائل — عامل الخدمة: الموقع يشتغل بدون نت بعد أول زيارة */
-const CACHE_NAME = "jawaher-offline-v40";
+const CACHE_NAME = "jawaher-offline-v41";
 
 // مفتاح اختبار: بيخلّي العامل يتصرف كأن النت مقطوع (لاختبار الأوفلاين بجد)
 let offlineTest = false;
@@ -19,7 +19,8 @@ const CORE_ASSETS = [
   "./script.js",
   "./style.css",
   "./manifest.json",
-  "./adhkar-ready.json"
+  "./adhkar-ready.json",
+  "./quran/pages.json"
 ];
 
 self.addEventListener("install", event => {

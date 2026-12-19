@@ -7790,8 +7790,12 @@ setInterval(() => refreshTimeAdhkar(), 15 * 60 * 1000);
 // ==========================================
 
 const WARD_KEY = "jawaher_ward_plan_v1";
-const QURAN_TOTAL_AYAT = 6236;
+const QURAN_PAGE_COUNT = 604;
+
 let wardPlan = null;
+let wardDay = 1;
+let wardQuran = null;   // [{ number, name, ayahs: [{ n, t }] }]
+let wardPages = null;   // [[سورة، آية], ...] بدايات الصفحات
 
 try {
   wardPlan = JSON.parse(localStorage.getItem(WARD_KEY) || "null");
@@ -7806,12 +7810,6 @@ function wardTodayKey() {
   return now.getFullYear() + "-" + month + "-" + day;
 }
 
-function wardDaysBetween(fromKey, toKey) {
-  const from = new Date(fromKey + "T00:00:00");
-  const to = new Date(toKey + "T00:00:00");
-  return Math.max(0, Math.round((to - from) / 86400000));
-}
-
 function wardSave() {
   try {
     localStorage.setItem(WARD_KEY, JSON.stringify(wardPlan));
@@ -7821,84 +7819,192 @@ function wardSave() {
   wardRender();
 }
 
+// توزيع الصفحات على الأيام: كل يوم نفس العدد، والباقي على الأيام الأولى
+function wardPagesPerDay(days) {
+  const total = Math.max(1, Math.min(604, Number(days) || 30));
+  const per = Math.floor(QURAN_PAGE_COUNT / total);
+  const extra = QURAN_PAGE_COUNT - per * total;
+  return { total, per, extra };
+}
+
+function wardDayRange(day) {
+  const { per, extra } = wardPagesPerDay(wardPlan.days);
+  const index = Math.max(1, Math.min(wardPlan.days, day));
+  const startPage = 1 + (index - 1) * per + Math.min(index - 1, extra);
+  const count = per + (index <= extra ? 1 : 0);
+  return { startPage, endPage: startPage + count - 1, count };
+}
+
 function wardStartPlan(days) {
-  wardPlan = {
-    start: wardTodayKey(),
-    days: days,
-    target: Math.ceil(QURAN_TOTAL_AYAT / days),
-    read: 0,
-    log: {}
-  };
+  const { total } = wardPagesPerDay(days);
+  wardPlan = { start: wardTodayKey(), days: total, done: {} };
+  wardDay = 1;
   wardSave();
 }
 
-function wardMarkToday() {
-  if (!wardPlan) return;
+function wardLoadQuran() {
+  if (wardQuran) return Promise.resolve(wardQuran);
+  return fetch("quran/quran-uthmani.json")
+    .then(response => (response.ok ? response.json() : null))
+    .then(data => {
+      if (!data) return null;
+      wardQuran = Object.keys(data).map(key => ({
+        number: Number(key),
+        name: data[key].name,
+        ayahs: (data[key].ayahs || []).map(ayah => ({ n: ayah.n, t: ayah.t }))
+      })).sort((a, b) => a.number - b.number);
+      return wardQuran;
+    })
+    .catch(() => null);
+}
 
-  const today = wardTodayKey();
+function wardLoadPages() {
+  if (wardPages) return Promise.resolve(wardPages);
+  return fetch("quran/pages.json")
+    .then(response => (response.ok ? response.json() : null))
+    .then(data => {
+      if (data && Array.isArray(data.pages)) wardPages = data.pages;
+      return wardPages;
+    })
+    .catch(() => null);
+}
 
-  if (wardPlan.log[today]) return;
+function wardRenderAyahs(reader) {
+  reader.replaceChildren();
 
-  const remaining = Math.max(0, QURAN_TOTAL_AYAT - wardPlan.read);
-  const amount = Math.min(wardPlan.target, remaining);
+  const surahs = wardQuran;
+  const pages = wardPages;
+  if (!surahs || !pages) {
+    reader.appendChild(knowledgeElement("p", "small", "جارٍ تحميل نص القرآن..."));
+    return;
+  }
 
-  wardPlan.read += amount;
-  wardPlan.log[today] = amount;
-  wardSave();
+  const { startPage, endPage } = wardDayRange(wardDay);
+  const startRef = pages[startPage - 1];
+  const endRef = endPage < pages.length ? pages[endPage] : null;
+
+  const frag = document.createDocumentFragment();
+  const startSurah = startRef[0];
+  const endSurah = endRef ? endRef[0] : surahs.length;
+
+  for (let s = startSurah; s <= endSurah; s++) {
+    const surah = surahs[s - 1];
+    if (!surah) continue;
+
+    const fromAyah = s === startSurah ? startRef[1] : 1;
+    let toAyah = surah.ayahs.length;
+    if (endRef && s === endRef[0]) toAyah = endRef[1] - 1;
+    if (toAyah < fromAyah) continue;
+
+    const block = document.createElement("div");
+    block.className = "ward-surah";
+
+    const head = document.createElement("div");
+    head.className = "ward-surah-head";
+    head.textContent = surah.name;
+    block.appendChild(head);
+
+    // البسملة أول السورة (ماعدا التوبة، وماعدا لو بدأنا من نص السورة)
+    const isBasmalaAyah = surah.number !== 1 && surah.number !== 9 && fromAyah === 1;
+    const body = document.createElement("p");
+    body.className = "ward-ayat";
+
+    if (isBasmalaAyah) {
+      const basmala = document.createElement("span");
+      basmala.className = "ward-basmala";
+      basmala.textContent = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+      body.appendChild(basmala);
+    }
+
+    for (let a = fromAyah; a <= toAyah; a++) {
+      const ayah = surah.ayahs[a - 1];
+      if (!ayah) continue;
+      if (surah.number === 1 && a === 1) {
+        // الفاتحة: البسملة آية أولى، نعرضها عادية
+      }
+      const text = document.createElement("span");
+      text.className = "ward-ayah";
+      text.textContent = ayah.t + " ";
+      body.appendChild(text);
+
+      const mark = document.createElement("span");
+      mark.className = "ward-ayah-num";
+      mark.textContent = arNum(a);
+      body.appendChild(mark);
+      body.appendChild(document.createTextNode(" "));
+    }
+
+    block.appendChild(body);
+    frag.appendChild(block);
+  }
+
+  reader.appendChild(frag);
 }
 
 function wardRender() {
   const setup = el("wardSetup");
   const body = el("wardBody");
   const intro = el("wardIntro");
-
   if (!setup || !body) return;
 
   if (!wardPlan) {
     setup.hidden = false;
     body.hidden = true;
-    if (intro) intro.textContent = "اختار خطة الختم، والموقع يحسبلك وردك اليومي والفايت.";
+    if (intro) intro.textContent = "اختار عدد الأيام، والموقع يقسّم المصحف (٦٠٤ صفحة) عليهم بالتساوي — والأيام الأولى تاخد صفحة زيادة لو فيه باقي. وتقرا نص ورد كل يوم هنا.";
     return;
   }
 
   setup.hidden = true;
   body.hidden = false;
 
-  const today = wardTodayKey();
-  const daysElapsed = wardDaysBetween(wardPlan.start, today) + 1;
-  const daysWithLog = Object.keys(wardPlan.log || {}).length;
-  const missed = Math.max(0, daysElapsed - daysWithLog - (wardPlan.log[today] ? 0 : 1));
-  const left = Math.max(0, wardPlan.days - daysWithLog);
-  const percent = Math.min(100, Math.round((wardPlan.read / QURAN_TOTAL_AYAT) * 100));
+  const total = wardPlan.days;
+  const doneCount = Object.keys(wardPlan.done || {}).length;
+  const range = wardDayRange(wardDay);
 
-  if (intro) {
-    intro.textContent = "خطتك: ختم القرآن في " + arNum(wardPlan.days) + " يوم، بدأت " + wardPlan.start + ".";
+  if (intro) intro.textContent = "خطتك: ختم القرآن في " + arNum(total) + " يوم، بدأت " + wardPlan.start + ".";
+
+  const title = el("wardDayTitle");
+  if (title) title.textContent = "اليوم " + arNum(wardDay) + " من " + arNum(total);
+
+  const pagesLabel = el("wardDayPages");
+  if (pagesLabel) {
+    pagesLabel.textContent = range.count === 1
+      ? "صفحة " + arNum(range.startPage)
+      : "الصفحات " + arNum(range.startPage) + "–" + arNum(range.endPage);
   }
-
-  const setText = (id, value) => {
-    const node = el(id);
-    if (node) node.textContent = value;
-  };
-
-  setText("wardTarget", arNum(wardPlan.target));
-  setText("wardToday", arNum(wardPlan.log[today] || 0));
-  setText("wardMissed", arNum(missed));
-  setText("wardLeft", arNum(left));
 
   const bar = el("wardBar");
-  if (bar) bar.style.width = percent + "%";
+  if (bar) bar.style.width = Math.round((doneCount / total) * 100) + "%";
 
-  const range = el("wardRange");
-  if (range) {
-    range.textContent = "خلصت " + arNum(wardPlan.read) + " آية من " + arNum(QURAN_TOTAL_AYAT) +
-      " (" + arNum(percent) + "٪ من المصحف).";
+  const rangeLine = el("wardRange");
+  if (rangeLine) rangeLine.textContent = "خلصت " + arNum(doneCount) + " من " + arNum(total) + " يوم.";
+
+  const doneBtn = el("wardDone");
+  const isDone = Boolean(wardPlan.done && wardPlan.done[wardDay]);
+  if (doneBtn) {
+    doneBtn.textContent = isDone ? "خلصت ورد اليوم ده ✓" : "خلّصت ورد اليوم ده";
+    doneBtn.classList.toggle("is-done", isDone);
   }
 
-  const done = el("wardDone");
-  if (done) {
-    done.disabled = Boolean(wardPlan.log[today]);
-    done.textContent = wardPlan.log[today] ? "خلصت ورد النهاردة ✓" : "خلصت ورد النهاردة";
-  }
+  const prev = el("wardPrev");
+  const next = el("wardNext");
+  if (prev) prev.disabled = wardDay <= 1;
+  if (next) next.disabled = wardDay >= total;
+
+  wardLoadQuran();
+  wardLoadPages();
+  Promise.all([wardLoadQuran(), wardLoadPages()]).then(() => {
+    const reader = el("wardReader");
+    if (reader) wardRenderAyahs(reader);
+  });
+}
+
+function wardGo(step) {
+  if (!wardPlan) return;
+  wardDay = Math.max(1, Math.min(wardPlan.days, wardDay + step));
+  wardRender();
+  const card = el("wardCard");
+  if (card) card.scrollIntoView({ block: "start", behavior: "smooth" });
 }
 
 el("wardStart")?.addEventListener("click", () => {
@@ -7906,10 +8012,20 @@ el("wardStart")?.addEventListener("click", () => {
   wardStartPlan(days);
 });
 
-el("wardDone")?.addEventListener("click", wardMarkToday);
+el("wardDone")?.addEventListener("click", () => {
+  if (!wardPlan) return;
+  wardPlan.done = wardPlan.done || {};
+  if (wardPlan.done[wardDay]) delete wardPlan.done[wardDay];
+  else wardPlan.done[wardDay] = true;
+  wardSave();
+});
+
+el("wardPrev")?.addEventListener("click", () => wardGo(-1));
+el("wardNext")?.addEventListener("click", () => wardGo(1));
 
 el("wardReset")?.addEventListener("click", () => {
   wardPlan = null;
+  wardDay = 1;
   try {
     localStorage.removeItem(WARD_KEY);
   } catch (error) {

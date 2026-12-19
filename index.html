@@ -24,7 +24,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="style.css?v=20261219m">
+  <link rel="stylesheet" href="style.css?v=20261219n">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#080808">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -211,29 +211,38 @@
 
     <div class="card ward-card" id="wardCard">
       <h3>وردك اليومي وختم القرآن</h3>
-      <p class="small" id="wardIntro">اختار خطة الختم، والموقع يحسبلك وردك اليومي والفايت.</p>
+      <p class="small" id="wardIntro">اختار عدد الأيام، والموقع يقسّم المصحف (٦٠٤ صفحة) عليهم بالتساوي — والأيام الأولى تاخد صفحة زيادة لو فيه باقي. وتقرا نص ورد كل يوم هنا.</p>
 
       <div class="ward-setup" id="wardSetup">
-        <select id="wardDays" aria-label="خطة الختم">
-          <option value="30">ختم في شهر (٣٠ يوم)</option>
-          <option value="60">ختم في شهرين (٦٠ يوم)</option>
-          <option value="90">ختم في ٣ شهور (٩٠ يوم)</option>
-          <option value="180">ختم في ٦ شهور (١٨٠ يوم)</option>
+        <select id="wardDays" aria-label="عدد أيام الختم">
+          <option value="30">ختم في ٣٠ يوم</option>
+          <option value="40">ختم في ٤٠ يوم</option>
+          <option value="60">ختم في ٦٠ يوم</option>
+          <option value="90">ختم في ٩٠ يوم</option>
+          <option value="180">ختم في ١٨٠ يوم</option>
+          <option value="15">ختم في ١٥ يوم</option>
+          <option value="7">ختم في ٧ أيام</option>
         </select>
         <button class="action-btn" type="button" id="wardStart">ابدأ الخطة</button>
       </div>
 
       <div class="ward-body" id="wardBody" hidden>
-        <div class="ward-stats">
-          <div class="ward-stat"><span class="ward-num" id="wardTarget">٠</span><span class="ward-label">آية في اليوم</span></div>
-          <div class="ward-stat"><span class="ward-num" id="wardToday">٠</span><span class="ward-label">آيات النهاردة</span></div>
-          <div class="ward-stat"><span class="ward-num" id="wardMissed">٠</span><span class="ward-label">أيام فايتة</span></div>
-          <div class="ward-stat"><span class="ward-num" id="wardLeft">٠</span><span class="ward-label">يوم للختم</span></div>
+        <div class="ward-nav">
+          <button class="action-btn ward-step" type="button" id="wardPrev" aria-label="اليوم السابق">›</button>
+          <div class="ward-dayinfo">
+            <strong id="wardDayTitle">اليوم ١</strong>
+            <span class="small" id="wardDayPages"></span>
+          </div>
+          <button class="action-btn ward-step" type="button" id="wardNext" aria-label="اليوم التالي">‹</button>
         </div>
+
         <div class="ward-progress"><span id="wardBar"></span></div>
         <p class="small" id="wardRange"></p>
+
+        <div class="ward-reader" id="wardReader"></div>
+
         <div class="ward-actions">
-          <button class="action-btn" type="button" id="wardDone">خلصت ورد النهاردة</button>
+          <button class="action-btn" type="button" id="wardDone">خلّصت ورد اليوم ده</button>
           <button class="action-btn" type="button" id="wardReset">إلغاء الخطة</button>
         </div>
       </div>
@@ -564,6 +573,6 @@
   </div>
 </div>
 
-<script src="script.js?v=20261219m"></script>
+<script src="script.js?v=20261219n"></script>
 </body>
 </html>
