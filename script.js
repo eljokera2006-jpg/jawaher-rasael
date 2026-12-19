@@ -8062,7 +8062,10 @@ function renderCalendar() {
   if (title) title.textContent = monthName + " " + arDigits(calAnchor.year) + " هـ";
 
   const sourceLine = el("calSource");
-  if (sourceLine) sourceLine.textContent = calendarSourceLabel(country, calAnchor.year, calAnchor.month);
+  if (sourceLine) sourceLine.textContent = calendarSourceLabel(country, todayH.year, todayH.month);
+
+  const monthSource = el("calMonthSource");
+  if (monthSource) monthSource.textContent = calendarSourceLabel(country, calAnchor.year, calAnchor.month);
 
   const table = calSourceMonths(country);
   const startDeclared = !!table[calAnchor.year + "-" + calAnchor.month];
