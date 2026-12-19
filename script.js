@@ -6141,7 +6141,7 @@ function adhkarItems() {
 
 // ===== أذكار جاهزة بعدّاد (النوم، الاستيقاظ، بعد الصلاة، متفرقة) =====
 let adhkarReadyData = null;
-let adhkarReadyIndex = null;
+let adhkarReadyIndex = 0; // الواجهة الأساسية: أذكار جاهزة بعدّاد
 const ADHKAR_PROGRESS_KEY = "jawaher_adhkar_progress_v1";
 
 function adhkarReadySections() {
@@ -6178,7 +6178,10 @@ function loadAdhkarReady() {
       if (data && Array.isArray(data.sections)) adhkarReadyData = data;
       return adhkarReadyData;
     })
-    .catch(() => null);
+    .catch(() => {
+      adhkarReadyIndex = null;
+      return null;
+    });
 }
 
 function adhkarReadyKey(sectionIndex, itemIndex) {
@@ -6275,27 +6278,11 @@ function renderAdhkarTabs() {
 
   const items = adhkarItems();
   const titles = items ? items.map(item => item.title) : ADHKAR_FALLBACK_TITLES;
+  const readySections = adhkarReadySections();
 
   box.replaceChildren();
 
-  titles.forEach((title, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "adhkar-tab" + (adhkarReadyIndex === null && index === adhkarTabIndex ? " active" : "");
-    button.textContent = title;
-
-    button.addEventListener("click", () => {
-      adhkarTabIndex = index;
-      adhkarReadyIndex = null;
-      adhkarChapterIndex = null;
-      renderAdhkarTabs();
-      renderAdhkarView();
-    });
-
-    box.appendChild(button);
-  });
-
-  const readySections = adhkarReadySections();
+  // أذكار جاهزة بعدّاد الأول
   if (readySections) {
     readySections.forEach((section, index) => {
       const button = document.createElement("button");
@@ -6312,7 +6299,30 @@ function renderAdhkarTabs() {
 
       box.appendChild(button);
     });
+
+    const sep = document.createElement("span");
+    sep.className = "adhkar-tab-sep";
+    sep.textContent = "من الكتاب";
+    box.appendChild(sep);
   }
+
+  // بعدها أبواب الكتاب (خيار إضافي)
+  titles.forEach((title, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "adhkar-tab is-book" + (adhkarReadyIndex === null && index === adhkarTabIndex ? " active" : "");
+    button.textContent = readySections ? "الكتاب: " + title : title;
+
+    button.addEventListener("click", () => {
+      adhkarTabIndex = index;
+      adhkarReadyIndex = null;
+      adhkarChapterIndex = null;
+      renderAdhkarTabs();
+      renderAdhkarView();
+    });
+
+    box.appendChild(button);
+  });
 }
 
 function renderAdhkarView() {
@@ -6423,7 +6433,8 @@ function setupAdhkarTabs() {
   renderAdhkarTabs();
   renderAdhkarView();
 
-  loadAdhkarReady().then(() => {
+  loadAdhkarReady().then(data => {
+    if (!data) adhkarReadyIndex = null;
     renderAdhkarTabs();
     renderAdhkarView();
   });

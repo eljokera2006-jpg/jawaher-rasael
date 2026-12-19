@@ -5707,3 +5707,22 @@ body.drawer-open {
   .ward-reader { max-height: none; }
   .ward-surah-head { font-size: 17px; }
 }
+
+.adhkar-tab-sep {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 4px;
+  font-size: 12px;
+  color: var(--muted);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.adhkar-tab.is-book {
+  opacity: 0.75;
+  font-size: 13.5px;
+}
+
+.adhkar-tab.is-book.active {
+  opacity: 1;
+}
