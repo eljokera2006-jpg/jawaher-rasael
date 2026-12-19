@@ -3370,6 +3370,10 @@ function showSiteSection(id) {
   const column = el("readerCol");
   if (column) column.scrollTop = 0;
 
+  // المواقيت والإذاعة ساكنين جوه درج «الأدوات» — على الموبايل لازم الدرج يتفتح عشان يبانوا
+  const drawer = el(id) && el(id).closest ? el(id).closest(".tools-side, .index-side") : null;
+  if (drawer && isMobileShell()) openDrawer(drawer.id);
+
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -3446,7 +3450,8 @@ function setupSiteShell() {
       if (SITE_SECTIONS.includes(target)) {
         trackTabOpen(target);
         showSiteSection(target);
-        closeDrawers();
+        const inDrawer = el(target) && el(target).closest ? el(target).closest(".tools-side, .index-side") : null;
+        if (!(inDrawer && isMobileShell())) closeDrawers();
         return;
       }
 
