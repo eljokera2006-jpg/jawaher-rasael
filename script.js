@@ -7745,7 +7745,7 @@ wardRender();
 function setupUiPolish() {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ١) ظهور الأقسام اللي تحت الشاشة وهي نازلة
+  // ١) ظهور تدريجي للبطاقات والبلوكات اللي تحت الشاشة وهي نازلة
   if (!reduce && "IntersectionObserver" in window) {
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -7755,14 +7755,32 @@ function setupUiPolish() {
       });
     }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
 
-    document.querySelectorAll(".reader-col > section, .reader-col > .card, .reader-col > div.card").forEach(node => {
-      if (node.hidden) return;
-      const box = node.getBoundingClientRect();
-      if (box.top > window.innerHeight * 0.85) {
-        node.classList.add("reveal");
-        observer.observe(node);
-      }
-    });
+    const selector = [
+      ".reader-col .card",
+      ".reader-col .book-card",
+      ".reader-col .hadith-card",
+      ".reader-col .favorite-card",
+      ".reader-col .contact-card",
+      ".reader-col .library-grid > *",
+      ".reader-col .ayat-list > *"
+    ].join(", ");
+
+    const scanReveals = () => {
+      document.querySelectorAll(selector).forEach(node => {
+        if (node.classList.contains("reveal") || node.hidden || node.offsetParent === null) return;
+        if (node.getBoundingClientRect().top > window.innerHeight * 0.85) {
+          node.classList.add("reveal");
+          observer.observe(node);
+        }
+      });
+    };
+
+    scanReveals();
+    window.scanReveals = scanReveals;
+    window.addEventListener("scroll", () => {
+      if (window.__revealTick) return;
+      window.__revealTick = setTimeout(() => { window.__revealTick = 0; scanReveals(); }, 400);
+    }, { passive: true });
   }
 
   // ٢) زر العودة للأعلى
@@ -7805,6 +7823,7 @@ function setupUiPolish() {
       void node.offsetWidth;
       node.classList.add("is-entering");
       setTimeout(() => node.classList.remove("is-entering"), 500);
+      if (window.scanReveals) setTimeout(window.scanReveals, 60);
     };
   }
 }
