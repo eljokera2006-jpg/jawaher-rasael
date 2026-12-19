@@ -6744,7 +6744,12 @@ setTimeout(paintResumeBars, 1500);
 (function () {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+        .then(function (registration) {
+          // نشيك على نسخة جديدة على طول ومن غير ما نستنى كاش المتصفح
+          try { registration.update(); } catch (error) {}
+        })
+        .catch(function () {});
     });
   }
 
@@ -8164,6 +8169,17 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ---------- اتجاه الشاشة: الموبايل المثبّت طول، والتابلت حر ----------
+function deviceShortSide() {
+  try {
+    const screenW = Number(window.screen && window.screen.width) || 0;
+    const screenH = Number(window.screen && window.screen.height) || 0;
+    if (screenW && screenH) return Math.min(screenW, screenH);
+  } catch (error) {
+    // لو مفيش أبعاد شاشة نرجع لعرض النافذة
+  }
+  return window.innerWidth;
+}
+
 function applyOrientationPolicy() {
   try {
     const standalone = window.matchMedia("(display-mode: standalone)").matches ||
@@ -8173,8 +8189,9 @@ function applyOrientationPolicy() {
     const orientation = window.screen && window.screen.orientation;
     if (!orientation || typeof orientation.lock !== "function") return;
 
-    // ٧٦٨ بكسل أو أكتر = تابلت: نسيبه حر زي ما المستخدم بيلفّه
-    if (window.innerWidth >= 768) return;
+    // الأبعاد الفيزيائية للشاشة (أقصر ضلع) هي اللي بتفرّق الموبايل عن التابلت،
+    // مش عرض النافذة: تابلت في وضع الطول عرضه ممكن يبقى أقل من ٧٦٨.
+    if (deviceShortSide() >= 768) return;
 
     const result = orientation.lock("portrait");
     if (result && typeof result.catch === "function") result.catch(() => {});
