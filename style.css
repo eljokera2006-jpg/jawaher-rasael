@@ -6019,3 +6019,27 @@ p.small,
   padding: 6px 12px;
   opacity: 0.9;
 }
+
+/* الأقسام تطول بطول محتواها والفوتر ينزل تحتها — مفيش تراكب */
+.adhkar-body,
+.knowledge-content {
+  max-height: none;
+  overflow: visible;
+}
+
+@media (min-width: 1081px) {
+  .reader-col > section,
+  .reader-col > .card,
+  #quranSection,
+  #adhkarSection,
+  #hadithSection,
+  #knowledgeSection,
+  #librarySection,
+  #fatwaSection,
+  #favoriteSection,
+  #contactSection,
+  #calendarSection {
+    height: auto;
+    max-height: none;
+  }
+}
