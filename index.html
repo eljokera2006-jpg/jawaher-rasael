@@ -24,7 +24,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="style.css?v=20261219f">
+  <link rel="stylesheet" href="style.css?v=20261219g">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#080808">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -104,7 +104,7 @@
     <button class="nav-btn" data-target="quranSection" onclick="scrollToSection('quranSection')">القرآن</button>
     <button class="nav-btn" data-target="hadithSection" onclick="scrollToSection('hadithSection')">الأحاديث</button>
     <button class="nav-btn" data-target="adhkarSection" onclick="scrollToSection('adhkarSection')">الأذكار</button>
-    <button class="nav-btn nav-extra" data-target="prayerSection" onclick="scrollToSection('prayerSection')">المواقيت</button>
+    <button class="nav-btn nav-extra" data-target="calendarSection" onclick="scrollToSection('calendarSection')">التقويم</button>
     <button class="nav-btn nav-extra" data-target="knowledgeSection" onclick="scrollToSection('knowledgeSection')">زاد المسلم</button>
     <button class="nav-btn nav-extra" data-target="librarySection" onclick="scrollToSection('librarySection')">المكتبة</button>
     <button class="nav-btn nav-extra" data-target="fatwaSection" onclick="scrollToSection('fatwaSection')">الفتاوى</button>
@@ -123,6 +123,7 @@
       <button class="index-item" type="button" data-target="knowledgeSection">زاد المسلم</button>
       <button class="index-item" type="button" data-target="librarySection">المكتبة</button>
       <button class="index-item" type="button" data-target="fatwaSection">الفتاوى</button>
+      <button class="index-item" type="button" data-target="calendarSection">التقويم</button>
       <button class="index-item" type="button" data-target="favoriteSection">المفضلة</button>
       <button class="index-item" type="button" data-target="contactSection">تواصل معنا</button>
     </nav>
@@ -336,6 +337,29 @@
 
     <div class="small library-note">الفتاوى منقولة من المواقع الرسمية للشيوخ، وكل فتوى معاها رابطها الأصلي. لو ملقيتش اللي بتدور عليه، اسأل أهل العلم في بلدك.</div>
   </section>
+<section class="panel library-panel calendar-panel" id="calendarSection" hidden>
+  <h2 class="section-title">التقويم</h2>
+  <p class="library-intro">تاريخ النهارده بالهجري والميلادي، وتقويم الشهر الهجري كامل — على تقويم أم القرى.</p>
+
+  <div class="cal-today">
+    <div class="cal-today-hijri" id="calTodayHijri">—</div>
+    <div class="cal-today-greg" id="calTodayGreg">—</div>
+  </div>
+
+  <div class="cal-head">
+    <button class="action-btn cal-nav" type="button" id="calPrev" aria-label="الشهر السابق">›</button>
+    <div class="cal-title" id="calTitle"></div>
+    <button class="action-btn cal-nav" type="button" id="calNext" aria-label="الشهر التالي">‹</button>
+  </div>
+
+  <div class="cal-grid" id="calGrid"></div>
+
+  <div class="cal-foot">
+    <button class="action-btn" type="button" id="calNow">الشهر الحالي</button>
+  </div>
+
+  <p class="small cal-note" id="calNote"></p>
+</section>
 <section class="panel library-panel" id="favoriteSection" hidden>
   <h2>المفضلة</h2>
   <p class="small">كل اللي حفظته من كتب وفتاوى في مكان واحد. اضغط ☆ جنب أي فصل كتاب أو فتوى وهو هيظهر هنا.</p>
@@ -527,6 +551,6 @@
   </div>
 </div>
 
-<script src="script.js?v=20261219f"></script>
+<script src="script.js?v=20261219g"></script>
 </body>
 </html>

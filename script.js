@@ -3331,7 +3331,7 @@ setupVisitorName();
 // تخطيط الأعمدة: فهرس + عمود قراءة + أدوات
 // ==========================================
 
-const SITE_SECTIONS = ["quranSection", "adhkarSection", "hadithSection", "knowledgeSection", "librarySection", "fatwaSection", "favoriteSection", "contactSection", "prayerSection", "radioSection"];
+const SITE_SECTIONS = ["quranSection", "adhkarSection", "hadithSection", "knowledgeSection", "librarySection", "fatwaSection", "calendarSection", "favoriteSection", "contactSection", "prayerSection", "radioSection"];
 
 function isMobileShell() {
   return window.matchMedia("(max-width: 1080px)").matches;
@@ -3353,6 +3353,8 @@ function showSiteSection(id) {
   document.querySelectorAll(".index-item[data-target]").forEach(item => {
     item.classList.toggle("active", item.dataset.target === id);
   });
+
+  if (id === "calendarSection") renderCalendar();
 
   const activeTab = document.querySelector('.nav-btn[data-target="' + id + '"]');
   if (activeTab && isMobileShell()) {
@@ -3389,6 +3391,7 @@ const GC_TAB_EVENTS = {
   knowledgeSection: { path: "tab-knowledge", title: "تبويب: زاد المسلم" },
   librarySection: { path: "tab-library", title: "تبويب: المكتبة" },
   fatwaSection: { path: "tab-fatwa", title: "تبويب: الفتاوى" },
+  calendarSection: { path: "tab-calendar", title: "تبويب: التقويم" },
   favoriteSection: { path: "tab-favorites", title: "تبويب: المفضلة" },
   contactSection: { path: "tab-contact", title: "تبويب: تواصل معنا" },
   prayerSection: { path: "tab-prayer", title: "تبويب: مواقيت الصلاة" },
@@ -7871,3 +7874,153 @@ function setupBootScreen() {
 }
 
 setupBootScreen();
+
+// ---------- التقويم: هجري + ميلادي ----------
+const CAL_WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5]; // السبت أول الأسبوع
+let calAnchor = null;
+
+function hijriOfDate(date) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+      timeZone: "Africa/Cairo"
+    }).formatToParts(date);
+    const pick = type => {
+      const hit = parts.find(part => part.type === type);
+      return hit ? parseInt(hit.value, 10) : 0;
+    };
+    const day = pick("day");
+    const month = pick("month");
+    const year = pick("year");
+    if (day && month && year) return { day: day, month: month, year: year };
+  } catch (error) {
+    // لو المتصفح مش عارف أم القرى نرجع للحساب الاحتياطي
+  }
+  const f = hijriFallback(date.getFullYear(), date.getMonth() + 1, date.getDate());
+  return { day: f.day, month: f.month, year: f.year };
+}
+
+function calAddDays(date, days) {
+  const next = new Date(date.getTime());
+  next.setDate(next.getDate() + days);
+  return next;
+}
+
+function calNoon(year, month, day) {
+  return new Date(year, month, day, 12, 0, 0, 0);
+}
+
+function calToday() {
+  const now = cairoNow();
+  return calNoon(now.year, now.month - 1, now.day);
+}
+
+function calMonthBounds(anchor) {
+  let start = new Date(anchor.getTime());
+  let guard = 0;
+  while (hijriOfDate(start).day !== 1 && guard < 40) {
+    start = calAddDays(start, -1);
+    guard++;
+  }
+  const first = hijriOfDate(start);
+  let end = new Date(start.getTime());
+  guard = 0;
+  while (guard < 40) {
+    const next = calAddDays(end, 1);
+    const h = hijriOfDate(next);
+    if (h.month !== first.month || h.year !== first.year) break;
+    end = next;
+    guard++;
+  }
+  return { start: start, end: end, hijri: first };
+}
+
+function renderCalendar() {
+  const grid = el("calGrid");
+  if (!grid) return;
+
+  const today = calToday();
+  const todayH = hijriOfDate(today);
+
+  const hijriLine = el("calTodayHijri");
+  if (hijriLine) {
+    hijriLine.textContent = arDigits(todayH.day) + " " + (HIJRI_MONTHS_AR[todayH.month - 1] || "") + " " + arDigits(todayH.year) + " هـ";
+  }
+
+  const gregLine = el("calTodayGreg");
+  if (gregLine) {
+    gregLine.textContent = WEEKDAYS_AR[today.getDay()] + " " + arDigits(today.getDate()) + " " + MONTHS_AR[today.getMonth()] + " " + arDigits(today.getFullYear()) + " م";
+  }
+
+  if (!calAnchor) calAnchor = today;
+  const bounds = calMonthBounds(calAnchor);
+  const monthName = HIJRI_MONTHS_AR[bounds.hijri.month - 1] || "";
+
+  const title = el("calTitle");
+  if (title) title.textContent = monthName + " " + arDigits(bounds.hijri.year) + " هـ";
+
+  const note = el("calNote");
+  if (note) {
+    note.textContent = "من " + arDigits(bounds.start.getDate()) + " " + MONTHS_AR[bounds.start.getMonth()] +
+      " إلى " + arDigits(bounds.end.getDate()) + " " + MONTHS_AR[bounds.end.getMonth()] + " " + arDigits(bounds.end.getFullYear()) + " م";
+  }
+
+  grid.innerHTML = "";
+
+  CAL_WEEK_ORDER.forEach(day => {
+    const head = document.createElement("div");
+    head.className = "cal-weekday";
+    head.textContent = WEEKDAYS_AR[day];
+    grid.appendChild(head);
+  });
+
+  const offset = CAL_WEEK_ORDER.indexOf(bounds.start.getDay());
+  for (let i = 0; i < offset; i++) {
+    const blank = document.createElement("div");
+    blank.className = "cal-cell is-blank";
+    grid.appendChild(blank);
+  }
+
+  for (let cursor = new Date(bounds.start.getTime()); cursor.getTime() <= bounds.end.getTime(); cursor = calAddDays(cursor, 1)) {
+    const h = hijriOfDate(cursor);
+    const cell = document.createElement("div");
+    const isToday =
+      cursor.getFullYear() === today.getFullYear() &&
+      cursor.getMonth() === today.getMonth() &&
+      cursor.getDate() === today.getDate();
+    cell.className = "cal-cell" + (isToday ? " is-today" : "");
+
+    const big = document.createElement("strong");
+    big.textContent = arDigits(h.day);
+
+    const small = document.createElement("span");
+    small.textContent = arDigits(cursor.getDate());
+
+    cell.append(big, small);
+    grid.appendChild(cell);
+  }
+}
+
+function calendarStep(direction) {
+  const bounds = calMonthBounds(calAnchor || calToday());
+  calAnchor = direction < 0 ? calAddDays(bounds.start, -1) : calAddDays(bounds.end, 1);
+  renderCalendar();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderCalendar();
+
+  const prev = el("calPrev");
+  if (prev) prev.addEventListener("click", () => calendarStep(-1));
+
+  const next = el("calNext");
+  if (next) next.addEventListener("click", () => calendarStep(1));
+
+  const now = el("calNow");
+  if (now) now.addEventListener("click", () => {
+    calAnchor = calToday();
+    renderCalendar();
+  });
+});

@@ -5325,3 +5325,125 @@ body.drawer-open {
     box-shadow: 0 14px 34px #0007, 0 0 0 1px #d6ad6022, 0 0 26px #d6ad6026;
   }
 }
+
+/* ---------- تقويم ---------- */
+.calendar-panel .cal-today {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 14px;
+  margin: 0 0 18px;
+  border: 1px solid rgba(214, 173, 96, 0.35);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(214, 173, 96, 0.12), rgba(0, 0, 0, 0));
+  text-align: center;
+}
+
+.cal-today-hijri {
+  font-size: clamp(22px, 5.5vw, 32px);
+  font-weight: 700;
+  color: var(--gold2);
+  line-height: 1.5;
+}
+
+.cal-today-greg {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.cal-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.cal-nav {
+  padding: 6px 14px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cal-weekday {
+  text-align: center;
+  font-size: 12px;
+  color: var(--gold);
+  opacity: 0.85;
+  padding: 4px 0;
+}
+
+.cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 8px 2px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.cal-cell strong {
+  font-size: 16px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.cal-cell span {
+  font-size: 11px;
+  color: #8f8f8f;
+}
+
+.cal-cell.is-blank {
+  background: transparent;
+  border-color: transparent;
+}
+
+.cal-cell.is-today {
+  border-color: var(--gold);
+  background: rgba(214, 173, 96, 0.16);
+  box-shadow: 0 0 12px rgba(214, 173, 96, 0.28);
+}
+
+.cal-cell.is-today strong {
+  color: var(--gold2);
+}
+
+.cal-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.cal-note {
+  margin: 10px 0 0;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .cal-cell {
+    min-height: 46px;
+    padding: 6px 1px;
+    gap: 1px;
+  }
+  .cal-cell strong { font-size: 14px; }
+  .cal-cell span { font-size: 10px; }
+  .cal-weekday { font-size: 11px; }
+  .cal-today-hijri { font-size: 22px; }
+}
