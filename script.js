@@ -8162,3 +8162,25 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCalendar();
   });
 });
+
+// ---------- اتجاه الشاشة: الموبايل المثبّت طول، والتابلت حر ----------
+function applyOrientationPolicy() {
+  try {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+    if (!standalone) return;
+
+    const orientation = window.screen && window.screen.orientation;
+    if (!orientation || typeof orientation.lock !== "function") return;
+
+    // ٧٦٨ بكسل أو أكتر = تابلت: نسيبه حر زي ما المستخدم بيلفّه
+    if (window.innerWidth >= 768) return;
+
+    const result = orientation.lock("portrait");
+    if (result && typeof result.catch === "function") result.catch(() => {});
+  } catch (error) {
+    // المتصفح مش داعم لقفل الاتجاه — نسيبها حر من غير أي خطأ
+  }
+}
+
+document.addEventListener("DOMContentLoaded", applyOrientationPolicy);
