@@ -6139,6 +6139,136 @@ function adhkarItems() {
   return adhkarBook && Array.isArray(adhkarBook.items) ? adhkarBook.items : null;
 }
 
+// ===== أذكار جاهزة بعدّاد (النوم، الاستيقاظ، بعد الصلاة، متفرقة) =====
+let adhkarReadyData = null;
+let adhkarReadyIndex = null;
+const ADHKAR_PROGRESS_KEY = "jawaher_adhkar_progress_v1";
+
+function adhkarReadySections() {
+  return adhkarReadyData && Array.isArray(adhkarReadyData.sections) ? adhkarReadyData.sections : null;
+}
+
+function adhkarProgressStore() {
+  const today = new Date().toISOString().slice(0, 10);
+  let store = null;
+  try {
+    store = JSON.parse(localStorage.getItem(ADHKAR_PROGRESS_KEY) || "null");
+  } catch (error) {
+    store = null;
+  }
+  if (!store || store.date !== today || !store.left || typeof store.left !== "object") {
+    store = { date: today, left: {} };
+  }
+  return store;
+}
+
+function adhkarSaveProgress(store) {
+  try {
+    localStorage.setItem(ADHKAR_PROGRESS_KEY, JSON.stringify(store));
+  } catch (error) {
+    // لو التخزين مقفول نكمل من غير حفظ
+  }
+}
+
+function loadAdhkarReady() {
+  if (adhkarReadyData) return Promise.resolve(adhkarReadyData);
+  return fetch("adhkar-ready.json")
+    .then(response => (response.ok ? response.json() : null))
+    .then(data => {
+      if (data && Array.isArray(data.sections)) adhkarReadyData = data;
+      return adhkarReadyData;
+    })
+    .catch(() => null);
+}
+
+function adhkarReadyKey(sectionIndex, itemIndex) {
+  return sectionIndex + ":" + itemIndex;
+}
+
+function renderAdhkarReady() {
+  const list = el("adhkarReadyList");
+  const progress = el("adhkarReadyProgress");
+  if (!list) return;
+
+  const sections = adhkarReadySections();
+  const section = sections && sections[adhkarReadyIndex];
+  if (!section) {
+    list.replaceChildren(knowledgeElement("p", "knowledge-intro", "جارٍ تحميل الأذكار..."));
+    return;
+  }
+
+  const store = adhkarProgressStore();
+  let done = 0;
+
+  const paintProgress = () => {
+    if (!progress) return;
+    progress.textContent = "خلصت " + arNum(done) + " من " + arNum(section.items.length);
+  };
+
+  list.replaceChildren();
+
+  section.items.forEach((item, index) => {
+    const total = Math.max(1, Number(item.count) || 1);
+    const key = adhkarReadyKey(adhkarReadyIndex, index);
+    const stored = store.left[key];
+    let left = typeof stored === "number" ? stored : total;
+    if (left <= 0) done++;
+
+    const card = knowledgeElement("article", "dhikr-card");
+
+    const text = knowledgeElement("p", "dhikr-text", item.text || "");
+    const meta = knowledgeElement("div", "dhikr-meta");
+    if (item.source) meta.appendChild(knowledgeElement("span", "dhikr-source", item.source));
+    meta.appendChild(knowledgeElement("span", "dhikr-count", "×" + arNum(total)));
+
+    const counter = knowledgeElement("button", "dhikr-counter", "");
+    counter.type = "button";
+    counter.setAttribute("aria-label", "اضغط لعدّ الذكر");
+
+    const paintCounter = value => {
+      counter.textContent = value <= 0 ? "تم ✓" : arNum(value);
+      counter.classList.toggle("is-done", value <= 0);
+      card.classList.toggle("is-done", value <= 0);
+    };
+    paintCounter(left);
+
+    counter.addEventListener("click", () => {
+      const fresh = adhkarProgressStore();
+      const current = typeof fresh.left[key] === "number" ? fresh.left[key] : total;
+      const next = current <= 0 ? total : current - 1;
+      fresh.left[key] = next;
+      adhkarSaveProgress(fresh);
+
+      if (current > 0 && next === 0) done++;
+      if (current === 0 && next === total) done--;
+      paintCounter(next);
+      paintProgress();
+    });
+
+    card.append(text, meta, counter);
+    list.appendChild(card);
+  });
+
+  paintProgress();
+}
+
+const adhkarReadyReset = el("adhkarReadyReset");
+if (adhkarReadyReset) {
+  adhkarReadyReset.addEventListener("click", () => {
+    if (adhkarReadyIndex === null) return;
+    const sections = adhkarReadySections();
+    const section = sections && sections[adhkarReadyIndex];
+    if (!section) return;
+
+    const store = adhkarProgressStore();
+    section.items.forEach((item, index) => {
+      delete store.left[adhkarReadyKey(adhkarReadyIndex, index)];
+    });
+    adhkarSaveProgress(store);
+    renderAdhkarReady();
+  });
+}
+
 function renderAdhkarTabs() {
   const box = el("adhkarTabs");
   if (!box) return;
@@ -6151,11 +6281,12 @@ function renderAdhkarTabs() {
   titles.forEach((title, index) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "adhkar-tab" + (index === adhkarTabIndex ? " active" : "");
+    button.className = "adhkar-tab" + (adhkarReadyIndex === null && index === adhkarTabIndex ? " active" : "");
     button.textContent = title;
 
     button.addEventListener("click", () => {
       adhkarTabIndex = index;
+      adhkarReadyIndex = null;
       adhkarChapterIndex = null;
       renderAdhkarTabs();
       renderAdhkarView();
@@ -6163,11 +6294,43 @@ function renderAdhkarTabs() {
 
     box.appendChild(button);
   });
+
+  const readySections = adhkarReadySections();
+  if (readySections) {
+    readySections.forEach((section, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "adhkar-tab is-ready" + (adhkarReadyIndex === index ? " active" : "");
+      button.textContent = section.title;
+
+      button.addEventListener("click", () => {
+        adhkarReadyIndex = index;
+        adhkarChapterIndex = null;
+        renderAdhkarTabs();
+        renderAdhkarView();
+      });
+
+      box.appendChild(button);
+    });
+  }
 }
 
 function renderAdhkarView() {
   const body = el("adhkarBody");
   if (!body) return;
+
+  const readyBox = el("adhkarReady");
+  const saveBtn = el("adhkarSaveBtn");
+  const inReady = adhkarReadyIndex !== null;
+
+  if (readyBox) readyBox.hidden = !inReady;
+  body.hidden = inReady;
+  if (saveBtn) saveBtn.hidden = inReady;
+
+  if (inReady) {
+    renderAdhkarReady();
+    return;
+  }
 
   const items = adhkarItems();
   const item = items && items[adhkarTabIndex];
@@ -6259,6 +6422,11 @@ function renderAdhkarView() {
 function setupAdhkarTabs() {
   renderAdhkarTabs();
   renderAdhkarView();
+
+  loadAdhkarReady().then(() => {
+    renderAdhkarTabs();
+    renderAdhkarView();
+  });
 
   fetch("adhkar.json")
     .then(response => (response.ok ? response.json() : null))
