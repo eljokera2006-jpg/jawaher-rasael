@@ -6282,45 +6282,84 @@ function renderAdhkarTabs() {
 
   box.replaceChildren();
 
-  // أذكار جاهزة بعدّاد الأول
+  const bookTabs = () => {
+    const row = document.createElement("div");
+    row.className = "adhkar-tabs-row is-book-row";
+
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "adhkar-tab is-book-back";
+    back.textContent = "→ رجوع للأذكار";
+    back.addEventListener("click", () => {
+      adhkarReadyIndex = 0;
+      adhkarChapterIndex = null;
+      renderAdhkarTabs();
+      renderAdhkarView();
+    });
+    row.appendChild(back);
+
+    titles.forEach((title, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "adhkar-tab is-book" + (index === adhkarTabIndex ? " active" : "");
+      button.textContent = title;
+      button.addEventListener("click", () => {
+        adhkarTabIndex = index;
+        adhkarChapterIndex = null;
+        renderAdhkarTabs();
+        renderAdhkarView();
+      });
+      row.appendChild(button);
+    });
+
+    box.appendChild(row);
+  };
+
   if (readySections) {
+    // صف واحد: الأذكار الجاهزة + زر صغير للكتاب
     readySections.forEach((section, index) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "adhkar-tab is-ready" + (adhkarReadyIndex === index ? " active" : "");
       button.textContent = section.title;
-
       button.addEventListener("click", () => {
         adhkarReadyIndex = index;
         adhkarChapterIndex = null;
         renderAdhkarTabs();
         renderAdhkarView();
       });
-
       box.appendChild(button);
     });
 
-    const sep = document.createElement("span");
-    sep.className = "adhkar-tab-sep";
-    sep.textContent = "من الكتاب";
-    box.appendChild(sep);
-  }
-
-  // بعدها أبواب الكتاب (خيار إضافي)
-  titles.forEach((title, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "adhkar-tab is-book" + (adhkarReadyIndex === null && index === adhkarTabIndex ? " active" : "");
-    button.textContent = readySections ? "الكتاب: " + title : title;
-
-    button.addEventListener("click", () => {
-      adhkarTabIndex = index;
+    const bookToggle = document.createElement("button");
+    bookToggle.type = "button";
+    bookToggle.className = "adhkar-tab is-book-toggle" + (adhkarReadyIndex === null ? " active" : "");
+    bookToggle.textContent = "📖 الكتاب";
+    bookToggle.addEventListener("click", () => {
       adhkarReadyIndex = null;
       adhkarChapterIndex = null;
       renderAdhkarTabs();
       renderAdhkarView();
     });
+    box.appendChild(bookToggle);
 
+    // تابات الكتاب تظهر بس لما المستخدم يختار الكتاب
+    if (adhkarReadyIndex === null) bookTabs();
+    return;
+  }
+
+  // لو ملف الأذكار الجاهزة مش متاح: الكتاب زي الأول
+  titles.forEach((title, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "adhkar-tab" + (index === adhkarTabIndex ? " active" : "");
+    button.textContent = title;
+    button.addEventListener("click", () => {
+      adhkarTabIndex = index;
+      adhkarChapterIndex = null;
+      renderAdhkarTabs();
+      renderAdhkarView();
+    });
     box.appendChild(button);
   });
 }

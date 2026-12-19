@@ -5985,3 +5985,37 @@ p.small,
   overflow: visible;
 }
 
+/* صف تابات الأذكار: صف واحد بسيط + الكتاب كخيار صغير */
+.adhkar-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.adhkar-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(214, 173, 96, 0.25);
+}
+
+.adhkar-tab.is-book-toggle {
+  opacity: 0.8;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+.adhkar-tab.is-book-toggle.active {
+  opacity: 1;
+}
+
+.adhkar-tab.is-book-back {
+  font-size: 13px;
+  padding: 6px 12px;
+  opacity: 0.9;
+}
