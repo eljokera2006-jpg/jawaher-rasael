@@ -7796,7 +7796,7 @@ function setupUiPolish() {
   const readerColumn = el("readerCol");
 
   const syncToTop = () => {
-    const scrolled = window.scrollY > 420 || (readerColumn ? readerColumn.scrollTop > 420 : false);
+    const scrolled = window.scrollY > 240 || (readerColumn ? readerColumn.scrollTop > 240 : false);
     toTop.classList.toggle("is-in", scrolled);
   };
 
