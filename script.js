@@ -7738,3 +7738,75 @@ el("wardReset")?.addEventListener("click", () => {
 });
 
 wardRender();
+
+// ==========================================
+// لمسات الواجهة: ظهور تدريجي، زر للأعلى، انتقال المفضلة، انتقال الأقسام
+// ==========================================
+function setupUiPolish() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ١) ظهور الأقسام اللي تحت الشاشة وهي نازلة
+  if (!reduce && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
+
+    document.querySelectorAll(".reader-col > section, .reader-col > .card, .reader-col > div.card").forEach(node => {
+      if (node.hidden) return;
+      const box = node.getBoundingClientRect();
+      if (box.top > window.innerHeight * 0.85) {
+        node.classList.add("reveal");
+        observer.observe(node);
+      }
+    });
+  }
+
+  // ٢) زر العودة للأعلى
+  const toTop = document.createElement("button");
+  toTop.type = "button";
+  toTop.className = "to-top";
+  toTop.id = "toTopBtn";
+  toTop.setAttribute("aria-label", "العودة للأعلى");
+  toTop.textContent = "↑";
+  document.body.appendChild(toTop);
+
+  const syncToTop = () => {
+    toTop.classList.toggle("is-in", window.scrollY > 520);
+  };
+
+  toTop.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
+
+  window.addEventListener("scroll", syncToTop, { passive: true });
+  syncToTop();
+
+  // ٣) نبضة عند الحفظ في المفضلة
+  document.addEventListener("click", event => {
+    const button = event.target.closest && event.target.closest(".book-fav, .fatwa-fav");
+    if (!button || reduce) return;
+    button.classList.remove("pop");
+    void button.offsetWidth;
+    button.classList.add("pop");
+  }, true);
+
+  // ٤) انتقال ناعم عند تغيير القسم
+  const originalShow = window.showSiteSection;
+  if (typeof originalShow === "function" && !reduce) {
+    window.showSiteSection = function (id) {
+      originalShow(id);
+      const node = document.getElementById(id);
+      if (!node) return;
+      node.classList.remove("is-entering");
+      void node.offsetWidth;
+      node.classList.add("is-entering");
+      setTimeout(() => node.classList.remove("is-entering"), 500);
+    };
+  }
+}
+
+setupUiPolish();

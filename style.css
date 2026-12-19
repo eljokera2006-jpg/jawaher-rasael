@@ -5065,3 +5065,155 @@ body.drawer-open {
   color: var(--muted);
   font-size: 16px;
 }
+
+/* ==========================================================
+   لمسات الواجهة: ظهور تدريجي، زخارف، انزلاق القائمة، زر للأعلى
+   ========================================================== */
+
+/* ١) ظهور تدريجي + انزلاق للأقسام عند النزول */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .55s ease, transform .6s cubic-bezier(.2, .8, .25, 1);
+  }
+
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* انتقال ناعم عند تغيير القسم من القائمة أو التابات */
+  .is-entering {
+    animation: panelIn .38s cubic-bezier(.2, .8, .25, 1);
+  }
+}
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ٢) زخارف ذهبية خافتة بتتحرك ببطء في خلفية بعض الأقسام */
+#quranSection,
+#librarySection,
+#fatwaSection,
+#knowledgeSection,
+#favoriteSection {
+  background-image:
+    radial-gradient(circle at 50% 50%, #d6ad6012 0 1.5px, transparent 2px),
+    radial-gradient(circle at 50% 50%, #d6ad600c 0 2.5px, transparent 3px),
+    linear-gradient(145deg, #1a1713, #111);
+  background-size: 120px 120px, 190px 190px, 100% 100%;
+  background-position: 0 0, 60px 80px, 0 0;
+  animation: ornamentDrift 120s linear infinite;
+}
+
+@keyframes ornamentDrift {
+  from { background-position: 0 0, 60px 80px, 0 0; }
+  to   { background-position: 240px 240px, -130px 460px, 0 0; }
+}
+
+/* ٣) انزلاق ناعم للقائمة والدرج على الموبايل */
+@media (max-width: 1080px) {
+  .index-side,
+  .tools-side {
+    display: flex !important;
+    visibility: hidden;
+    transform: translateX(-104%);
+    transition: transform .32s cubic-bezier(.2, .8, .25, 1), visibility .32s;
+  }
+
+  .tools-side {
+    transform: translateX(104%);
+  }
+
+  .index-side.open,
+  .tools-side.open {
+    visibility: visible;
+    transform: none;
+  }
+
+  .drawer-overlay {
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+
+  body.drawer-open .drawer-overlay {
+    opacity: 1;
+  }
+}
+
+/* ٤) زر العودة للأعلى */
+.to-top {
+  position: fixed;
+  right: 16px;
+  bottom: 92px;
+  z-index: 63;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: linear-gradient(135deg, #2a2011, #120e08);
+  color: var(--gold2);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity .25s ease, transform .25s ease, visibility .25s;
+  box-shadow: 0 10px 24px #000a;
+}
+
+.to-top.is-in {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+/* ٥) نبضة هادية لأيقونة التشغيل */
+@media (prefers-reduced-motion: no-preference) {
+  #radioPlayBtn {
+    animation: playPulse 3.8s ease-in-out infinite;
+  }
+}
+
+@keyframes playPulse {
+  0%, 100% { box-shadow: 0 0 0 0 #d6ad6000; }
+  50%      { box-shadow: 0 0 0 7px #d6ad601a; }
+}
+
+/* ٦) انتقال ناعم عند الحفظ في المفضلة */
+.book-fav,
+.fatwa-fav {
+  transition: color .2s ease, transform .2s ease, border-color .2s ease;
+}
+
+.book-fav.pop,
+.fatwa-fav.pop {
+  animation: favPop .42s cubic-bezier(.2, .8, .25, 1);
+}
+
+@keyframes favPop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.35) rotate(-8deg); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-entering,
+  #radioPlayBtn,
+  .book-fav.pop,
+  .fatwa-fav.pop {
+    animation: none;
+  }
+
+  #quranSection,
+  #librarySection,
+  #fatwaSection,
+  #knowledgeSection,
+  #favoriteSection {
+    animation: none;
+  }
+}
