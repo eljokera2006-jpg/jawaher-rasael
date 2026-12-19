@@ -5419,6 +5419,25 @@ body.drawer-open {
   color: #8f8f8f;
 }
 
+.cal-cell.is-est {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.cal-cell.is-est strong {
+  color: #cfc6b4;
+}
+
+.cal-cell.is-est span {
+  color: #7c7368;
+}
+
+.cal-legend {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
 .cal-cell.is-blank {
   background: transparent;
   border-color: transparent;

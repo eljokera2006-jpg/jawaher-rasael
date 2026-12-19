@@ -8064,11 +8064,34 @@ function renderCalendar() {
   const sourceLine = el("calSource");
   if (sourceLine) sourceLine.textContent = calendarSourceLabel(country, calAnchor.year, calAnchor.month);
 
+  const table = calSourceMonths(country);
+  const startDeclared = !!table[calAnchor.year + "-" + calAnchor.month];
+  const nextRef = calAnchor.month === 12
+    ? { year: calAnchor.year + 1, month: 1 }
+    : { year: calAnchor.year, month: calAnchor.month + 1 };
+  const endDeclared = !!table[nextRef.year + "-" + nextRef.month];
+  const firstEstimated = startDeclared ? (endDeclared ? length + 1 : length) : 1;
+
   const note = el("calNote");
   if (note) {
     const last = calAddDays(start, length - 1);
-    note.textContent = "من " + arDigits(start.getDate()) + " " + MONTHS_AR[start.getMonth()] +
+    let noteText = "من " + arDigits(start.getDate()) + " " + MONTHS_AR[start.getMonth()] +
       " إلى " + arDigits(last.getDate()) + " " + MONTHS_AR[last.getMonth()] + " " + arDigits(last.getFullYear()) + " م";
+    if (firstEstimated <= length) noteText += startDeclared ? " — آخر الشهر تقديري" : " — الشهر ده تقديري";
+    note.textContent = noteText;
+  }
+
+  const legend = el("calLegend");
+  if (legend) {
+    if (firstEstimated <= length) {
+      legend.hidden = false;
+      legend.textContent = startDeclared
+        ? "الأيام بالإطار المتقطّع تقديرية: دار الإفتاء أعلنت بداية الشهر بس، ونهايته لسه ما اتعلنتش."
+        : "الأيام بالإطار المتقطّع تقديرية: الشهر ده لسه دار الإفتاء ما أعلنتش بدايته، والتواريخ محسوبة فلكيًا.";
+    } else {
+      legend.hidden = true;
+      legend.textContent = "";
+    }
   }
 
   grid.innerHTML = "";
@@ -8094,7 +8117,8 @@ function renderCalendar() {
       cursor.getFullYear() === today.getFullYear() &&
       cursor.getMonth() === today.getMonth() &&
       cursor.getDate() === today.getDate();
-    cell.className = "cal-cell" + (isToday ? " is-today" : "");
+    const isEstimated = (i + 1) >= firstEstimated;
+    cell.className = "cal-cell" + (isToday ? " is-today" : "") + (isEstimated ? " is-est" : "");
 
     const big = document.createElement("strong");
     big.textContent = arDigits(i + 1);
