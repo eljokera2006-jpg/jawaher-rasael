@@ -6052,8 +6052,8 @@ p.small,
 
 /* قسم الأذكار: ارتفاع محدود وسكرول جواه هو، والفوتر بعده في التدفق الطبيعي */
 #adhkarSection {
-  height: min(80vh, 880px);
-  max-height: min(80vh, 880px);
+  height: min(65vh, 760px);
+  max-height: min(65vh, 760px);
   overflow: hidden;
 }
 
@@ -6101,8 +6101,8 @@ p.small,
 
 @media (max-width: 600px) {
   #adhkarSection {
-    height: min(78vh, 720px);
-    max-height: min(78vh, 720px);
+    height: min(70vh, 640px);
+    max-height: min(70vh, 640px);
   }
   .ward-reader {
     max-height: min(60vh, 560px);
