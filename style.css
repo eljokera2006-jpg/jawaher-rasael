@@ -5969,3 +5969,19 @@ p.small,
   }
 }
 
+/* الورد: الكارت يطول بصفحه والسكرول على مستوى العمود/الصفحة (مش جوه الكارت) */
+#quranSection {
+  height: auto;
+  max-height: none;
+}
+
+.ward-card {
+  height: auto;
+  max-height: none;
+}
+
+.ward-reader {
+  max-height: none;
+  overflow: visible;
+}
+
