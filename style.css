@@ -5727,3 +5727,124 @@ body.drawer-open {
   .ward-ayah-num { min-width: 27px; height: 27px; font-size: 12px; margin: 0 4px; padding: 0 6px; }
   .ward-basmala { font-size: 17px; }
 }
+
+/* ==========================================================
+   تابلت (٦٠١–١٠٨٠): تنفيس المسافات والسكرول على مستوى الصفحة
+   ========================================================== */
+@media (min-width: 601px) and (max-width: 1080px) {
+  .shell {
+    padding: 18px 22px 34px;
+    gap: 22px;
+  }
+
+  .reader-col {
+    gap: 22px;
+  }
+
+  .panel,
+  .card {
+    padding: 24px 22px;
+  }
+
+  .reader-col > section,
+  .reader-col > .card {
+    height: auto;
+    max-height: none;
+  }
+
+  /* السكرول على مستوى الصفحة، مفيش سكرول جوه الكروت */
+  #ayatList,
+  #adhkarList,
+  #hadithList,
+  #knowledgeContent,
+  .adhkar-body,
+  .knowledge-content,
+  .ward-reader {
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* الأذكار الجاهزة */
+  .adhkar-ready-list {
+    gap: 18px;
+  }
+
+  .dhikr-card {
+    padding: 22px 22px 24px;
+  }
+
+  .dhikr-text {
+    font-size: 20px;
+    line-height: 2.45;
+    margin-bottom: 16px;
+  }
+
+  .dhikr-meta {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .dhikr-counter {
+    min-width: 104px;
+    min-height: 46px;
+    font-size: 17px;
+  }
+
+  .adhkar-tabs {
+    gap: 10px;
+  }
+
+  .adhkar-tab {
+    padding: 9px 16px;
+    font-size: 15px;
+  }
+
+  .adhkar-ready-head {
+    margin-bottom: 18px;
+  }
+
+  /* الورد */
+  .ward-reader {
+    padding: 30px 28px;
+    margin: 20px auto 24px;
+  }
+
+  .ward-ayat {
+    font-size: 22px;
+    line-height: 2.6;
+  }
+
+  .ward-surah + .ward-surah {
+    margin-top: 34px;
+  }
+
+  .ward-surah-head {
+    font-size: 21px;
+    margin-bottom: 18px;
+  }
+
+  .ward-ayah-num {
+    min-width: 30px;
+    height: 30px;
+    font-size: 13px;
+    margin: 0 6px;
+  }
+
+  /* شبكات المكتبة وزاد المسلم */
+  .knowledge-grid,
+  .library-grid,
+  .favorite-list {
+    gap: 16px;
+  }
+
+  .section-title {
+    font-size: 25px;
+    margin-bottom: 16px;
+  }
+
+  p.small,
+  .small {
+    line-height: 1.9;
+  }
+}
+
