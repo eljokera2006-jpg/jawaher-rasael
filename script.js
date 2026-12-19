@@ -7846,6 +7846,7 @@ const QURAN_PAGE_COUNT = 604;
 let wardPlan = null;
 let wardDay = 1;
 let wardRestored = false;
+let wardPosReady = false;
 let wardQuran = null;   // [{ number, name, ayahs: [{ n, t }] }]
 let wardPages = null;   // [[سورة، آية], ...] بدايات الصفحات
 
@@ -8016,21 +8017,25 @@ function wardRenderAyahs(reader) {
 
   reader.appendChild(frag);
 
+  wardPosReady = false;
   const saved = wardReadPos();
   if (saved && saved.plan === wardPlan.start && Number(saved.day) === wardDay && Number(saved.idx) > 0) {
     const target = reader.querySelector('.ward-ayah[data-idx="' + Number(saved.idx) + '"]');
     if (target) {
       setTimeout(() => {
         try { target.scrollIntoView({ block: "center" }); } catch (error) {}
-      }, 150);
+        setTimeout(() => { wardPosReady = true; }, 500);
+      }, 200);
+      return;
     }
   }
+  wardPosReady = true;
 }
 
 // بنسجّل آخر مكان وقف عنده في الورد (اليوم + أول آية ظاهرة)
 let wardPosTimer = 0;
 function wardTrackScroll() {
-  if (!wardPlan || wardPosTimer) return;
+  if (!wardPlan || !wardPosReady || wardPosTimer) return;
   wardPosTimer = setTimeout(() => {
     wardPosTimer = 0;
     const reader = el("wardReader");
