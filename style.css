@@ -5729,8 +5729,138 @@ body.drawer-open {
 }
 
 /* ==========================================================
-   تابلت (٦٠١–١٠٨٠): تنفيس المسافات والسكرول على مستوى الصفحة
+   تنفيس عام: مسافات وهوامش وسطور على كل المقاسات
    ========================================================== */
+.card,
+.panel {
+  padding: 20px 18px;
+}
+
+.reader-col {
+  gap: 18px;
+}
+
+.section-title {
+  margin-bottom: 14px;
+}
+
+.dhikr-card {
+  padding: 18px 16px 20px;
+}
+
+.dhikr-text {
+  font-size: 19px;
+  line-height: 2.4;
+  margin-bottom: 14px;
+}
+
+.dhikr-meta {
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.dhikr-counter {
+  min-width: 96px;
+  min-height: 46px;
+}
+
+.adhkar-ready-list {
+  gap: 14px;
+}
+
+.ward-ayat {
+  font-size: 22px;
+  line-height: 2.6;
+}
+
+.ward-surah + .ward-surah {
+  margin-top: 28px;
+}
+
+.ward-surah-head {
+  margin-bottom: 14px;
+}
+
+.knowledge-grid,
+.library-grid,
+.fatwa-results,
+.contact-links {
+  gap: 14px;
+}
+
+p.small,
+.small {
+  line-height: 1.85;
+}
+
+/* موبايل: مريح من غير ما يبقى مفكوك */
+@media (max-width: 600px) {
+  .card,
+  .panel {
+    padding: 18px 14px;
+  }
+
+  .reader-col {
+    gap: 16px;
+  }
+
+  .dhikr-card {
+    padding: 16px 14px 18px;
+  }
+
+  .dhikr-text {
+    font-size: 17.5px;
+    line-height: 2.25;
+  }
+
+  .dhikr-counter {
+    min-width: 88px;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .ward-ayat {
+    font-size: 19px;
+    line-height: 2.3;
+  }
+
+  .ward-surah + .ward-surah {
+    margin-top: 22px;
+  }
+
+  .adhkar-ready-list {
+    gap: 12px;
+  }
+}
+
+/* ديسكتوب */
+@media (min-width: 1081px) {
+  .card,
+  .panel {
+    padding: 24px 22px;
+  }
+
+  .reader-col {
+    gap: 20px;
+  }
+
+  .dhikr-text {
+    font-size: 20px;
+    line-height: 2.45;
+  }
+
+  .ward-ayat {
+    font-size: 23px;
+    line-height: 2.7;
+  }
+
+  .knowledge-grid,
+  .library-grid {
+    gap: 16px;
+  }
+}
+
+/* تابلت: أوسع مسافات وسكرول على مستوى الصفحة */
 @media (min-width: 601px) and (max-width: 1080px) {
   .shell {
     padding: 18px 22px 34px;
@@ -5741,8 +5871,8 @@ body.drawer-open {
     gap: 22px;
   }
 
-  .panel,
-  .card {
+  .card,
+  .panel {
     padding: 24px 22px;
   }
 
@@ -5752,7 +5882,6 @@ body.drawer-open {
     max-height: none;
   }
 
-  /* السكرول على مستوى الصفحة، مفيش سكرول جوه الكروت */
   #ayatList,
   #adhkarList,
   #hadithList,
@@ -5764,7 +5893,6 @@ body.drawer-open {
     overflow: visible;
   }
 
-  /* الأذكار الجاهزة */
   .adhkar-ready-list {
     gap: 18px;
   }
@@ -5786,7 +5914,7 @@ body.drawer-open {
 
   .dhikr-counter {
     min-width: 104px;
-    min-height: 46px;
+    min-height: 48px;
     font-size: 17px;
   }
 
@@ -5803,7 +5931,6 @@ body.drawer-open {
     margin-bottom: 18px;
   }
 
-  /* الورد */
   .ward-reader {
     padding: 30px 28px;
     margin: 20px auto 24px;
@@ -5830,7 +5957,6 @@ body.drawer-open {
     margin: 0 6px;
   }
 
-  /* شبكات المكتبة وزاد المسلم */
   .knowledge-grid,
   .library-grid,
   .favorite-list {
@@ -5840,11 +5966,6 @@ body.drawer-open {
   .section-title {
     font-size: 25px;
     margin-bottom: 16px;
-  }
-
-  p.small,
-  .small {
-    line-height: 1.9;
   }
 }
 
