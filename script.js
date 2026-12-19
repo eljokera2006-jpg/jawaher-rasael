@@ -7792,15 +7792,22 @@ function setupUiPolish() {
   toTop.textContent = "↑";
   document.body.appendChild(toTop);
 
+  // الموقع بيسكرول جوّه عمود القراءة على الديسكتوب، فبنتابع الاتنين
+  const readerColumn = el("readerCol");
+
   const syncToTop = () => {
-    toTop.classList.toggle("is-in", window.scrollY > 520);
+    const scrolled = window.scrollY > 420 || (readerColumn ? readerColumn.scrollTop > 420 : false);
+    toTop.classList.toggle("is-in", scrolled);
   };
 
   toTop.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    const behavior = reduce ? "auto" : "smooth";
+    window.scrollTo({ top: 0, behavior });
+    if (readerColumn) readerColumn.scrollTo({ top: 0, behavior });
   });
 
   window.addEventListener("scroll", syncToTop, { passive: true });
+  if (readerColumn) readerColumn.addEventListener("scroll", syncToTop, { passive: true });
   syncToTop();
 
   // ٣) نبضة عند الحفظ في المفضلة
