@@ -7875,11 +7875,62 @@ function setupBootScreen() {
 
 setupBootScreen();
 
-// ---------- التقويم: هجري + ميلادي ----------
-const CAL_WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5]; // السبت أول الأسبوع
-let calAnchor = null;
+// ---------- التقويم: هجري حسب مكان المستخدم ----------
+// جداول أوائل الشهور المعلنة رسميًا لكل بلد. المفتاح سنة-شهر هجري، والقيمة أول يوم ميلادي.
+const HIJRI_SOURCES = {
+  EG: {
+    name: "تقويم دار الإفتاء المصرية",
+    pending: "توقع فلكي — لسه دار الإفتاء ما أعلنتش الشهر ده",
+    months: { "1448-7": "2026-12-10" }
+  },
+  SA: {
+    name: "تقويم أم القرى",
+    pending: "تقويم أم القرى",
+    months: {}
+  }
+};
+const HIJRI_DEFAULT_NAME = "تقويم أم القرى (تقديري — اتبع إعلان بلدك)";
 
-function hijriOfDate(date) {
+const TZ_COUNTRY = {
+  "Africa/Cairo": "EG",
+  "Asia/Riyadh": "SA", "Asia/Mecca": "SA", "Asia/Jeddah": "SA", "Asia/Medina": "SA",
+  "Asia/Dubai": "AE", "Asia/Kuwait": "KW", "Asia/Qatar": "QA", "Asia/Bahrain": "BH",
+  "Asia/Muscat": "OM", "Asia/Amman": "JO", "Asia/Beirut": "LB", "Asia/Damascus": "SY",
+  "Asia/Baghdad": "IQ", "Asia/Gaza": "PS", "Asia/Hebron": "PS", "Africa/Casablanca": "MA",
+  "Africa/Algiers": "DZ", "Africa/Tunis": "TN", "Africa/Tripoli": "LY", "Africa/Khartoum": "SD",
+  "Europe/Istanbul": "TR", "Asia/Karachi": "PK", "Asia/Kolkata": "IN", "Asia/Dhaka": "BD",
+  "Asia/Jakarta": "ID", "Asia/Kuala_Lumpur": "MY", "Africa/Lagos": "NG"
+};
+
+const CAL_WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5]; // السبت أول الأسبوع
+let calAnchor = null; // { year, month } هجري
+
+function inEgyptBox(lat, lng) {
+  return lat >= 22 && lat <= 31.7 && lng >= 24.6 && lng <= 36.95;
+}
+
+// نفس اللوكيشن اللي المواقيت بتستخدمه
+function calendarCountry() {
+  try {
+    const place = typeof prayerPlace !== "undefined" ? prayerPlace : null;
+
+    if (place && place.geo && inEgyptBox(place.lat, place.lng)) return "EG";
+
+    const metaTz = prayerTimings && prayerTimings.meta ? prayerTimings.meta.timezone : null;
+    const tz = metaTz || (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+
+    if (TZ_COUNTRY[tz]) return TZ_COUNTRY[tz];
+    if (tz.indexOf("Africa/Cairo") === 0) return "EG";
+
+    // مدن الموقع كلها مصرية، فلو مفيش موقع شخصي نفترض مصر
+    if (!place || !place.geo) return "EG";
+    return "";
+  } catch (error) {
+    return "EG";
+  }
+}
+
+function hijriBase(date) {
   try {
     const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
       day: "numeric",
@@ -7917,32 +7968,79 @@ function calToday() {
   return calNoon(now.year, now.month - 1, now.day);
 }
 
-function calMonthBounds(anchor) {
-  let start = new Date(anchor.getTime());
-  let guard = 0;
-  while (hijriOfDate(start).day !== 1 && guard < 40) {
-    start = calAddDays(start, -1);
-    guard++;
+function calParseISO(value) {
+  const parts = String(value).split("-");
+  return calNoon(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+}
+
+function calSourceMonths(country) {
+  const source = HIJRI_SOURCES[country];
+  return source && source.months ? source.months : {};
+}
+
+// أول يوم ميلادي للشهر الهجري: من الجدول الرسمي لو موجود، وإلا حساب فلكي
+function hijriMonthStart(year, month, country) {
+  const table = calSourceMonths(country);
+  const declared = table[year + "-" + month];
+  if (declared) return calParseISO(declared);
+
+  const today = calToday();
+  const base = hijriBase(today);
+  const shift = (year - base.year) * 12 + (month - base.month);
+  let guess = calAddDays(today, Math.round(shift * 29.5306));
+
+  for (let i = 0; i < 100; i++) {
+    const h = hijriBase(guess);
+    if (h.year === year && h.month === month && h.day === 1) return guess;
+    const cmp = (h.year - year) * 12 + (h.month - month);
+    if (cmp > 0 || (cmp === 0 && h.day > 1)) guess = calAddDays(guess, -1);
+    else guess = calAddDays(guess, 1);
   }
-  const first = hijriOfDate(start);
-  let end = new Date(start.getTime());
-  guard = 0;
-  while (guard < 40) {
-    const next = calAddDays(end, 1);
-    const h = hijriOfDate(next);
-    if (h.month !== first.month || h.year !== first.year) break;
-    end = next;
-    guard++;
+
+  return guess;
+}
+
+function hijriMonthLength(year, month, country) {
+  const start = hijriMonthStart(year, month, country);
+  const next = month === 12
+    ? hijriMonthStart(year + 1, 1, country)
+    : hijriMonthStart(year, month + 1, country);
+  return Math.round((next.getTime() - start.getTime()) / 86400000);
+}
+
+function hijriOfDate(date, country) {
+  const base = hijriBase(date);
+  const candidates = [
+    { year: base.year, month: base.month },
+    { year: base.month === 1 ? base.year - 1 : base.year, month: base.month === 1 ? 12 : base.month - 1 },
+    { year: base.month === 12 ? base.year + 1 : base.year, month: base.month === 12 ? 1 : base.month + 1 }
+  ];
+
+  for (const candidate of candidates) {
+    const start = hijriMonthStart(candidate.year, candidate.month, country);
+    const diff = Math.round((date.getTime() - start.getTime()) / 86400000);
+    if (diff >= 0 && diff < 31) {
+      return { day: diff + 1, month: candidate.month, year: candidate.year };
+    }
   }
-  return { start: start, end: end, hijri: first };
+
+  return base;
+}
+
+function calendarSourceLabel(country, year, month) {
+  const source = HIJRI_SOURCES[country];
+  if (!source) return HIJRI_DEFAULT_NAME;
+  const declared = source.months && source.months[year + "-" + month];
+  return declared ? source.name : (source.pending || HIJRI_DEFAULT_NAME);
 }
 
 function renderCalendar() {
   const grid = el("calGrid");
   if (!grid) return;
 
+  const country = calendarCountry();
   const today = calToday();
-  const todayH = hijriOfDate(today);
+  const todayH = hijriOfDate(today, country);
 
   const hijriLine = el("calTodayHijri");
   if (hijriLine) {
@@ -7954,17 +8052,23 @@ function renderCalendar() {
     gregLine.textContent = WEEKDAYS_AR[today.getDay()] + " " + arDigits(today.getDate()) + " " + MONTHS_AR[today.getMonth()] + " " + arDigits(today.getFullYear()) + " م";
   }
 
-  if (!calAnchor) calAnchor = today;
-  const bounds = calMonthBounds(calAnchor);
-  const monthName = HIJRI_MONTHS_AR[bounds.hijri.month - 1] || "";
+  if (!calAnchor) calAnchor = { year: todayH.year, month: todayH.month };
+
+  const start = hijriMonthStart(calAnchor.year, calAnchor.month, country);
+  const length = hijriMonthLength(calAnchor.year, calAnchor.month, country);
+  const monthName = HIJRI_MONTHS_AR[calAnchor.month - 1] || "";
 
   const title = el("calTitle");
-  if (title) title.textContent = monthName + " " + arDigits(bounds.hijri.year) + " هـ";
+  if (title) title.textContent = monthName + " " + arDigits(calAnchor.year) + " هـ";
+
+  const sourceLine = el("calSource");
+  if (sourceLine) sourceLine.textContent = calendarSourceLabel(country, calAnchor.year, calAnchor.month);
 
   const note = el("calNote");
   if (note) {
-    note.textContent = "من " + arDigits(bounds.start.getDate()) + " " + MONTHS_AR[bounds.start.getMonth()] +
-      " إلى " + arDigits(bounds.end.getDate()) + " " + MONTHS_AR[bounds.end.getMonth()] + " " + arDigits(bounds.end.getFullYear()) + " م";
+    const last = calAddDays(start, length - 1);
+    note.textContent = "من " + arDigits(start.getDate()) + " " + MONTHS_AR[start.getMonth()] +
+      " إلى " + arDigits(last.getDate()) + " " + MONTHS_AR[last.getMonth()] + " " + arDigits(last.getFullYear()) + " م";
   }
 
   grid.innerHTML = "";
@@ -7976,15 +8080,15 @@ function renderCalendar() {
     grid.appendChild(head);
   });
 
-  const offset = CAL_WEEK_ORDER.indexOf(bounds.start.getDay());
+  const offset = CAL_WEEK_ORDER.indexOf(start.getDay());
   for (let i = 0; i < offset; i++) {
     const blank = document.createElement("div");
     blank.className = "cal-cell is-blank";
     grid.appendChild(blank);
   }
 
-  for (let cursor = new Date(bounds.start.getTime()); cursor.getTime() <= bounds.end.getTime(); cursor = calAddDays(cursor, 1)) {
-    const h = hijriOfDate(cursor);
+  for (let i = 0; i < length; i++) {
+    const cursor = calAddDays(start, i);
     const cell = document.createElement("div");
     const isToday =
       cursor.getFullYear() === today.getFullYear() &&
@@ -7993,7 +8097,7 @@ function renderCalendar() {
     cell.className = "cal-cell" + (isToday ? " is-today" : "");
 
     const big = document.createElement("strong");
-    big.textContent = arDigits(h.day);
+    big.textContent = arDigits(i + 1);
 
     const small = document.createElement("span");
     small.textContent = arDigits(cursor.getDate());
@@ -8004,8 +8108,13 @@ function renderCalendar() {
 }
 
 function calendarStep(direction) {
-  const bounds = calMonthBounds(calAnchor || calToday());
-  calAnchor = direction < 0 ? calAddDays(bounds.start, -1) : calAddDays(bounds.end, 1);
+  const year = calAnchor.year;
+  const month = calAnchor.month;
+  if (direction < 0) {
+    calAnchor = month === 1 ? { year: year - 1, month: 12 } : { year: year, month: month - 1 };
+  } else {
+    calAnchor = month === 12 ? { year: year + 1, month: 1 } : { year: year, month: month + 1 };
+  }
   renderCalendar();
 }
 
@@ -8020,7 +8129,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const now = el("calNow");
   if (now) now.addEventListener("click", () => {
-    calAnchor = calToday();
+    const country = calendarCountry();
+    const h = hijriOfDate(calToday(), country);
+    calAnchor = { year: h.year, month: h.month };
     renderCalendar();
   });
 });
