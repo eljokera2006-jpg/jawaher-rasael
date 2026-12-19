@@ -6049,3 +6049,62 @@ p.small,
   color: var(--muted);
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
+
+/* قسم الأذكار: ارتفاع محدود وسكرول جواه هو، والفوتر بعده في التدفق الطبيعي */
+#adhkarSection {
+  height: min(80vh, 880px);
+  max-height: min(80vh, 880px);
+  overflow: hidden;
+}
+
+#adhkarSection .adhkar-ready,
+#adhkarSection .adhkar-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) #211b13;
+  padding-inline-end: 4px;
+}
+
+#adhkarSection .adhkar-ready::-webkit-scrollbar,
+#adhkarSection .adhkar-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+#adhkarSection .adhkar-ready::-webkit-scrollbar-thumb,
+#adhkarSection .adhkar-body::-webkit-scrollbar-thumb {
+  background: rgba(214, 173, 96, 0.55);
+  border-radius: 8px;
+}
+
+/* الورد: نافذة القراءة بسكرول داخلي، والتنقل والتقدم ثابتين فوق */
+.ward-reader {
+  max-height: min(62vh, 720px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) #211b13;
+}
+
+.ward-reader::-webkit-scrollbar {
+  width: 8px;
+}
+
+.ward-reader::-webkit-scrollbar-thumb {
+  background: rgba(214, 173, 96, 0.55);
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  #adhkarSection {
+    height: min(78vh, 720px);
+    max-height: min(78vh, 720px);
+  }
+  .ward-reader {
+    max-height: min(60vh, 560px);
+  }
+}
