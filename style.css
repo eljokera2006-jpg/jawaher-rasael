@@ -6043,3 +6043,9 @@ p.small,
     max-height: none;
   }
 }
+
+.ward-stop {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}

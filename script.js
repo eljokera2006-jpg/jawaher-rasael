@@ -7840,10 +7840,12 @@ setInterval(() => refreshTimeAdhkar(), 15 * 60 * 1000);
 // ==========================================
 
 const WARD_KEY = "jawaher_ward_plan_v1";
+const WARD_POS_KEY = "jawaher_ward_pos_v1";
 const QURAN_PAGE_COUNT = 604;
 
 let wardPlan = null;
 let wardDay = 1;
+let wardRestored = false;
 let wardQuran = null;   // [{ number, name, ayahs: [{ n, t }] }]
 let wardPages = null;   // [[سورة، آية], ...] بدايات الصفحات
 
@@ -7858,6 +7860,27 @@ function wardTodayKey() {
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
   return now.getFullYear() + "-" + month + "-" + day;
+}
+
+function wardSavePos(idx) {
+  if (!wardPlan) return;
+  try {
+    localStorage.setItem(WARD_POS_KEY, JSON.stringify({
+      plan: wardPlan.start,
+      day: wardDay,
+      idx: Number(idx) || 0
+    }));
+  } catch (error) {
+    // مفيش تخزين؟ نكمل عادي
+  }
+}
+
+function wardReadPos() {
+  try {
+    return JSON.parse(localStorage.getItem(WARD_POS_KEY) || "null");
+  } catch (error) {
+    return null;
+  }
 }
 
 function wardSave() {
@@ -7934,6 +7957,7 @@ function wardRenderAyahs(reader) {
   const endRef = endPage < pages.length ? pages[endPage] : null;
 
   const frag = document.createDocumentFragment();
+  let ayahIndex = 0;
   const startSurah = startRef[0];
   const endSurah = endRef ? endRef[0] : surahs.length;
 
@@ -7974,6 +7998,8 @@ function wardRenderAyahs(reader) {
       }
       const text = document.createElement("span");
       text.className = "ward-ayah";
+      text.dataset.idx = String(ayahIndex);
+      ayahIndex += 1;
       text.textContent = ayah.t + " ";
       body.appendChild(text);
 
@@ -7989,6 +8015,61 @@ function wardRenderAyahs(reader) {
   }
 
   reader.appendChild(frag);
+
+  const saved = wardReadPos();
+  if (saved && saved.plan === wardPlan.start && Number(saved.day) === wardDay && Number(saved.idx) > 0) {
+    const target = reader.querySelector('.ward-ayah[data-idx="' + Number(saved.idx) + '"]');
+    if (target) {
+      setTimeout(() => {
+        try { target.scrollIntoView({ block: "center" }); } catch (error) {}
+      }, 150);
+    }
+  }
+}
+
+// بنسجّل آخر مكان وقف عنده في الورد (اليوم + أول آية ظاهرة)
+let wardPosTimer = 0;
+function wardTrackScroll() {
+  if (!wardPlan || wardPosTimer) return;
+  wardPosTimer = setTimeout(() => {
+    wardPosTimer = 0;
+    const reader = el("wardReader");
+    if (!reader) return;
+    const nodes = reader.querySelectorAll(".ward-ayah[data-idx]");
+    if (!nodes.length) return;
+    let idx = 0;
+    for (const node of nodes) {
+      const rect = node.getBoundingClientRect();
+      if (rect.bottom > 150) { idx = Number(node.dataset.idx) || 0; break; }
+    }
+    wardSavePos(idx);
+  }, 400);
+}
+
+window.addEventListener("scroll", wardTrackScroll, { passive: true });
+const wardScrollHost = el("readerCol");
+if (wardScrollHost) wardScrollHost.addEventListener("scroll", wardTrackScroll, { passive: true });
+
+function wardStop() {
+  wardPlan = null;
+  wardDay = 1;
+  wardRestored = false;
+  try {
+    localStorage.removeItem(WARD_KEY);
+    localStorage.removeItem(WARD_POS_KEY);
+  } catch (error) {
+    console.warn("تعذر إيقاف الورد:", error);
+  }
+  // أي صوت شغال يقف مع إيقاف الورد
+  try {
+    document.querySelectorAll("audio").forEach(node => {
+      try { node.pause(); } catch (error) {}
+    });
+  } catch (error) {}
+  try {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  } catch (error) {}
+  wardRender();
 }
 
 function wardRender() {
@@ -8006,6 +8087,14 @@ function wardRender() {
 
   setup.hidden = true;
   body.hidden = false;
+
+  if (!wardRestored) {
+    wardRestored = true;
+    const saved = wardReadPos();
+    if (saved && saved.plan === wardPlan.start && saved.day) {
+      wardDay = Math.max(1, Math.min(wardPlan.days, Number(saved.day) || 1));
+    }
+  }
 
   const total = wardPlan.days;
   const doneCount = Object.keys(wardPlan.done || {}).length;
@@ -8052,6 +8141,7 @@ function wardRender() {
 function wardGo(step) {
   if (!wardPlan) return;
   wardDay = Math.max(1, Math.min(wardPlan.days, wardDay + step));
+  wardSavePos(0);
   wardRender();
   const card = el("wardCard");
   if (card) card.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -8073,16 +8163,7 @@ el("wardDone")?.addEventListener("click", () => {
 el("wardPrev")?.addEventListener("click", () => wardGo(-1));
 el("wardNext")?.addEventListener("click", () => wardGo(1));
 
-el("wardReset")?.addEventListener("click", () => {
-  wardPlan = null;
-  wardDay = 1;
-  try {
-    localStorage.removeItem(WARD_KEY);
-  } catch (error) {
-    console.warn("تعذر إلغاء الخطة:", error);
-  }
-  wardRender();
-});
+el("wardReset")?.addEventListener("click", wardStop);
 
 wardRender();
 
