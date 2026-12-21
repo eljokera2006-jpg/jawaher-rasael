@@ -6152,3 +6152,53 @@ p.small,
     max-height: min(60vh, 560px);
   }
 }
+
+/* سكرول داخلي في قايمة الآيات والمكتبة والمفضلة (القسم نفسه يفضل بطول المحتوى) */
+#ayatList,
+#libraryGrid,
+#favoriteList {
+  max-height: min(65vh, 760px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) #211b13;
+}
+
+#ayatList::-webkit-scrollbar,
+#libraryGrid::-webkit-scrollbar,
+#favoriteList::-webkit-scrollbar {
+  width: 9px;
+}
+
+#ayatList::-webkit-scrollbar-thumb,
+#libraryGrid::-webkit-scrollbar-thumb,
+#favoriteList::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border-radius: 10px;
+}
+
+#ayatList::-webkit-scrollbar-track,
+#libraryGrid::-webkit-scrollbar-track,
+#favoriteList::-webkit-scrollbar-track {
+  background: #211b13;
+  border-radius: 10px;
+}
+
+@media (min-width: 601px) and (max-width: 1080px) {
+  #ayatList,
+  #libraryGrid,
+  #favoriteList {
+    max-height: min(65vh, 760px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
+@media (max-width: 600px) {
+  #ayatList,
+  #libraryGrid,
+  #favoriteList {
+    max-height: min(60vh, 560px);
+  }
+}
