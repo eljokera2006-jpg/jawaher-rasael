@@ -6108,3 +6108,47 @@ p.small,
     max-height: min(60vh, 560px);
   }
 }
+
+/* سكرول داخلي في قسم الحديث وزاد المسلم (القسم نفسه يفضل بطول المحتوى) */
+#hadithList,
+#knowledgeContent {
+  max-height: min(65vh, 760px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) #211b13;
+}
+
+#hadithList::-webkit-scrollbar,
+#knowledgeContent::-webkit-scrollbar {
+  width: 9px;
+}
+
+#hadithList::-webkit-scrollbar-thumb,
+#knowledgeContent::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border-radius: 10px;
+}
+
+#hadithList::-webkit-scrollbar-track,
+#knowledgeContent::-webkit-scrollbar-track {
+  background: #211b13;
+  border-radius: 10px;
+}
+
+@media (min-width: 601px) and (max-width: 1080px) {
+  #hadithList,
+  #knowledgeContent {
+    max-height: min(65vh, 760px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
+@media (max-width: 600px) {
+  #hadithList,
+  #knowledgeContent {
+    max-height: min(60vh, 560px);
+  }
+}
