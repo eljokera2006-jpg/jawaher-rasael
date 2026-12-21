@@ -1,5 +1,5 @@
 /* جواهر في رسائل — عامل الخدمة: الموقع يشتغل بدون نت بعد أول زيارة */
-const CACHE_NAME = "jawaher-offline-v54";
+const CACHE_NAME = "jawaher-offline-v55";
 
 // مفتاح اختبار: بيخلّي العامل يتصرف كأن النت مقطوع (لاختبار الأوفلاين بجد)
 let offlineTest = false;
@@ -121,9 +121,24 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // باقي الملفات (الستايل، السكربت، الصور): من الكاش فورًا مع تحديث في الخلفية
-  // ignoreSearch مهم: السكربت والستايل بيتحطّ لهم ?v= جديد كل إصدار،
-  // والكاش متخزّن من غير البصمة، فلازم نتجاهل الجزء ده وإلا الأوفلاين يكسر.
+  // الستايل والسكربت: النت الأول عشان أي تحديث يبان من أول تحميل، والكاش لو مفيش نت
+  // ignoreSearch مهم: بيتحطّ لهم ?v= جديد كل إصدار والكاش متخزّن من غير البصمة
+  if (/\.(css|js)(\?|$)/i.test(url.pathname)) {
+    event.respondWith(
+      netFetch(request)
+        .then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match(request, { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  // باقي الملفات (الصور وغيرها): من الكاش فورًا مع تحديث في الخلفية
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then(cached => {
       const network = netFetch(request)
