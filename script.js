@@ -4313,6 +4313,76 @@ const LIBRARY_BOOKS = [
     title: "الرد على الجهمية والزنادقة",
     subtitle: "من كلام الإمام أحمد في الرد على الجهمية — جزء واحد",
     author: "الإمام أحمد بن حنبل"
+  },
+  {
+    key: "siyar",
+    title: "سير أعلام النبلاء",
+    subtitle: "تراجم الأعلام والحفاظ — الذهبي",
+    author: "الذهبي",
+    parts: [ { title: "الجزء الأول", file: "books/siyar-01.json" }, { title: "الجزء الثاني", file: "books/siyar-02.json" }, { title: "الجزء الثالث", file: "books/siyar-03.json" }, { title: "الجزء الرابع", file: "books/siyar-04.json" }, { title: "الجزء الخامس", file: "books/siyar-05.json" }, { title: "الجزء السادس", file: "books/siyar-06.json" }, { title: "الجزء السابع", file: "books/siyar-07.json" }, { title: "الجزء الثامن", file: "books/siyar-08.json" }, { title: "الجزء التاسع", file: "books/siyar-09.json" }, { title: "الجزء العاشر", file: "books/siyar-10.json" }, { title: "الجزء الحادي عشر", file: "books/siyar-11.json" }, { title: "الجزء الثاني عشر", file: "books/siyar-12.json" }, { title: "الجزء الثالث عشر", file: "books/siyar-13.json" }, { title: "الجزء الرابع عشر", file: "books/siyar-14.json" } ]
+  },
+  {
+    key: "kamil",
+    title: "الكامل في التاريخ",
+    subtitle: "تاريخ الأمم من بدء الخلق — ابن الأثير",
+    author: "ابن الأثير",
+    parts: [ { title: "الجزء الأول", file: "books/kamil-01.json" }, { title: "الجزء الثاني", file: "books/kamil-02.json" }, { title: "الجزء الثالث", file: "books/kamil-03.json" }, { title: "الجزء الرابع", file: "books/kamil-04.json" }, { title: "الجزء الخامس", file: "books/kamil-05.json" }, { title: "الجزء السادس", file: "books/kamil-06.json" }, { title: "الجزء السابع", file: "books/kamil-07.json" }, { title: "الجزء الثامن", file: "books/kamil-08.json" }, { title: "الجزء التاسع", file: "books/kamil-09.json" }, { title: "الجزء العاشر", file: "books/kamil-10.json" }, { title: "الجزء الحادي عشر", file: "books/kamil-11.json" } ]
+  },
+  {
+    key: "zadmasir",
+    title: "زاد المسير في علم التفسير",
+    subtitle: "تفسير القرآن الكريم — ابن الجوزي",
+    author: "ابن الجوزي",
+    parts: [ { title: "الجزء الأول", file: "books/zadmasir-01.json" }, { title: "الجزء الثاني", file: "books/zadmasir-02.json" }, { title: "الجزء الثالث", file: "books/zadmasir-03.json" }, { title: "الجزء الرابع", file: "books/zadmasir-04.json" }, { title: "الجزء الخامس", file: "books/zadmasir-05.json" }, { title: "الجزء السادس", file: "books/zadmasir-06.json" } ]
+  },
+  {
+    key: "sifatsafwa",
+    title: "صفة الصفوة",
+    subtitle: "تراجم الزهاد والعباد — ابن الجوزي",
+    author: "ابن الجوزي",
+    parts: [ { title: "الجزء الأول", file: "books/sifatsafwa-01.json" }, { title: "الجزء الثاني", file: "books/sifatsafwa-02.json" }, { title: "الجزء الثالث", file: "books/sifatsafwa-03.json" } ]
+  },
+  {
+    key: "hilya",
+    title: "حلية الأولياء وطبقات الأصفياء",
+    subtitle: "تراجم الأولياء والزهاد — أبو نعيم",
+    author: "أبو نعيم الأصبهاني",
+    parts: [ { title: "الجزء الأول", file: "books/hilya-01.json" }, { title: "الجزء الثاني", file: "books/hilya-02.json" }, { title: "الجزء الثالث", file: "books/hilya-03.json" }, { title: "الجزء الرابع", file: "books/hilya-04.json" }, { title: "الجزء الخامس", file: "books/hilya-05.json" }, { title: "الجزء السادس", file: "books/hilya-06.json" }, { title: "الجزء السابع", file: "books/hilya-07.json" }, { title: "الجزء الثامن", file: "books/hilya-08.json" }, { title: "الجزء التاسع", file: "books/hilya-09.json" } ]
+  },
+  {
+    key: "adabdunya",
+    title: "أدب الدنيا والدين",
+    subtitle: "آداب النفس والمجتمع — الماوردي",
+    author: "الماوردي",
+    parts: [ { title: "الجزء الأول", file: "books/adabdunya-01.json" } ]
+  },
+  {
+    key: "zuhd",
+    title: "الزهد",
+    subtitle: "الزهد والرقائق — عبد الله بن المبارك",
+    author: "عبد الله بن المبارك",
+    parts: [ { title: "الجزء الأول", file: "books/zuhd-01.json" }, { title: "الجزء الثاني", file: "books/zuhd-02.json" } ]
+  },
+  {
+    key: "kabair",
+    title: "الكبائر",
+    subtitle: "التحذير من كبائر الذنوب — الذهبي",
+    author: "الذهبي",
+    parts: [ { title: "الجزء الأول", file: "books/kabair-01.json" } ]
+  },
+  {
+    key: "ictisam",
+    title: "الاعتصام",
+    subtitle: "الاعتصام بالكتاب والسنة وذم البدع — الشاطبي",
+    author: "الشاطبي",
+    parts: [ { title: "الجزء الأول", file: "books/ictisam-01.json" }, { title: "الجزء الثاني", file: "books/ictisam-02.json" } ]
+  },
+  {
+    key: "minhajqasidin",
+    title: "مختصر منهاج القاصدين",
+    subtitle: "تهذيب منهاج القاصدين في السلوك — ابن قدامة",
+    author: "ابن قدامة المقدسي",
+    parts: [ { title: "الجزء الأول", file: "books/minhajqasidin-01.json" } ]
   }
 ];
 
