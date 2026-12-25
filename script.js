@@ -1526,7 +1526,7 @@ const HARAM_AUDIO = {
 // تلاوات وأدعية إضافية (audio-extra.json)
 // كل رابط فيها اتأكد إنه بيرجع صوت قبل ما يتحط
 // ==========================================
-const AUDIO_EXTRA_URL = "audio-extra.json?v=20261225j";
+const AUDIO_EXTRA_URL = "audio-extra.json?v=20261225k";
 const audioExtra = { haram: {}, duas: [], loaded: false };
 
 function loadAudioExtra() {
@@ -1743,6 +1743,12 @@ el("radioPlayBtn").addEventListener("click", () => {
     if (audio.paused) {
       audio.play()
         .then(() => {
+          const tracks = duaTracks();
+          const track = tracks[currentDuaIndex];
+          const now = el("radioNowPlaying");
+
+          if (now && track) now.textContent = duaLabel(track);
+
           message(
             el("radioStatus"),
             "الدعاء شغال. هينتقل للي بعده لوحده عند الانتهاء."
