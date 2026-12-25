@@ -104,6 +104,7 @@
     <button class="nav-btn" data-target="quranSection" onclick="scrollToSection('quranSection')">القرآن</button>
     <button class="nav-btn" data-target="hadithSection" onclick="scrollToSection('hadithSection')">الأحاديث</button>
     <button class="nav-btn" data-target="adhkarSection" onclick="scrollToSection('adhkarSection')">الأذكار</button>
+    <button class="nav-btn nav-extra" data-target="duasSection" onclick="scrollToSection('duasSection')">الأدعية</button>
     <button class="nav-btn nav-extra" data-target="calendarSection" onclick="scrollToSection('calendarSection')">التقويم</button>
     <button class="nav-btn nav-extra" data-target="knowledgeSection" onclick="scrollToSection('knowledgeSection')">زاد المسلم</button>
     <button class="nav-btn nav-extra" data-target="librarySection" onclick="scrollToSection('librarySection')">المكتبة</button>
@@ -119,6 +120,7 @@
     <nav class="index-list">
       <button class="index-item active" type="button" data-target="quranSection">القرآن الكريم</button>
       <button class="index-item" type="button" data-target="adhkarSection">الأذكار</button>
+      <button class="index-item" type="button" data-target="duasSection">الأدعية والرقية</button>
       <button class="index-item" type="button" data-target="hadithSection">الأحاديث النبوية</button>
       <button class="index-item" type="button" data-target="knowledgeSection">زاد المسلم</button>
       <button class="index-item" type="button" data-target="librarySection">المكتبة</button>
@@ -286,6 +288,12 @@
         <span>ذكر يظهر على الشاشة كل نص ساعة</span>
       </label>
     </section>
+
+<section class="panel" id="duasSection" hidden>
+  <h2 class="section-title">الأدعية والرقية</h2>
+  <p class="small">نصوص الأدعية والرقية مكتوبة، ومع كل نص مصدره. الأصوات موجودة في إذاعة القرآن تحت اختيار «أدعية ورقية».</p>
+  <div id="duasText"></div>
+</section>
 
 <div class="card" id="hadithSection" hidden>
       <h3>الأحاديث النبوية</h3>
@@ -459,6 +467,9 @@
   </div>
 
   <div class="radio-controls">
+    <select id="radioDuaSelect" aria-label="أدعية ورقية">
+      <option value="">🎧 أدعية ورقية</option>
+    </select>
     <select id="reciterSelect" aria-label="اختر القارئ"></select>
     <select id="radioSurahSelect" aria-label="اختيار سورة للتلاوة">
       <option value="">اختر سورة</option>

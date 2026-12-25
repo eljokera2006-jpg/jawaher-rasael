@@ -1541,7 +1541,7 @@ function loadAudioExtra() {
       }
       if (Array.isArray(data.duas)) audioExtra.duas = data.duas;
       audioExtra.loaded = true;
-      if (typeof renderDuasSection === "function") renderDuasSection();
+      if (typeof fillRadioDuaSelect === "function") fillRadioDuaSelect();
       if (typeof fillRadioDuaSelect === "function") fillRadioDuaSelect();
       return data;
     })
@@ -1873,7 +1873,6 @@ function playDua(index) {
       message(el("radioStatus"), "الدعاء شغال. هينتقل للي بعده لوحده عند الانتهاء.");
       const select = el("radioDuaSelect");
       if (select) select.value = String(index);
-      renderDuasSection();
     })
     .catch(() => {
       message(el("radioStatus"), "تعذر تشغيل الدعاء. جرّب تاني.");
@@ -1887,71 +1886,50 @@ function nextDua() {
   playDua(next);
 }
 
+const DUAS_TEXT_URL = "duas-text.json";
+let duasTextData = null;
+
+function loadDuasText() {
+  if (duasTextData) return Promise.resolve(duasTextData);
+  return fetch(DUAS_TEXT_URL)
+    .then(res => (res.ok ? res.json() : null))
+    .then(data => {
+      duasTextData = data;
+      renderDuasSection();
+      return data;
+    })
+    .catch(error => {
+      console.warn("تعذر تحميل نصوص الأدعية:", error);
+      return null;
+    });
+}
+
 function renderDuasSection() {
-  const box = el("duasList");
+  const box = el("duasText");
   if (!box) return;
 
-  const tracks = duaTracks();
-  if (!tracks.length) {
+  if (!duasTextData || !Array.isArray(duasTextData.sections)) {
     message(box, "جارٍ تحميل الأدعية...");
+    loadDuasText();
     return;
   }
 
   box.replaceChildren();
 
-  DUA_GROUPS.forEach(group => {
-    const items = tracks
-      .map((track, index) => ({ track, index }))
-      .filter(entry => entry.track.group === group.key);
-
-    if (!items.length) return;
-
+  duasTextData.sections.forEach(section => {
     const card = document.createElement("div");
-    card.className = "card duas-card";
+    card.className = "card";
 
     const head = document.createElement("h3");
-    head.textContent = group.title;
+    head.textContent = section.heading;
     card.appendChild(head);
 
-    if (group.note) {
-      const note = document.createElement("p");
-      note.className = "small";
-      note.textContent = group.note;
-      card.appendChild(note);
-    }
-
-    const list = document.createElement("div");
-    list.className = "duas-items";
-
-    items.forEach(({ track, index }) => {
-      const row = document.createElement("div");
-      row.className = "dua-item";
-
-      const play = document.createElement("button");
-      play.type = "button";
-      play.className = "action-btn dua-play";
-      play.textContent = "▶️";
-      play.setAttribute("aria-label", "تشغيل " + track.title);
-      play.addEventListener("click", () => playDua(index));
-
-      const text = document.createElement("div");
-      text.className = "dua-text";
-
-      const title = document.createElement("span");
-      title.className = "dua-title";
-      title.textContent = track.title;
-      text.appendChild(title);
-
-      const meta = document.createElement("span");
-      meta.className = "small";
-      meta.textContent = [track.sheikh, track.duration].filter(Boolean).join(" — ");
-      text.appendChild(meta);
-
-      row.append(play, text);
-      list.appendChild(row);
+    (section.paragraphs || []).forEach(text => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      card.appendChild(p);
     });
 
-    card.appendChild(list);
     box.appendChild(card);
   });
 }
@@ -3569,8 +3547,8 @@ function showSiteSection(id) {
     window.ensureKnowledgeLoaded();
   }
 
-  if (id === "duasSection" && typeof renderDuasSection === "function") {
-    renderDuasSection();
+  if (id === "duasSection") {
+    loadDuasText();
   }
 
   if (id === "adhkarSection" && typeof ensureAdhkarLoaded === "function") {
