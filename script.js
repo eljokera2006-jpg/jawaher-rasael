@@ -1738,6 +1738,24 @@ function playSurah(number) {
 }
 
 el("radioPlayBtn").addEventListener("click", () => {
+  // لو فيه دعاء مختار من القائمة، زرار التشغيل يشغّل الدعاء نفسه مش تلاوة
+  if (currentDuaIndex !== null) {
+    if (audio.paused) {
+      audio.play()
+        .then(() => {
+          message(
+            el("radioStatus"),
+            "الدعاء شغال. هينتقل للي بعده لوحده عند الانتهاء."
+          );
+        })
+        .catch(() => {
+          message(el("radioStatus"), "تعذر تشغيل الدعاء. جرّب تاني.");
+        });
+    }
+
+    return;
+  }
+
   const selected =
     Number(el("radioSurahSelect").value) ||
     playingSurah ||
@@ -1776,6 +1794,12 @@ el("radioSurahSelect").addEventListener("change", event => {
 
   if (number) {
     playingSurah = number;
+
+    // اختيار سورة يخرج من وضع الدعاء
+    currentDuaIndex = null;
+
+    const duaSelect = el("radioDuaSelect");
+    if (duaSelect) duaSelect.value = "";
   }
 });
 
