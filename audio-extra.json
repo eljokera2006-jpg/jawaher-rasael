@@ -1063,21 +1063,21 @@
 },
 "duas": [
 {
-"group": "khatm",
+"group": "haram_khatm",
 "title": "دعاء ختم القرآن — ليلة ٢٩ رمضان 1444هـ",
 "sheikh": "عبدالرحمن السديس",
 "year": "1444",
 "url": "https://media.haramainaudio.com/haramain-taraweeh-4174.mp3"
 },
 {
-"group": "khatm",
+"group": "haram_khatm",
 "title": "دعاء ختم القرآن — ليلة ٢٩ رمضان 1445هـ",
 "sheikh": "عبدالرحمن السديس",
 "year": "1445",
 "url": "https://media.haramainaudio.com/haramain-taraweeh-5022.mp3"
 },
 {
-"group": "khatm",
+"group": "haram_khatm",
 "title": "دعاء ختم القرآن — ليلة ٢٩ رمضان 1446هـ",
 "sheikh": "عبدالرحمن السديس",
 "year": "1446",
@@ -1247,22 +1247,6 @@
 "url": "https://audio.safwatulqurra.net/audio/reciters/dosari/taraweeh/1423/%D8%A3%D8%AF%D8%B9%D9%8A%D8%A9/%D8%AF%D8%B9%D8%A7%D8%A1%20%D8%AE%D8%AA%D9%85%D8%A9%201423.mp3"
 },
 {
-"group": "dosari",
-"title": "دعاء ختم القرآن الكريم رمضان 1426ه",
-"sheikh": "ياسر الدوسري",
-"year": "1426",
-"duration": "00:43:30",
-"url": "https://audio.safwatulqurra.net/audio/reciters/dosari/taraweeh/1426/%D8%A3%D8%AF%D8%B9%D9%8A%D8%A9/%D8%AF%D8%B9%D8%A7%D8%A1%20%D8%AE%D8%AA%D9%85%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%201426%D9%87%D9%80.m4a"
-},
-{
-"group": "dosari",
-"title": "ياسر الدوسري جزء عم مع دعاء الختمة 1427 - https://archive.org/details/do-3aa",
-"sheikh": "ياسر الدوسري",
-"year": "1427",
-"duration": "00:40:22",
-"url": "https://audio.safwatulqurra.net/audio/reciters/dosari/taraweeh/1427/%D8%A3%D8%AF%D8%B9%D9%8A%D8%A9/Do3aa%20khatmah.m4a"
-},
-{
 "group": "ruqyah",
 "title": "الرقية الشرعية 1425هـ",
 "sheikh": "ياسر الدوسري",
@@ -1277,6 +1261,62 @@
 "year": 1425,
 "duration": "02:06:06",
 "url": "https://audio.safwatulqurra.net/audio/reciters/dosari/releases/1425/%D8%A7%D9%84%D8%B1%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D8%B4%D8%B1%D8%B9%D9%8A%D8%A9%20%D8%A7%D9%84%D9%85%D8%B7%D9%88%D9%84%D8%A9%20%D9%83%D8%A7%D9%85%D9%84%D8%A9%20%D8%A8%D8%B5%D9%88%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%8A%D8%A7%D8%B3%D8%B1%20%D8%A7%D9%84%D8%AF%D9%88%D8%B3%D8%B1%D9%8A%201425.mp3"
+},
+{
+"group": "haram_khatm",
+"title": "دعاء ختم القرآن ليلة 29 رمضان 1447هـ",
+"sheikh": "عبدالرحمن السديس",
+"year": "1447",
+"url": "https://media.haramainaudio.com/haramain-taraweeh-6547.mp3"
+},
+{
+"group": "haram_khatm",
+"title": "دعاء ختم القرآن ليلة 29 رمضان 1443هـ",
+"sheikh": "عبدالرحمن السديس",
+"year": "1443",
+"url": "https://media.haramainaudio.com/haramain-taraweeh-660.mp3"
+},
+{
+"group": "haram_khatm",
+"title": "دعاء ختم القرآن ليلة 29 رمضان 1441هـ عبدالرحمن السديس",
+"sheikh": "عبدالرحمن السديس",
+"year": "1441",
+"url": "https://media.haramainaudio.com/haramain-taraweeh-987.mp3"
+},
+{
+"group": "haram_khatm",
+"title": "دعاء ختم القرآن ليلة 29 رمضان 1440هـ",
+"sheikh": "عبدالرحمن السديس",
+"year": "1440",
+"url": "https://media.haramainaudio.com/haramain-taraweeh-926.mp3"
+},
+{
+"group": "haram_khatm",
+"title": "دعاء ختم القرآن ليلة 29 رمضان 1421هـ",
+"sheikh": "عبدالرحمن السديس",
+"year": "1421",
+"url": "https://media.haramainaudio.com/haramain-taraweeh-4533.mp3"
+},
+{
+"group": "haram_khatm",
+"title": "دعاء ختم القرآن ليلة 29 رمضان 1419هـ",
+"sheikh": "عبدالرحمن السديس",
+"year": "1419",
+"url": "https://media.haramainaudio.com/haramain-taraweeh-6147.mp3"
+},
+{
+"group": "haram_khatm",
+"title": "دعاء ختم القرآن ليلة 29 رمضان 1418هـ",
+"sheikh": "عبدالرحمن السديس",
+"year": "1418",
+"url": "https://media.haramainaudio.com/haramain-taraweeh-4312.mp3"
+},
+{
+"group": "haram_khatm",
+"title": "دعاء ختم القرآن ليلة 29 رمضان 1412هـ",
+"sheikh": "عبدالرحمن السديس",
+"year": "1412",
+"url": "https://media.haramainaudio.com/haramain-taraweeh-3915.mp3"
 }
 ]
 }
