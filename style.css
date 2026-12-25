@@ -6202,13 +6202,3 @@ p.small,
     max-height: min(60vh, 560px);
   }
 }
-
-/* قسم الأدعية والرقية */
-.duas-card { margin-bottom: 18px; }
-.duas-items { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.dua-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.04); }
-.dua-item .dua-play { flex: 0 0 auto; }
-.dua-text { display: flex; flex-direction: column; gap: 2px; text-align: right; }
-.dua-title { font-weight: 600; }
-.radio-dua-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
-.radio-dua-row select { flex: 1 1 220px; }
