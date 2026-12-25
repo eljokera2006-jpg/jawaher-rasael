@@ -1522,6 +1522,37 @@ const HARAM_AUDIO = {
   }
 };
 
+// ==========================================
+// تلاوات وأدعية إضافية (audio-extra.json)
+// كل رابط فيها اتأكد إنه بيرجع صوت قبل ما يتحط
+// ==========================================
+const AUDIO_EXTRA_URL = "audio-extra.json";
+const audioExtra = { haram: {}, duas: [], loaded: false };
+
+function loadAudioExtra() {
+  return fetch(AUDIO_EXTRA_URL)
+    .then(res => (res.ok ? res.json() : null))
+    .then(data => {
+      if (!data) return null;
+      if (data.haram) {
+        Object.keys(data.haram).forEach(key => {
+          HARAM_AUDIO[key] = data.haram[key];
+        });
+      }
+      if (Array.isArray(data.duas)) audioExtra.duas = data.duas;
+      audioExtra.loaded = true;
+      if (typeof renderDuasSection === "function") renderDuasSection();
+      if (typeof fillRadioDuaSelect === "function") fillRadioDuaSelect();
+      return data;
+    })
+    .catch(error => {
+      console.warn("تعذر تحميل الأدعية الإضافية:", error);
+      return null;
+    });
+}
+
+loadAudioExtra();
+
 const RECITERS = [
   { name: "ياسر الدوسري", server: "https://cdn.mp3quran.net/audio/yasser-dosari/r1/", everyayah: "Yasser_Ad-Dussary_128kbps", haramKey: "dosari", haramNote: "تسجيلات المسجد الحرام (٨٥ سورة منها، والباقي مرتل)" },
   { name: "أحمد العجمي", server: "https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/", everyayah: "ahmed_ibn_ali_al_ajamy_128kbps" },
@@ -1540,7 +1571,17 @@ const RECITERS = [
   { name: "خالد الجليل", server: "https://cdn.mp3quran.net/audio/khalid-jalil/r1/", everyayah: null },
   { name: "محمد أيوب", server: "https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/", everyayah: null },
   { name: "فارس عباد", server: "https://cdn.mp3quran.net/audio/fares-abbad/r1/", everyayah: null },
-  { name: "علي الحذيفي", server: "https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/", everyayah: null }
+  { name: "علي الحذيفي", server: "https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/", everyayah: null },
+  { name: "ياسر الدوسري — ١٤٢٣", label: "ياسر الدوسري — ١٤٢٣", server: "https://cdn.mp3quran.net/audio/yasser-dosari/r1/", haramKey: "dosari1423", haramNote: "تراويح ١٤٢٣هـ (١١٠ سورة، والباقي مرتل)" },
+  { name: "ياسر الدوسري — ١٤٢٤", label: "ياسر الدوسري — ١٤٢٤", server: "https://cdn.mp3quran.net/audio/yasser-dosari/r1/", haramKey: "dosari1424", haramNote: "تراويح ١٤٢٤هـ (١١٣ سورة، والباقي مرتل)" },
+  { name: "ياسر الدوسري — ١٤٢٥", label: "ياسر الدوسري — ١٤٢٥", server: "https://cdn.mp3quran.net/audio/yasser-dosari/r1/", haramKey: "dosari1425", haramNote: "تراويح ١٤٢٥هـ (١٠٥ سور، والباقي مرتل)" },
+  { name: "ياسر الدوسري — ١٤٢٦", label: "ياسر الدوسري — ١٤٢٦", server: "https://cdn.mp3quran.net/audio/yasser-dosari/r1/", haramKey: "dosari1426", haramNote: "تراويح ١٤٢٦هـ (١١٤ سورة)" },
+  { name: "ياسر الدوسري — ١٤٢٧", label: "ياسر الدوسري — ١٤٢٧", server: "https://cdn.mp3quran.net/audio/yasser-dosari/r1/", haramKey: "dosari1427", haramNote: "تراويح ١٤٢٧هـ (١٠٤ سور، والباقي مرتل)" },
+  { name: "ياسر الدوسري — ١٤٣٠", label: "ياسر الدوسري — ١٤٣٠", server: "https://cdn.mp3quran.net/audio/yasser-dosari/r1/", haramKey: "dosari1430", haramNote: "تراويح ١٤٣٠هـ (٤٠ سورة، والباقي مرتل)" },
+  { name: "ياسر الدوسري — المصحف المرتل", label: "ياسر الدوسري — المصحف المرتل", server: "https://cdn.mp3quran.net/audio/yasser-dosari/r1/", haramKey: "dosari_murattal", haramNote: "المصحف المرتل كامل ١١٤ سورة" },
+  { name: "ماهر المعيقلي — مصحف مرتل", label: "ماهر المعيقلي — مصحف مرتل", server: "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/", haramKey: "muaiqly", haramNote: "مصحف مرتل كامل (تسجيلات حُنين)" },
+  { name: "عبدالرحمن السديس — الحرم", label: "عبدالرحمن السديس — الحرم", server: "https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/", haramKey: "sudais", haramNote: "مصحف من المسجد الحرام كامل ١١٤ سورة" },
+  { name: "سعود الشريم — الحرم", label: "سعود الشريم — الحرم", server: "https://cdn.mp3quran.net/audio/saud-shuraim/r1/", haramKey: "shuraim", haramNote: "مصحف من المسجد الحرام كامل ١١٤ سورة" }
 ];
 
 const FOLLOW_KEY = "temon_follow_mode_v1";
@@ -1569,7 +1610,7 @@ function setupReciters() {
   RECITERS.forEach((reciter, index) => {
     const option = document.createElement("option");
     option.value = String(index);
-    option.textContent = reciter.haramKey ? reciter.name + " — الحرم" : reciter.name;
+    option.textContent = reciter.label || (reciter.haramKey ? reciter.name + " — الحرم" : reciter.name);
     select.appendChild(option);
   });
 
@@ -1669,6 +1710,9 @@ function playSurah(number) {
   stopVersePlayback();
 
   playingSurah = Number(number);
+  currentDuaIndex = null;
+  const duaSelect = el("radioDuaSelect");
+  if (duaSelect) duaSelect.value = "";
   el("radioSurahSelect").value = String(number);
 
   audio.src = surahFile(number);
@@ -1735,7 +1779,24 @@ el("radioSurahSelect").addEventListener("change", event => {
   }
 });
 
+const radioDuaSelect = el("radioDuaSelect");
+
+if (radioDuaSelect) {
+  radioDuaSelect.addEventListener("change", event => {
+    const value = event.target.value;
+
+    if (value === "") return;
+
+    playDua(Number(value));
+  });
+}
+
 audio.addEventListener("ended", () => {
+  if (currentDuaIndex !== null) {
+    nextDua();
+    return;
+  }
+
   const nextSurah =
     playingSurah >= 114 ? 1 : playingSurah + 1;
 
@@ -1771,6 +1832,149 @@ audio.addEventListener("error", () => {
 setupRadio();
 
 
+
+
+// ==========================================
+// 15ب) قسم الأدعية والرقية
+// ==========================================
+const DUA_GROUPS = [
+  { key: "khatm", title: "أدعية ختم القرآن من الحرم", note: "تسجيلات الحرم المكي — ليلة ٢٩ رمضان" },
+  { key: "qunut", title: "أدعية القنوت من التراويح", note: "الدوسري والمعيقلي بسنينها" },
+  { key: "dosari", title: "أدعية الشيخ ياسر الدوسري", note: "من تراويح ١٤٢١ إلى ١٤٢٧" },
+  { key: "jalil", title: "أدعية الشيخ خالد الجليل", note: "دعاء ختمة ليلة ٢٧ رمضان ١٤٤٤هـ" },
+  { key: "ruqyah", title: "الرقية الشرعية", note: "بصوت الشيخ ياسر الدوسري" }
+];
+
+let currentDuaIndex = null;
+
+function duaTracks() {
+  return audioExtra.duas || [];
+}
+
+function duaLabel(track) {
+  return track.sheikh ? track.title + " — " + track.sheikh : track.title;
+}
+
+function playDua(index) {
+  const tracks = duaTracks();
+  const track = tracks[index];
+  if (!track) return;
+
+  stopVersePlayback();
+  currentDuaIndex = index;
+  playingSurah = 0;
+
+  audio.src = track.url;
+
+  audio.play()
+    .then(() => {
+      const now = el("radioNowPlaying");
+      if (now) now.textContent = duaLabel(track);
+      message(el("radioStatus"), "الدعاء شغال. هينتقل للي بعده لوحده عند الانتهاء.");
+      const select = el("radioDuaSelect");
+      if (select) select.value = String(index);
+      renderDuasSection();
+    })
+    .catch(() => {
+      message(el("radioStatus"), "تعذر تشغيل الدعاء. جرّب تاني.");
+    });
+}
+
+function nextDua() {
+  const tracks = duaTracks();
+  if (!tracks.length) return;
+  const next = (currentDuaIndex === null ? 0 : currentDuaIndex + 1) % tracks.length;
+  playDua(next);
+}
+
+function renderDuasSection() {
+  const box = el("duasList");
+  if (!box) return;
+
+  const tracks = duaTracks();
+  if (!tracks.length) {
+    message(box, "جارٍ تحميل الأدعية...");
+    return;
+  }
+
+  box.replaceChildren();
+
+  DUA_GROUPS.forEach(group => {
+    const items = tracks
+      .map((track, index) => ({ track, index }))
+      .filter(entry => entry.track.group === group.key);
+
+    if (!items.length) return;
+
+    const card = document.createElement("div");
+    card.className = "card duas-card";
+
+    const head = document.createElement("h3");
+    head.textContent = group.title;
+    card.appendChild(head);
+
+    if (group.note) {
+      const note = document.createElement("p");
+      note.className = "small";
+      note.textContent = group.note;
+      card.appendChild(note);
+    }
+
+    const list = document.createElement("div");
+    list.className = "duas-items";
+
+    items.forEach(({ track, index }) => {
+      const row = document.createElement("div");
+      row.className = "dua-item";
+
+      const play = document.createElement("button");
+      play.type = "button";
+      play.className = "action-btn dua-play";
+      play.textContent = "▶️";
+      play.setAttribute("aria-label", "تشغيل " + track.title);
+      play.addEventListener("click", () => playDua(index));
+
+      const text = document.createElement("div");
+      text.className = "dua-text";
+
+      const title = document.createElement("span");
+      title.className = "dua-title";
+      title.textContent = track.title;
+      text.appendChild(title);
+
+      const meta = document.createElement("span");
+      meta.className = "small";
+      meta.textContent = [track.sheikh, track.duration].filter(Boolean).join(" — ");
+      text.appendChild(meta);
+
+      row.append(play, text);
+      list.appendChild(row);
+    });
+
+    card.appendChild(list);
+    box.appendChild(card);
+  });
+}
+
+function fillRadioDuaSelect() {
+  const select = el("radioDuaSelect");
+  if (!select) return;
+
+  const tracks = duaTracks();
+  select.replaceChildren();
+
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent = "— اختار دعاء أو رقية —";
+  select.appendChild(first);
+
+  tracks.forEach((track, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = duaLabel(track);
+    select.appendChild(option);
+  });
+}
 
 // ==========================================
 // 16) الأحاديث النبوية - Fawaz Hadith API
@@ -3331,7 +3535,7 @@ setupVisitorName();
 // تخطيط الأعمدة: فهرس + عمود قراءة + أدوات
 // ==========================================
 
-const SITE_SECTIONS = ["quranSection", "adhkarSection", "hadithSection", "knowledgeSection", "librarySection", "fatwaSection", "calendarSection", "favoriteSection", "contactSection", "prayerSection", "radioSection"];
+const SITE_SECTIONS = ["quranSection", "adhkarSection", "duasSection", "hadithSection", "knowledgeSection", "librarySection", "fatwaSection", "calendarSection", "favoriteSection", "contactSection", "prayerSection", "radioSection"];
 
 function isMobileShell() {
   return window.matchMedia("(max-width: 1080px)").matches;
@@ -3363,6 +3567,10 @@ function showSiteSection(id) {
 
   if (id === "knowledgeSection" && window.ensureKnowledgeLoaded) {
     window.ensureKnowledgeLoaded();
+  }
+
+  if (id === "duasSection" && typeof renderDuasSection === "function") {
+    renderDuasSection();
   }
 
   if (id === "adhkarSection" && typeof ensureAdhkarLoaded === "function") {

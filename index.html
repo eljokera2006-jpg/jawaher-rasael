@@ -104,6 +104,7 @@
     <button class="nav-btn" data-target="quranSection" onclick="scrollToSection('quranSection')">القرآن</button>
     <button class="nav-btn" data-target="hadithSection" onclick="scrollToSection('hadithSection')">الأحاديث</button>
     <button class="nav-btn" data-target="adhkarSection" onclick="scrollToSection('adhkarSection')">الأذكار</button>
+    <button class="nav-btn" data-target="duasSection" onclick="scrollToSection('duasSection')">الأدعية</button>
     <button class="nav-btn nav-extra" data-target="calendarSection" onclick="scrollToSection('calendarSection')">التقويم</button>
     <button class="nav-btn nav-extra" data-target="knowledgeSection" onclick="scrollToSection('knowledgeSection')">زاد المسلم</button>
     <button class="nav-btn nav-extra" data-target="librarySection" onclick="scrollToSection('librarySection')">المكتبة</button>
@@ -119,6 +120,7 @@
     <nav class="index-list">
       <button class="index-item active" type="button" data-target="quranSection">القرآن الكريم</button>
       <button class="index-item" type="button" data-target="adhkarSection">الأذكار</button>
+      <button class="index-item" type="button" data-target="duasSection">الأدعية والرقية</button>
       <button class="index-item" type="button" data-target="hadithSection">الأحاديث النبوية</button>
       <button class="index-item" type="button" data-target="knowledgeSection">زاد المسلم</button>
       <button class="index-item" type="button" data-target="librarySection">المكتبة</button>
@@ -287,6 +289,12 @@
       </label>
     </section>
 
+<section class="panel" id="duasSection" hidden>
+  <h2 class="section-title">الأدعية والرقية</h2>
+  <p class="small">أدعية ختم القرآن وأدعية القنوت من الحرمين، وأدعية الشيخ ياسر الدوسري بسنينها، والرقية الشرعية — كلها بصوت مسموع.</p>
+  <div id="duasList"></div>
+</section>
+
 <div class="card" id="hadithSection" hidden>
       <h3>الأحاديث النبوية</h3>
 
@@ -315,6 +323,7 @@
       <button class="knowledge-tab" data-tab="fiqh">الفقه</button>
       <button class="knowledge-tab" data-tab="aqeedah">العقيدة</button>
       <button class="knowledge-tab" data-tab="hadith">حديث وشرحه</button>
+      <button class="knowledge-tab" data-tab="ruqyah">الرقية الشرعية</button>
       <button class="knowledge-tab" data-tab="book">على حافة الاستقامة</button>
     </div>
 
@@ -456,6 +465,13 @@
       <p class="small" id="radioReciterLine">تلاوة متتابعة بصوت الشيخ سعد الغامدي</p>
     </div>
     <span class="radio-dot"></span>
+  </div>
+
+  <div class="radio-dua-row">
+    <label class="small" for="radioDuaSelect">أو اسمع دعاء / رقية</label>
+    <select id="radioDuaSelect" aria-label="اختيار دعاء أو رقية">
+      <option value="">— اختار دعاء أو رقية —</option>
+    </select>
   </div>
 
   <div class="radio-controls">
