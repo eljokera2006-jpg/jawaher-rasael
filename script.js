@@ -1829,7 +1829,6 @@ audio.addEventListener("error", () => {
   );
 });
 
-loadDuasText();
 setupRadio();
 
 
@@ -8878,3 +8877,6 @@ function applyOrientationPolicy() {
 }
 
 document.addEventListener("DOMContentLoaded", applyOrientationPolicy);
+
+// تحميل نصوص الأدعية بعد ما كل الدوال تتعرف
+loadDuasText();
