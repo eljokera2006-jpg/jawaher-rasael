@@ -1526,7 +1526,7 @@ const HARAM_AUDIO = {
 // تلاوات وأدعية إضافية (audio-extra.json)
 // كل رابط فيها اتأكد إنه بيرجع صوت قبل ما يتحط
 // ==========================================
-const AUDIO_EXTRA_URL = "audio-extra.json";
+const AUDIO_EXTRA_URL = "audio-extra.json?v=20261225g";
 const audioExtra = { haram: {}, duas: [], loaded: false };
 
 function loadAudioExtra() {
