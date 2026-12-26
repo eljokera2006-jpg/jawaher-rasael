@@ -24,7 +24,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="style.css?v=20261225d">
+  <link rel="stylesheet" href="style.css?v=20261225m">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#080808">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -104,6 +104,7 @@
     <button class="nav-btn" data-target="quranSection" onclick="scrollToSection('quranSection')">القرآن</button>
     <button class="nav-btn" data-target="hadithSection" onclick="scrollToSection('hadithSection')">الأحاديث</button>
     <button class="nav-btn" data-target="adhkarSection" onclick="scrollToSection('adhkarSection')">الأذكار</button>
+    <button class="nav-btn nav-extra" data-target="sunanSection" onclick="scrollToSection('sunanSection')">السنن اليومية</button>
     <button class="nav-btn" data-target="duasSection" onclick="scrollToSection('duasSection')">الأدعية</button>
     <button class="nav-btn nav-extra" data-target="calendarSection" onclick="scrollToSection('calendarSection')">التقويم</button>
     <button class="nav-btn nav-extra" data-target="knowledgeSection" onclick="scrollToSection('knowledgeSection')">زاد المسلم</button>
@@ -120,6 +121,7 @@
     <nav class="index-list">
       <button class="index-item active" type="button" data-target="quranSection">القرآن الكريم</button>
       <button class="index-item" type="button" data-target="adhkarSection">الأذكار</button>
+      <button class="index-item" type="button" data-target="sunanSection">السنن اليومية</button>
       <button class="index-item" type="button" data-target="duasSection">الأدعية والرقية</button>
       <button class="index-item" type="button" data-target="hadithSection">الأحاديث النبوية</button>
       <button class="index-item" type="button" data-target="knowledgeSection">زاد المسلم</button>
@@ -147,6 +149,18 @@
 
 <section class="panel" id="quranSection">
     <h2 class="section-title">القرآن الكريم</h2>
+
+    <div class="ayah-day" id="ayahDay">
+      <div class="ayah-day-head">
+        <span class="ayah-day-label">آية اليوم</span>
+        <span class="ayah-day-ref" id="ayahDayRef"></span>
+      </div>
+      <p class="ayah-day-text" id="ayahDayText">جارٍ تحميل الآية…</p>
+      <div class="ayah-day-actions">
+        <button class="ayah-day-btn" type="button" id="ayahDayNew">آية تانية</button>
+        <button class="ayah-day-btn" type="button" id="ayahDayOpen">افتح السورة</button>
+      </div>
+    </div>
 
     <div class="quran-select">
       <select id="surahSelect" aria-label="اختر السورة">
@@ -289,6 +303,22 @@
       </label>
     </section>
 
+<section class="panel" id="sunanSection" hidden>
+  <h2 class="section-title">السنن اليومية</h2>
+  <p class="library-intro">أذكار الصباح والمساء وأذكار النوم وأذكار ما بعد الصلاة مجموعة في مكان واحد، بعدّاد لكل ذكر — دوس على الذكر لما تقوله، والموقع بيحفظ اللي خلصته.</p>
+
+  <div class="sunan-tabs" role="tablist" id="sunanTabs"></div>
+
+  <div class="sunan-progress"><span id="sunanProgress"></span></div>
+
+  <div class="sunan-list" id="sunanList"></div>
+
+  <div class="sunan-foot">
+    <button class="action-btn" type="button" id="sunanReset">ابدأ من جديد</button>
+    <span class="small sunan-source">النصوص من «حصن المسلم» مشكولة كما في المصدر.</span>
+  </div>
+</section>
+
 <section class="panel" id="duasSection" hidden>
   <h2 class="section-title">الأدعية والرقية</h2>
   <p class="small">نصوص الأدعية والرقية مكتوبة، ومع كل نص مصدره. الأصوات موجودة في إذاعة القرآن تحت اختيار «أدعية ورقية».</p>
@@ -338,6 +368,14 @@
     <p class="library-intro">خمسة وثلاثين كتاب من تراث أهل العلم. كل كتاب بيتحمّل لوحده أول ما تفتحه، وفيه خانة بحث جوه الكتاب نفسه، وبيتفتح في لوحة القراءة بفهرسه على الجنب.</p>
     <div class="continue-reading" id="continueReading" hidden></div>
     <div class="library-grid" id="libraryGrid"></div>
+
+    <div class="tarajim-block" id="tarajimBlock">
+      <div class="tarajim-head">
+        <h3>تراجم العلماء</h3>
+        <span class="small">نبذة مختصرة عن كل عالم في المكتبة، من مصادرها المذكورة مع كل ترجمة.</span>
+      </div>
+      <div class="tarajim-list" id="tarajimList"></div>
+    </div>
     <div class="small library-note">الكتب كلها من المتون المشهورة، ومصادرها مذكورة في أول كل كتاب.</div>
 
     <div class="library-credit">
@@ -349,6 +387,14 @@
 <section class="panel library-panel" id="fatwaSection" hidden>
     <h2 class="section-title">الفتاوى</h2>
     <p class="library-intro">اكتب السؤال اللي في بالك، والموقع بيدوّرلك أقرب الفتاوى من كلام أهل العلم — ولو الكلمة نفسها مش موجودة بيدوّر بالمعنى، مثلًا «السجائر» بيروح لـ«التدخين».</p>
+
+    <div class="faq-block" id="faqBlock">
+      <div class="faq-head">
+        <h3>أسئلة شائعة</h3>
+        <span class="small">أجوبة مختصرة من فتاوى أهل العلم، وكل جواب معاه رابط فتواه الأصلية.</span>
+      </div>
+      <div class="faq-list" id="faqList"></div>
+    </div>
 
     <div class="fatwa-search">
       <input type="search" id="fatwaQuery" placeholder="مثال: هل شرب السجائر حرام؟" autocomplete="off">
@@ -584,6 +630,17 @@
   </div>
 </div>
 
-<script src="script.js?v=20261225l"></script>
+<div class="author-modal" id="authorModal" hidden>
+  <div class="author-modal-box" role="dialog" aria-modal="true" aria-labelledby="authorModalName">
+    <button class="author-modal-close" type="button" id="authorModalClose" aria-label="إغلاق">✕</button>
+    <div class="author-modal-name" id="authorModalName"></div>
+    <div class="author-modal-years" id="authorModalYears"></div>
+    <p class="author-modal-text" id="authorModalText"></p>
+    <div class="author-modal-books" id="authorModalBooks"></div>
+    <a class="author-modal-src" id="authorModalSrc" href="#" target="_blank" rel="noopener noreferrer"></a>
+  </div>
+</div>
+
+<script src="script.js?v=20261225m"></script>
 </body>
 </html>

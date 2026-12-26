@@ -3585,6 +3585,18 @@ function showSiteSection(id) {
     ensureAdhkarLoaded();
   }
 
+  if (id === "sunanSection" && typeof sunanEnsureLoaded === "function") {
+    sunanEnsureLoaded();
+  }
+
+  if (id === "fatwaSection" && typeof faqEnsureLoaded === "function") {
+    faqEnsureLoaded();
+  }
+
+  if (id === "librarySection" && typeof tarajimEnsureLoaded === "function") {
+    tarajimEnsureLoaded();
+  }
+
   const column = el("readerCol");
   if (column) column.scrollTop = 0;
 
@@ -8910,3 +8922,523 @@ document.addEventListener("DOMContentLoaded", applyOrientationPolicy);
 
 // تحميل نصوص الأدعية بعد ما كل الدوال تتعرف
 loadDuasText();
+
+
+// ==========================================
+// 40) إضافات: آية اليوم + السنن اليومية + سؤال وجواب + تراجم العلماء
+// ==========================================
+
+const EXTRA_ASSET_V = "20261225m";
+
+if (!SITE_SECTIONS.includes("sunanSection")) SITE_SECTIONS.push("sunanSection");
+
+GC_TAB_EVENTS.sunanSection = { path: "tab-sunan", title: "تبويب: السنن اليومية" };
+
+
+// ---------- آية اليوم ----------
+
+let ayahDayItems = null;
+let ayahDayIndex = 0;
+let ayahDayLoading = null;
+
+const AYAH_DAY_KEY = "jawaher.ayahDay.v1";
+
+function ayahDayToday() {
+  const now = new Date();
+  return Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
+}
+
+function ayahDayReadStore() {
+  try {
+    const raw = localStorage.getItem(AYAH_DAY_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function ayahDayWriteStore() {
+  try {
+    localStorage.setItem(AYAH_DAY_KEY, JSON.stringify({ day: ayahDayToday(), index: ayahDayIndex }));
+  } catch (error) {
+    // التخزين مش متاح — الآية هتتغير مع أول تحديث للصفحة
+  }
+}
+
+function ayahDaySurahName(item) {
+  const raw = item && item.name ? item.name : "";
+  return typeof cleanSurahName === "function" ? cleanSurahName(raw) : raw;
+}
+
+function ayahDayRender() {
+  if (!ayahDayItems || !ayahDayItems.length) return;
+
+  const item = ayahDayItems[ayahDayIndex % ayahDayItems.length];
+  const text = el("ayahDayText");
+  const ref = el("ayahDayRef");
+  const open = el("ayahDayOpen");
+
+  if (text) text.textContent = item.t;
+  if (ref) ref.textContent = "سورة " + ayahDaySurahName(item) + " — الآية " + arDigits(item.a);
+  if (open) open.dataset.surah = String(item.s);
+}
+
+function ayahDayInit() {
+  if (ayahDayItems) return Promise.resolve(ayahDayItems);
+  if (ayahDayLoading) return ayahDayLoading;
+
+  ayahDayLoading = fetch("ayat-day.json?v=" + EXTRA_ASSET_V)
+    .then(response => (response.ok ? response.json() : null))
+    .then(data => {
+      if (!data || !Array.isArray(data.items) || !data.items.length) return null;
+
+      ayahDayItems = data.items;
+
+      const stored = ayahDayReadStore();
+      const today = ayahDayToday();
+
+      if (stored && stored.day === today && Number.isInteger(stored.index)) {
+        ayahDayIndex = stored.index % ayahDayItems.length;
+      } else {
+        ayahDayIndex = today % ayahDayItems.length;
+        ayahDayWriteStore();
+      }
+
+      ayahDayRender();
+      return ayahDayItems;
+    })
+    .catch(() => {
+      ayahDayLoading = null;
+      return null;
+    });
+
+  return ayahDayLoading;
+}
+
+function ayahDayNext() {
+  if (!ayahDayItems || !ayahDayItems.length) return;
+
+  if (ayahDayItems.length > 1) {
+    let next = ayahDayIndex;
+    while (next === ayahDayIndex) next = Math.floor(Math.random() * ayahDayItems.length);
+    ayahDayIndex = next;
+  }
+
+  ayahDayWriteStore();
+  ayahDayRender();
+}
+
+async function ayahDayOpenSurah() {
+  const open = el("ayahDayOpen");
+  const surah = Number(open && open.dataset.surah);
+  if (!surah) return;
+
+  if (typeof ensureQuranLoaded === "function") {
+    try {
+      await ensureQuranLoaded();
+    } catch (error) {
+      // لو النص مش محمّل، الزرار مش هيعمل حاجة
+    }
+  }
+
+  const select = el("surahSelect");
+  if (!select) return;
+
+  select.value = String(surah);
+  el("loadSurahBtn")?.click();
+}
+
+el("ayahDayNew")?.addEventListener("click", ayahDayNext);
+el("ayahDayOpen")?.addEventListener("click", ayahDayOpenSurah);
+
+
+// ---------- السنن اليومية ----------
+
+const SUNAN_GROUPS = [
+  { key: "sabah", title: "أذكار الصباح", source: "أذكار الصباح" },
+  { key: "masa", title: "أذكار المساء", source: "أذكار المساء" },
+  { key: "nawm", title: "أذكار النوم", source: "أذكار النوم" },
+  { key: "salah", title: "أذكار بعد الصلاة", source: "أذكار بعد الصلاة" }
+];
+
+const SUNAN_KEY = "jawaher.sunan.v1";
+
+let sunanSections = null;
+let sunanActive = SUNAN_GROUPS[0].key;
+let sunanLoading = null;
+let sunanState = null;
+
+function sunanReadStore() {
+  if (sunanState) return sunanState;
+
+  try {
+    const raw = localStorage.getItem(SUNAN_KEY);
+    sunanState = raw ? JSON.parse(raw) : {};
+  } catch (error) {
+    sunanState = {};
+  }
+
+  if (!sunanState || typeof sunanState !== "object") sunanState = {};
+  return sunanState;
+}
+
+function sunanWriteStore() {
+  try {
+    localStorage.setItem(SUNAN_KEY, JSON.stringify(sunanReadStore()));
+  } catch (error) {
+    // بدون تخزين: العدّاد يشتغل في الصفحة الحالية بس
+  }
+}
+
+function sunanGroupItems(key) {
+  if (!sunanSections) return [];
+
+  const group = SUNAN_GROUPS.find(entry => entry.key === key);
+  if (!group) return [];
+
+  const section = sunanSections.find(entry => String(entry.title || "").trim() === group.source);
+  return section && Array.isArray(section.items) ? section.items : [];
+}
+
+function sunanCount(key, index) {
+  const store = sunanReadStore();
+  const bucket = store[key] || {};
+  return Number(bucket[index]) || 0;
+}
+
+function sunanSetCount(key, index, value) {
+  const store = sunanReadStore();
+  if (!store[key]) store[key] = {};
+  store[key][index] = value;
+  sunanWriteStore();
+}
+
+function sunanRenderTabs() {
+  const box = el("sunanTabs");
+  if (!box) return;
+
+  box.replaceChildren();
+
+  SUNAN_GROUPS.forEach(group => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sunan-tab" + (group.key === sunanActive ? " active" : "");
+    button.textContent = group.title;
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", group.key === sunanActive ? "true" : "false");
+    button.addEventListener("click", () => {
+      sunanActive = group.key;
+      sunanRenderTabs();
+      sunanRenderList();
+    });
+    box.appendChild(button);
+  });
+}
+
+function sunanRenderList() {
+  const list = el("sunanList");
+  const progress = el("sunanProgress");
+  if (!list) return;
+
+  list.replaceChildren();
+
+  const items = sunanGroupItems(sunanActive);
+
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "small";
+    empty.textContent = "جارٍ تحميل الأذكار…";
+    list.appendChild(empty);
+    return;
+  }
+
+  let done = 0;
+
+  items.forEach((item, index) => {
+    const target = Math.max(1, Number(item.count) || 1);
+    const count = Math.min(sunanCount(sunanActive, index), target);
+    const isDone = count >= target;
+    if (isDone) done += 1;
+
+    const card = document.createElement("div");
+    card.className = "sunan-item" + (isDone ? " is-done" : "");
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
+
+    const text = document.createElement("p");
+    text.className = "sunan-item-text";
+    text.textContent = item.text || "";
+
+    const foot = document.createElement("div");
+    foot.className = "sunan-item-foot";
+
+    const source = document.createElement("span");
+    source.textContent = item.source ? "المصدر: " + item.source : "";
+
+    const counter = document.createElement("span");
+    counter.className = "sunan-count";
+    counter.textContent = target > 1 ? arDigits(count) + " / " + arDigits(target) : isDone ? "تم" : "دوس لما تقوله";
+
+    foot.append(source, counter);
+    card.append(text, foot);
+
+    const bump = () => {
+      const current = Math.min(sunanCount(sunanActive, index), target);
+      if (current >= target) return;
+
+      sunanSetCount(sunanActive, index, current + 1);
+      sunanRenderList();
+    };
+
+    card.addEventListener("click", bump);
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        bump();
+      }
+    });
+
+    list.appendChild(card);
+  });
+
+  if (progress) {
+    progress.textContent = done === items.length
+      ? "خلصت " + arDigits(items.length) + " من " + arDigits(items.length) + " — تقبل الله."
+      : "خلصت " + arDigits(done) + " من " + arDigits(items.length);
+  }
+}
+
+function sunanRender() {
+  sunanRenderTabs();
+  sunanRenderList();
+}
+
+function sunanEnsureLoaded() {
+  if (sunanSections) {
+    sunanRender();
+    return Promise.resolve(sunanSections);
+  }
+  if (sunanLoading) return sunanLoading;
+
+  sunanLoading = fetch("adhkar-ready.json?v=" + EXTRA_ASSET_V)
+    .then(response => (response.ok ? response.json() : null))
+    .then(data => {
+      if (data && Array.isArray(data.sections)) sunanSections = data.sections;
+      sunanRender();
+      return sunanSections;
+    })
+    .catch(() => {
+      sunanLoading = null;
+      return null;
+    });
+
+  return sunanLoading;
+}
+
+el("sunanReset")?.addEventListener("click", () => {
+  sunanState = {};
+  sunanWriteStore();
+  sunanRenderList();
+});
+
+
+// ---------- سؤال وجواب ----------
+
+let faqItems = null;
+let faqLoading = null;
+
+function faqRender() {
+  const list = el("faqList");
+  if (!list) return;
+
+  list.replaceChildren();
+
+  if (!faqItems || !faqItems.length) {
+    const empty = document.createElement("p");
+    empty.className = "small";
+    empty.textContent = "تعذّر تحميل الأسئلة. جرّب تحديث الصفحة.";
+    list.appendChild(empty);
+    return;
+  }
+
+  faqItems.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "faq-item";
+
+    const question = document.createElement("button");
+    question.type = "button";
+    question.className = "faq-q";
+    question.textContent = item.q;
+
+    const answer = document.createElement("p");
+    answer.className = "faq-a";
+    answer.textContent = item.a || "";
+    answer.hidden = true;
+
+    const source = document.createElement("a");
+    source.className = "faq-src";
+    source.href = item.src && item.src.url ? item.src.url : "#";
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = "اقرأ الفتوى كاملة" + (item.src && item.src.name ? " — " + item.src.name : "");
+    source.hidden = true;
+
+    question.addEventListener("click", () => {
+      const open = answer.hidden;
+      answer.hidden = !open;
+      source.hidden = !open;
+      row.classList.toggle("open", open);
+    });
+
+    row.append(question, answer, source);
+    list.appendChild(row);
+  });
+}
+
+function faqEnsureLoaded() {
+  if (faqItems) {
+    faqRender();
+    return Promise.resolve(faqItems);
+  }
+  if (faqLoading) return faqLoading;
+
+  faqLoading = fetch("faq.json?v=" + EXTRA_ASSET_V)
+    .then(response => (response.ok ? response.json() : null))
+    .then(data => {
+      if (data && Array.isArray(data.items)) faqItems = data.items;
+      faqRender();
+      return faqItems;
+    })
+    .catch(() => {
+      faqLoading = null;
+      return null;
+    });
+
+  return faqLoading;
+}
+
+
+// ---------- تراجم العلماء ----------
+
+let tarajimItems = null;
+let tarajimLoading = null;
+
+function tarajimForAuthor(author) {
+  if (!tarajimItems) return null;
+
+  const name = String(author || "").trim();
+  return tarajimItems.find(item => Array.isArray(item.authors) && item.authors.includes(name)) || null;
+}
+
+function tarajimBooksFor(entry) {
+  if (!entry || typeof LIBRARY_BOOKS === "undefined") return [];
+
+  return LIBRARY_BOOKS
+    .filter(book => !book.hidden && Array.isArray(entry.authors) && entry.authors.includes(String(book.author || "").trim()))
+    .map(book => book.title);
+}
+
+function tarajimOpen(entry) {
+  if (!entry) return;
+
+  const modal = el("authorModal");
+  if (!modal) return;
+
+  const name = el("authorModalName");
+  const years = el("authorModalYears");
+  const text = el("authorModalText");
+  const books = el("authorModalBooks");
+  const source = el("authorModalSrc");
+
+  if (name) name.textContent = entry.name || "";
+  if (years) years.textContent = entry.years || "";
+  if (text) text.textContent = entry.text || "";
+
+  if (books) {
+    const titles = tarajimBooksFor(entry);
+    books.textContent = titles.length ? "من كتبه في المكتبة: " + titles.join(" — ") : "";
+  }
+
+  if (source) {
+    if (entry.src && entry.src.url) {
+      source.href = entry.src.url;
+      source.textContent = "المصدر: " + (entry.src.name || entry.src.url);
+      source.hidden = false;
+    } else {
+      source.hidden = true;
+    }
+  }
+
+  modal.hidden = false;
+  el("authorModalClose")?.focus();
+}
+
+function tarajimClose() {
+  const modal = el("authorModal");
+  if (modal) modal.hidden = true;
+}
+
+function tarajimRender() {
+  const box = el("tarajimList");
+  if (!box) return;
+
+  box.replaceChildren();
+
+  if (!tarajimItems || !tarajimItems.length) {
+    const empty = document.createElement("p");
+    empty.className = "small";
+    empty.textContent = "تعذّر تحميل التراجم. جرّب تحديث الصفحة.";
+    box.appendChild(empty);
+    return;
+  }
+
+  tarajimItems.forEach(entry => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "tarajim-chip";
+    chip.textContent = entry.name || "";
+    chip.addEventListener("click", () => tarajimOpen(entry));
+    box.appendChild(chip);
+  });
+}
+
+function tarajimEnsureLoaded() {
+  if (tarajimItems) {
+    tarajimRender();
+    return Promise.resolve(tarajimItems);
+  }
+  if (tarajimLoading) return tarajimLoading;
+
+  tarajimLoading = fetch("tarajim.json?v=" + EXTRA_ASSET_V)
+    .then(response => (response.ok ? response.json() : null))
+    .then(data => {
+      if (Array.isArray(data)) tarajimItems = data;
+      tarajimRender();
+      return tarajimItems;
+    })
+    .catch(() => {
+      tarajimLoading = null;
+      return null;
+    });
+
+  return tarajimLoading;
+}
+
+el("authorModalClose")?.addEventListener("click", tarajimClose);
+el("authorModal")?.addEventListener("click", event => {
+  if (event.target === el("authorModal")) tarajimClose();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") tarajimClose();
+});
+
+
+// ---------- تشغيل أولي ----------
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    ayahDayInit();
+  });
+} else {
+  ayahDayInit();
+}
