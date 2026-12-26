@@ -6924,6 +6924,13 @@ function tryShowDhikr() {
     return;
   }
 
+  // بوب أب الجوهرة ظاهر؟ الذكر يستنى
+  if (typeof jawharToastVisible === "function" && jawharToastVisible()) {
+    clearTimeout(dhikrTimer);
+    dhikrTimer = setTimeout(tryShowDhikr, 60000);
+    return;
+  }
+
   if (adhkar.length) {
     showDhikrToast(adhkar[dhikrIndex % adhkar.length]);
     dhikrIndex += 1;
@@ -9013,7 +9020,7 @@ loadDuasText();
 // 40) إضافات: آية اليوم + السنن اليومية + سؤال وجواب + تراجم العلماء
 // ==========================================
 
-const EXTRA_ASSET_V = "20261225p";
+const EXTRA_ASSET_V = "20261225q";
 
 if (!SITE_SECTIONS.includes("sunanSection")) SITE_SECTIONS.push("sunanSection");
 
@@ -9599,3 +9606,131 @@ if (document.readyState === "loading") {
 } else {
   jawharaInit();
 }
+
+
+// ---------- بوب أب جوهرة اليوم (نفس آلية بوب أب الذكر) ----------
+
+const JAWHAR_TOAST_CLOSED_KEY = "jawaher.jawharToast.closed";
+const JAWHAR_TOAST_SESSION_KEY = "jawaher.jawharToast.shown";
+const JAWHAR_TOAST_DELAY = 20000;   // أول ظهور بعد التحميل
+const JAWHAR_TOAST_HIDE = 26000;    // يختفي لوحده بعد كده
+
+let jawharToastTimer = null;
+let jawharToastHideTimer = null;
+
+function jawharToastClosed() {
+  try {
+    return localStorage.getItem(JAWHAR_TOAST_CLOSED_KEY) === "1";
+  } catch (error) {
+    return false;
+  }
+}
+
+function jawharToastClosedInSession() {
+  try {
+    return sessionStorage.getItem(JAWHAR_TOAST_SESSION_KEY) === "1";
+  } catch (error) {
+    return false;
+  }
+}
+
+function jawharToastHide() {
+  el("jawharToast")?.setAttribute("hidden", "");
+  clearTimeout(jawharToastHideTimer);
+}
+
+function jawharToastVisible() {
+  const toast = el("jawharToast");
+  return !!(toast && !toast.hidden);
+}
+
+function jawharToastShow() {
+  const toast = el("jawharToast");
+  const text = el("jawharToastText");
+  const ref = el("jawharToastRef");
+  if (!toast || !text || !ref) return;
+
+  const item = jawharaItems[jawharaToday() % jawharaItems.length];
+
+  text.textContent = item.text;
+
+  ref.replaceChildren();
+
+  const bits = [item.scholar, item.book];
+  let place = "";
+  if (item.volume) place += "ج" + item.volume;
+  if (item.page) place += (place ? " " : "") + "ص" + item.page;
+  if (place) bits.push(place);
+
+  const label = document.createElement("span");
+  label.textContent = bits.filter(Boolean).join(" — ") + " ";
+  ref.appendChild(label);
+
+  if (item.url) {
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "الصفحة";
+    ref.appendChild(link);
+  }
+
+  toast.hidden = false;
+
+  try {
+    sessionStorage.setItem(JAWHAR_TOAST_SESSION_KEY, "1");
+  } catch (error) {
+    // مش مشكلة
+  }
+
+  clearTimeout(jawharToastHideTimer);
+  jawharToastHideTimer = setTimeout(jawharToastHide, JAWHAR_TOAST_HIDE);
+}
+
+function jawharToastTry() {
+  if (jawharToastClosed() || jawharToastClosedInSession()) return;
+  if (jawharToastVisible()) return;
+
+  // لو فيه بوب أب ذكر ظاهر دلوقتي: نستنى شوية
+  const dhikr = el("dhikrToast");
+  if (dhikr && !dhikr.hidden) {
+    clearTimeout(jawharToastTimer);
+    jawharToastTimer = setTimeout(jawharToastTry, 60000);
+    return;
+  }
+
+  // كارت الاسم مفتوح؟ نستنى
+  const card = el("nameCard");
+  if (card && !card.hidden) {
+    clearTimeout(jawharToastTimer);
+    jawharToastTimer = setTimeout(jawharToastTry, 60000);
+    return;
+  }
+
+  if (!jawharaItems || !jawharaItems.length) {
+    jawharaInit().then(() => {
+      if (jawharaItems && jawharaItems.length) jawharToastShow();
+    });
+    return;
+  }
+
+  jawharToastShow();
+}
+
+function jawharToastSchedule() {
+  if (jawharToastClosed() || jawharToastClosedInSession()) return;
+  clearTimeout(jawharToastTimer);
+  jawharToastTimer = setTimeout(jawharToastTry, JAWHAR_TOAST_DELAY);
+}
+
+el("jawharToastClose")?.addEventListener("click", () => {
+  jawharToastHide();
+  clearTimeout(jawharToastTimer);
+  try {
+    localStorage.setItem(JAWHAR_TOAST_CLOSED_KEY, "1");
+  } catch (error) {
+    // مش مشكلة
+  }
+});
+
+jawharToastSchedule();

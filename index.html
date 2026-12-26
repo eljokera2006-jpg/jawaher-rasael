@@ -24,7 +24,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="style.css?v=20261225p">
+  <link rel="stylesheet" href="style.css?v=20261225q">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#080808">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -559,6 +559,15 @@
   <button class="dhikr-toast-close" type="button" id="dhikrToastClose" aria-label="إغلاق">✕</button>
 </div>
 
+<div class="dhikr-toast jawhar-toast" id="jawharToast" hidden role="status" aria-live="polite">
+  <div class="jawhar-toast-body">
+    <div class="jawhar-toast-label">جوهرة اليوم</div>
+    <span class="dhikr-toast-text" id="jawharToastText"></span>
+    <div class="jawhar-toast-ref" id="jawharToastRef"></div>
+  </div>
+  <button class="dhikr-toast-close" type="button" id="jawharToastClose" aria-label="إغلاق">×</button>
+</div>
+
 <div class="site-alert" id="siteAlert" hidden role="alert">
   <div class="site-alert-icon" id="siteAlertIcon">🕌</div>
   <div class="site-alert-body">
@@ -661,6 +670,6 @@
   </div>
 </div>
 
-<script src="script.js?v=20261225p"></script>
+<script src="script.js?v=20261225q"></script>
 </body>
 </html>

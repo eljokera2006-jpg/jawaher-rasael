@@ -6723,3 +6723,49 @@ p.small,
     line-height: 1.9;
   }
 }
+
+/* بوب أب جوهرة اليوم — نفس شكل بوب أب الذكر */
+.jawhar-toast {
+  align-items: flex-start;
+  flex-direction: row-reverse;
+}
+
+.jawhar-toast[hidden] {
+  display: none !important;
+}
+
+.jawhar-toast-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jawhar-toast-label {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: .3px;
+}
+
+.jawhar-toast .dhikr-toast-text {
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--text);
+}
+
+.jawhar-toast-ref {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.jawhar-toast-ref a {
+  color: var(--gold2);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(214, 173, 96, .55);
+}
+
+@media (max-width: 600px) {
+  .jawhar-toast .dhikr-toast-text {
+    font-size: 15px;
+  }
+}
