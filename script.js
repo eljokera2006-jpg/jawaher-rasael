@@ -9020,7 +9020,7 @@ loadDuasText();
 // 40) إضافات: آية اليوم + السنن اليومية + سؤال وجواب + تراجم العلماء
 // ==========================================
 
-const EXTRA_ASSET_V = "20261225q";
+const EXTRA_ASSET_V = "20261225r";
 
 if (!SITE_SECTIONS.includes("sunanSection")) SITE_SECTIONS.push("sunanSection");
 
@@ -9610,27 +9610,27 @@ if (document.readyState === "loading") {
 
 // ---------- بوب أب جوهرة اليوم (نفس آلية بوب أب الذكر) ----------
 
-const JAWHAR_TOAST_CLOSED_KEY = "jawaher.jawharToast.closed";
-const JAWHAR_TOAST_SESSION_KEY = "jawaher.jawharToast.shown";
-const JAWHAR_TOAST_DELAY = 20000;   // أول ظهور بعد التحميل
-const JAWHAR_TOAST_HIDE = 26000;    // يختفي لوحده بعد كده
+const JAWHAR_TOAST_CLOSED_KEY = "jawaher.jawharToast.closed";   // في الجلسة بس
+const JAWHAR_TOAST_FIRST = 25000;      // أول ظهور بعد التحميل
+const JAWHAR_TOAST_INTERVAL = 600000;  // كل ١٠ دقايق
+const JAWHAR_TOAST_HIDE = 26000;       // يختفي لوحده بعد كده
 
 let jawharToastTimer = null;
 let jawharToastHideTimer = null;
 
 function jawharToastClosed() {
   try {
-    return localStorage.getItem(JAWHAR_TOAST_CLOSED_KEY) === "1";
+    return sessionStorage.getItem(JAWHAR_TOAST_CLOSED_KEY) === "1";
   } catch (error) {
     return false;
   }
 }
 
-function jawharToastClosedInSession() {
+function jawharToastMarkClosed() {
   try {
-    return sessionStorage.getItem(JAWHAR_TOAST_SESSION_KEY) === "1";
+    sessionStorage.setItem(JAWHAR_TOAST_CLOSED_KEY, "1");
   } catch (error) {
-    return false;
+    // مش مشكلة
   }
 }
 
@@ -9677,60 +9677,58 @@ function jawharToastShow() {
 
   toast.hidden = false;
 
-  try {
-    sessionStorage.setItem(JAWHAR_TOAST_SESSION_KEY, "1");
-  } catch (error) {
-    // مش مشكلة
-  }
-
   clearTimeout(jawharToastHideTimer);
   jawharToastHideTimer = setTimeout(jawharToastHide, JAWHAR_TOAST_HIDE);
 }
 
 function jawharToastTry() {
-  if (jawharToastClosed() || jawharToastClosedInSession()) return;
-  if (jawharToastVisible()) return;
+  if (jawharToastClosed()) return;
+  if (jawharToastVisible()) {
+    jawharToastSchedule(JAWHAR_TOAST_INTERVAL);
+    return;
+  }
 
   // لو فيه بوب أب ذكر ظاهر دلوقتي: نستنى شوية
   const dhikr = el("dhikrToast");
   if (dhikr && !dhikr.hidden) {
-    clearTimeout(jawharToastTimer);
-    jawharToastTimer = setTimeout(jawharToastTry, 60000);
+    jawharToastSchedule(60000);
     return;
   }
 
   // كارت الاسم مفتوح؟ نستنى
   const card = el("nameCard");
   if (card && !card.hidden) {
-    clearTimeout(jawharToastTimer);
-    jawharToastTimer = setTimeout(jawharToastTry, 60000);
+    jawharToastSchedule(60000);
     return;
   }
 
   if (!jawharaItems || !jawharaItems.length) {
     jawharaInit().then(() => {
-      if (jawharaItems && jawharaItems.length) jawharToastShow();
+      if (jawharaItems && jawharaItems.length) {
+        jawharToastShow();
+        jawharToastSchedule(JAWHAR_TOAST_INTERVAL);
+      } else {
+        jawharToastSchedule(120000);
+      }
     });
     return;
   }
 
   jawharToastShow();
+  jawharToastSchedule(JAWHAR_TOAST_INTERVAL);
 }
 
-function jawharToastSchedule() {
-  if (jawharToastClosed() || jawharToastClosedInSession()) return;
+function jawharToastSchedule(delay) {
+  if (jawharToastClosed()) return;
+
   clearTimeout(jawharToastTimer);
-  jawharToastTimer = setTimeout(jawharToastTry, JAWHAR_TOAST_DELAY);
+  jawharToastTimer = setTimeout(jawharToastTry, typeof delay === "number" ? delay : JAWHAR_TOAST_FIRST);
 }
 
 el("jawharToastClose")?.addEventListener("click", () => {
   jawharToastHide();
   clearTimeout(jawharToastTimer);
-  try {
-    localStorage.setItem(JAWHAR_TOAST_CLOSED_KEY, "1");
-  } catch (error) {
-    // مش مشكلة
-  }
+  jawharToastMarkClosed();
 });
 
-jawharToastSchedule();
+jawharToastSchedule(JAWHAR_TOAST_FIRST);
