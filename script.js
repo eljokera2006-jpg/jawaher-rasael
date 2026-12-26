@@ -885,6 +885,9 @@ verseAudioB.addEventListener("error", onVerseError);
 function renderAyahs(list) {
   const container = el("ayatList");
 
+  openTafsirBox = null;
+  updateTafsirFloat();
+
   container.replaceChildren();
 
   if (!list || !list.length) {
@@ -933,11 +936,15 @@ function renderAyahs(list) {
       const isOpen = tafsirBox.classList.contains("show");
 
       if (isOpen) {
-        tafsirBox.classList.remove("show");
+        closeTafsirBox(tafsirBox);
         return;
       }
 
       tafsirBox.classList.add("show");
+      setTafsirToggleLabel(tafsirButton, true);
+
+      openTafsirBox = tafsirBox;
+      updateTafsirFloat();
 
       if (tafsirBox.dataset.loaded === "true") return;
       if (tafsirBox.dataset.loading === "true") return;
@@ -953,6 +960,8 @@ function renderAyahs(list) {
 
     actions.append(playButton, tafsirButton);
 
+    tafsirBox._toggle = tafsirButton;
+
     box.append(
       heading,
       text,
@@ -962,6 +971,69 @@ function renderAyahs(list) {
 
     container.appendChild(box);
   });
+}
+
+
+// ==========================================
+// 9ب) فتح وقفل صندوق التفسير
+// ==========================================
+
+function setTafsirToggleLabel(button, isOpen) {
+  if (!button) return;
+
+  button.textContent = isOpen ? "إخفاء التفسير" : "عرض التفسير";
+  button.setAttribute("aria-expanded", isOpen ? "true" : "false");
+}
+
+// صندوق التفسير المفتوح حاليًا (السهم العائم بيقفله من أي مكان في الصفحة)
+let openTafsirBox = null;
+
+function updateTafsirFloat() {
+  const button = el("tafsirFloat");
+  if (!button) return;
+
+  button.hidden = !openTafsirBox;
+}
+
+function closeTafsirBox(box) {
+  if (!box) return;
+
+  box.classList.remove("show");
+  setTafsirToggleLabel(box._toggle, false);
+
+  if (openTafsirBox === box) {
+    openTafsirBox = null;
+    updateTafsirFloat();
+  }
+
+  const ayah = box.closest ? box.closest(".ayah") : null;
+  if (ayah && ayah.scrollIntoView) {
+    ayah.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+
+el("tafsirFloat")?.addEventListener("click", () => {
+  if (openTafsirBox) closeTafsirBox(openTafsirBox);
+  else updateTafsirFloat();
+});
+
+// سهم القفل اللي تحت التفسير: يقفل الصندوق ويرجّع الآية زي ما كانت
+function tafsirCloseRow(container) {
+  const row = document.createElement("div");
+  row.className = "tafsir-close-row";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "tafsir-close-btn";
+  button.setAttribute("aria-label", "إغلاق التفسير");
+  button.innerHTML = "<span aria-hidden=\"true\">▲</span> إغلاق التفسير";
+
+  button.addEventListener("click", () => {
+    closeTafsirBox(container.closest ? container.closest(".tafsir") : null);
+  });
+
+  row.appendChild(button);
+  return row;
 }
 
 
@@ -1085,7 +1157,13 @@ function refreshTafsirForSelection() {
 }
 
 async function loadTafsir(ayah, container) {
-  container.textContent = "جارٍ تحميل التفسير...";
+  container.replaceChildren();
+
+  const loading = document.createElement("p");
+  loading.className = "tafsir-status";
+  loading.textContent = "جارٍ تحميل التفسير...";
+
+  container.append(loading, tafsirCloseRow(container));
 
   const edition = selectedTafsir;
 
@@ -1117,8 +1195,14 @@ async function loadTafsir(ayah, container) {
   } catch (error) {
     console.error("Tafsir loading error:", error);
 
-    container.textContent =
+    container.replaceChildren();
+
+    const failure = document.createElement("p");
+    failure.className = "tafsir-status";
+    failure.textContent =
       "تعذر تحميل هذا التفسير لهذه الآية. قد لا يتوفر نصها في المصدر.";
+
+    container.append(failure, tafsirCloseRow(container));
   }
 }
 
@@ -1168,7 +1252,8 @@ function showTafsirActions(ayah, container, text, edition) {
   container.append(
     tafsirText,
     source,
-    actions
+    actions,
+    tafsirCloseRow(container)
   );
 
   container.dataset.loaded = "true";
@@ -8928,7 +9013,7 @@ loadDuasText();
 // 40) إضافات: آية اليوم + السنن اليومية + سؤال وجواب + تراجم العلماء
 // ==========================================
 
-const EXTRA_ASSET_V = "20261225m";
+const EXTRA_ASSET_V = "20261225p";
 
 if (!SITE_SECTIONS.includes("sunanSection")) SITE_SECTIONS.push("sunanSection");
 
@@ -9441,4 +9526,76 @@ if (document.readyState === "loading") {
   });
 } else {
   ayahDayInit();
+}
+
+
+// ---------- جوهرة اليوم ----------
+
+let jawharaItems = null;
+let jawharaLoading = null;
+
+function jawharaToday() {
+  const now = new Date();
+  return Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
+}
+
+function jawharaRender() {
+  if (!jawharaItems || !jawharaItems.length) return;
+
+  const item = jawharaItems[jawharaToday() % jawharaItems.length];
+
+  const text = el("jawharaText");
+  const scholar = el("jawharaScholar");
+  const ref = el("jawharaRef");
+  const link = el("jawharaLink");
+
+  if (text) text.textContent = item.text;
+  if (scholar) scholar.textContent = item.scholar || "";
+
+  if (ref) {
+    const bits = [item.book];
+    if (item.edition) bits.push(item.edition);
+    let place = "";
+    if (item.volume) place += "ج" + item.volume;
+    if (item.page) place += (place ? " " : "") + "ص" + item.page;
+    if (place) bits.push(place);
+    ref.textContent = bits.join(" — ");
+  }
+
+  if (link) {
+    if (item.url) {
+      link.href = item.url;
+      link.hidden = false;
+    } else {
+      link.hidden = true;
+    }
+  }
+}
+
+function jawharaInit() {
+  if (jawharaItems) {
+    jawharaRender();
+    return Promise.resolve(jawharaItems);
+  }
+  if (jawharaLoading) return jawharaLoading;
+
+  jawharaLoading = fetch("jawhar.json?v=" + EXTRA_ASSET_V)
+    .then(response => (response.ok ? response.json() : null))
+    .then(data => {
+      if (data && Array.isArray(data.items)) jawharaItems = data.items;
+      jawharaRender();
+      return jawharaItems;
+    })
+    .catch(() => {
+      jawharaLoading = null;
+      return null;
+    });
+
+  return jawharaLoading;
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", jawharaInit);
+} else {
+  jawharaInit();
 }

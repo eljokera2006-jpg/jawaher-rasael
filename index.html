@@ -24,7 +24,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="style.css?v=20261225n">
+  <link rel="stylesheet" href="style.css?v=20261225p">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#080808">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -159,6 +159,18 @@
       <div class="ayah-day-actions">
         <button class="ayah-day-btn" type="button" id="ayahDayNew">آية تانية</button>
         <button class="ayah-day-btn" type="button" id="ayahDayOpen">افتح السورة</button>
+      </div>
+    </div>
+
+    <div class="jawhara" id="jawharaDay">
+      <div class="jawhara-head">
+        <span class="jawhara-label">جوهرة اليوم</span>
+        <span class="jawhara-scholar" id="jawharaScholar"></span>
+      </div>
+      <p class="jawhara-text" id="jawharaText">جارٍ تحميل الجوهرة…</p>
+      <div class="jawhara-foot">
+        <span class="jawhara-ref" id="jawharaRef"></span>
+        <a class="jawhara-link" id="jawharaLink" href="#" target="_blank" rel="noopener noreferrer">صفحة الكتاب على الشاملة</a>
       </div>
     </div>
 
@@ -447,6 +459,10 @@
   <h2 class="section-title">تواصل معنا</h2>
   <p class="library-intro">لو حبيت تتواصل معانا أو تتابع الجديد، تقدر تلاقينا على تليجرام وانستجرام وفيسبوك.</p>
   <div class="contact-links">
+    <a class="contact-card" href="https://www.instagram.com/jawaherinmasseges" target="_blank" rel="noopener noreferrer" aria-label="جواهر في رسائل على إنستجرام">
+      <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 1.8c-3.15 0-3.5.01-4.73.07-.94.04-1.4.2-1.72.32-.42.16-.72.36-1.04.68-.32.32-.52.62-.68 1.04-.12.32-.28.78-.32 1.72-.06 1.23-.07 1.58-.07 4.73s.01 3.5.07 4.73c.04.94.2 1.4.32 1.72.16.42.36.72.68 1.04.32.32.62.52 1.04.68.32.12.78.28 1.72.32 1.23.06 1.58.07 4.73.07s3.5-.01 4.73-.07c.94-.04 1.4-.2 1.72-.32.42-.16.72-.36 1.04-.68.32-.32.52-.62.68-1.04.12-.32.28-.78.32-1.72.06-1.23.07-1.58.07-4.73s-.01-3.5-.07-4.73c-.04-.94-.2-1.4-.32-1.72a2.8 2.8 0 0 0-.68-1.04 2.8 2.8 0 0 0-1.04-.68c-.32-.12-.78-.28-1.72-.32-1.23-.06-1.58-.07-4.73-.07zm0 3.06a5.14 5.14 0 1 1 0 10.28 5.14 5.14 0 0 1 0-10.28zm0 1.8a3.34 3.34 0 1 0 0 6.68 3.34 3.34 0 0 0 0-6.68zm5.36-2.86a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg></span>
+      <span class="contact-user">جواهر في رسائل</span>
+    </a>
     <a class="contact-card" href="https://t.me/Temonnn2" target="_blank" rel="noopener noreferrer" aria-label="تليجرام Temonnn2">
       <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9.04 15.47 8.9 19.4c.5 0 .72-.22.98-.48l2.35-2.25 4.87 3.56c.9.5 1.54.24 1.77-.83l3.2-15.02c.29-1.32-.48-1.84-1.35-1.52L1.4 9.13c-1.3.5-1.28 1.22-.22 1.55l4.9 1.53L17.4 5.2c.53-.35 1.02-.16.62.19z"/></svg></span>
       <span class="contact-user" dir="ltr">@Temonnn2</span>
@@ -552,6 +568,10 @@
   <button class="site-alert-stop" type="button" id="siteAlertStop" hidden>⏹ إيقاف الصوت</button>
   <button class="site-alert-close" type="button" id="siteAlertClose" aria-label="إغلاق">✕</button>
 </div>
+<button class="tafsir-float" id="tafsirFloat" type="button" hidden>
+  <span aria-hidden="true">▲</span> إغلاق التفسير
+</button>
+
 <div class="news-bar">
   <div class="ticker-info">
     <div class="ticker-clock">
@@ -641,6 +661,6 @@
   </div>
 </div>
 
-<script src="script.js?v=20261225m"></script>
+<script src="script.js?v=20261225p"></script>
 </body>
 </html>
