@@ -1,5 +1,5 @@
 /* جواهر في رسائل — عامل الخدمة: الموقع يشتغل بدون نت بعد أول زيارة */
-const CACHE_NAME = "jawaher-offline-v72";
+const CACHE_NAME = "jawaher-offline-v73";
 
 // مفتاح اختبار: بيخلّي العامل يتصرف كأن النت مقطوع (لاختبار الأوفلاين بجد)
 let offlineTest = false;

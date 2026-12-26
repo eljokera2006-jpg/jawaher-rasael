@@ -6561,3 +6561,9 @@ p.small,
     padding: 20px 16px 16px;
   }
 }
+
+/* إخفاء فعلي لعناصر الأسئلة الشائعة المقفولة (display بتاع الرابط كان بيغلب خاصية hidden) */
+.faq-a[hidden],
+.faq-src[hidden] {
+  display: none !important;
+}
