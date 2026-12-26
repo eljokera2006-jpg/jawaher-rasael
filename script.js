@@ -9020,7 +9020,7 @@ loadDuasText();
 // 40) إضافات: آية اليوم + السنن اليومية + سؤال وجواب + تراجم العلماء
 // ==========================================
 
-const EXTRA_ASSET_V = "20261225r";
+const EXTRA_ASSET_V = "20261225s";
 
 if (!SITE_SECTIONS.includes("sunanSection")) SITE_SECTIONS.push("sunanSection");
 
@@ -9700,6 +9700,16 @@ function jawharToastTry() {
   if (card && !card.hidden) {
     jawharToastSchedule(60000);
     return;
+  }
+
+  // كارت الجوهرة نفسه ظاهر قدامه في الصفحة؟ مش هنكرر نفس النص في بوب أب
+  const jewelCard = el("jawharaDay");
+  if (jewelCard && jewelCard.offsetParent !== null) {
+    const rect = jewelCard.getBoundingClientRect();
+    if (rect.bottom > 0 && rect.top < window.innerHeight) {
+      jawharToastSchedule(JAWHAR_TOAST_INTERVAL);
+      return;
+    }
   }
 
   if (!jawharaItems || !jawharaItems.length) {
