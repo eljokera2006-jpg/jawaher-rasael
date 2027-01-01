@@ -10011,18 +10011,18 @@ jawharToastSchedule(JAWHAR_TOAST_FIRST);
 
 // ==========================================
 // 28) تاب «تفسير الأحلام» جوه زاد المسلم
-// رموز المنام من «تعطير الأنام في تعبير المنام» للنابلسي، والنص في ملف dreams.json
+// الرؤيا وتعبيرها من «مدارج السالكين» لابن القيم و«تعبير الرؤيا» لابن قتيبة، والنص في ملف dreams.json
 // ==========================================
 
-const DREAM_URL = "dreams.json?v=20270101a";
+const DREAM_URL = "dreams.json?v=20270101b";
 const DREAM_MAX_RESULTS = 8;
 const DREAM_LOOSE_RESULTS = 4;
 
 // رموز مشهورة تظهر كأزرار جاهزة تحت خانة البحث
 const DREAM_POPULAR = [
-  "سقوط الأسنان", "الثعبان", "المطر", "الموت", "الزواج", "البكاء",
-  "الطيران", "البحر", "الكلب", "الحمل", "الشمس", "النار",
-  "الذهب", "الحية", "الطفل", "الضرس"
+  "الرؤيا الصادقة", "أقسام الرؤيا", "تعبير الرؤيا",
+  "تأويل الأسماء", "التأويل بالقرآن", "صفات المعبّر",
+  "النفس والروح", "تنبيه: مصادر هذا التاب"
 ];
 
 // كلمات زيادة في السؤال مش بتغيّر الرمز المطلوب
@@ -10082,7 +10082,7 @@ function dreamCard(item) {
   const head = knowledgeElement("div", "dream-card-head");
   head.append(
     knowledgeElement("h3", "dream-title", entry.k || entry.h || ""),
-    knowledgeElement("span", "dream-src", "النابلسي — ص " + arDigits(entry.p || ""))
+    knowledgeElement("span", "dream-src", (entry.src || "مدارج السالكين — ابن القيم"))
   );
   card.append(head);
 
@@ -10095,7 +10095,7 @@ function dreamCard(item) {
   card.append(body);
 
   const more = knowledgeElement("div", "dream-more");
-  if (entry.cut) more.append(document.createTextNode("… وبقية كلام النابلسي في "));
+  if (entry.cut) more.append(document.createTextNode("… وبقية كلام المعبّر في "));
 
   const link = knowledgeElement("a", "", entry.cut
     ? "صفحة " + arDigits(entry.p || "") + " من المطبوع"
@@ -10298,7 +10298,7 @@ function buildDreams(container) {
   container.appendChild(knowledgeElement(
     "p",
     "knowledge-intro",
-    "اكتب رمز من رموز المنام (مثال: «ثعبان»، «مطر»، «سقوط الأسنان»)، ويطلعلك اللي قاله العلامة عبد الغني النابلسي في كتابه «تعطير الأنام في تعبير المنام» — النص بنصه، ورقم الصفحة معاه."
+    "اكتب اللي عايز تعرفه عن الرؤيا (مثال: «أقسام الرؤيا»، «الرؤيا الصادقة»، «تعبير الرؤيا»، «تأويل الأسماء»)، ويطلعلك النص بنصه من «مدارج السالكين» لابن القيم و«تعبير الرؤيا» لابن قتيبة."
   ));
 
   const row = knowledgeElement("div", "dream-search");
@@ -10342,7 +10342,7 @@ function buildDreams(container) {
   const sourceLine = knowledgeElement("p", "", "");
   sourceLine.append(knowledgeElement("strong", "", "المصدر: "));
   sourceLine.append(document.createTextNode(
-    "«تعطير الأنام في تعبير المنام» لعبد الغني النابلسي (ت ١١٤٣هـ)، طبعة دار الفكر — بيروت، ٣٨١ صفحة. النص منقول زي ما هو من المطبوع، ورقم الصفحة مكتوب مع كل رمز، والرابط بيوديك لنفس الصفحة في نسخة «المكتبة الشاملة»."
+    "المصادر: فصل «الرؤيا الصادقة» من «مدارج السالكين» لابن القيم (ت ٧٥١هـ)، وكتاب «تعبير الرؤيا» لابن قتيبة الدينوري (ت ٢٧٦هـ) — النص كامل بنصه. واتشال من التاب «تعطير الأنام» للنابلسي وكل نسبة إلى ابن سيرين؛ لأنها غير محققة."
   ));
   note.append(sourceLine);
 
@@ -10356,7 +10356,7 @@ function buildDreams(container) {
   const caution = knowledgeElement("p", "", "");
   caution.append(knowledgeElement("strong", "", "قبل ما تعتمد على التفسير: "));
   caution.append(document.createTextNode(
-    "التعبير ظن واجتهاد مش حكم شرعي، والمعبّر بيفسّر على قدر حال الرائي وأحوال بلده وزمنه، زي ما قال النابلسي نفسه في مقدمة الكتاب. والشيخ ابن باز سُئل عن قراءة كتب تفسير الأحلام فقال: «لا أعلم حرجًا في قراءة كتب التفسير... لكن لا يعتمد عليها» — "
+    "التعبير ظن واجتهاد مش حكم شرعي، والمعبّر بيفسّر على قدر حال الرائي وأحوال بلده وزمنه، زي ما قرره ابن قتيبة في مقدمة كتابه. والشيخ ابن باز سُئل عن قراءة كتب تفسير الأحلام فقال: «لا أعلم حرجًا في قراءة كتب التفسير... لكن لا يعتمد عليها» — "
   ));
   const fatwa = knowledgeElement("a", "", "الفتوى كاملة");
   fatwa.href = "https://binbaz.org.sa/fatwas/14507";
