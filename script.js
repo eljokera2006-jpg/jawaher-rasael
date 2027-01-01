@@ -4190,6 +4190,141 @@ setupSiteSearch();
 
 const LIBRARY_BOOKS = [
   {
+    key: "tarikh",
+    title: "تاريخ الطبري",
+    subtitle: "تاريخ الرسل والملوك — من بدء الخلق إلى سنة ٣٠٢هـ، سنة بسنة",
+    author: "أبو جعفر محمد بن جرير الطبري",
+    edition: "دار المعارف بمصر — نسخة المكتبة الشاملة رقم ٩٧٨٣ — نص المكتبة الشاملة عبر مشروع OpenITI",
+    parts: [
+      { title: "الجزء 1", file: "books/tarikh-01.json" },
+      { title: "الجزء 2", file: "books/tarikh-02.json" },
+      { title: "الجزء 3", file: "books/tarikh-03.json" },
+      { title: "الجزء 4", file: "books/tarikh-04.json" },
+      { title: "الجزء 5", file: "books/tarikh-05.json" },
+      { title: "الجزء 6", file: "books/tarikh-06.json" },
+      { title: "الجزء 7", file: "books/tarikh-07.json" },
+      { title: "الجزء 8", file: "books/tarikh-08.json" },
+      { title: "الجزء 9", file: "books/tarikh-09.json" }
+    ]
+  },
+  {
+    key: "shifa",
+    title: "الشفا بتعريف حقوق المصطفى ﷺ",
+    subtitle: "حقوق النبي ﷺ وخصائصه ومعجزاته، وبيان وجوب محبته وتعظيمه",
+    author: "القاضي عياض بن موسى اليحصبي",
+    edition: "نسخة المكتبة الشاملة رقم ١٧٥٣ — نص المكتبة الشاملة عبر مشروع OpenITI",
+    parts: [
+      { title: "الكتاب كامل", file: "books/shifa-01.json" }
+    ]
+  },
+  {
+    key: "muntazam",
+    title: "المنتظم في تاريخ الملوك والأمم",
+    subtitle: "تاريخ الأمم والملوك والخلفاء والعلماء، سنة بسنة",
+    author: "أبو الفرج عبد الرحمن بن الجوزي",
+    edition: "نسخة المكتبة الشاملة رقم ١٢٤٠٦ — نص المكتبة الشاملة عبر مشروع OpenITI",
+    parts: [
+      { title: "الجزء 1", file: "books/muntazam-01.json" },
+      { title: "الجزء 2", file: "books/muntazam-02.json" },
+      { title: "الجزء 3", file: "books/muntazam-03.json" },
+      { title: "الجزء 4", file: "books/muntazam-04.json" },
+      { title: "الجزء 5", file: "books/muntazam-05.json" },
+      { title: "الجزء 6", file: "books/muntazam-06.json" },
+      { title: "الجزء 7", file: "books/muntazam-07.json" },
+      { title: "الجزء 8", file: "books/muntazam-08.json" }
+    ]
+  },
+  {
+    key: "qurtubi",
+    title: "الجامع لأحكام القرآن",
+    subtitle: "تفسير القرطبي — تفسير جامع لأحكام القرآن وعلومه",
+    author: "أبو عبد الله محمد بن أحمد القرطبي",
+    edition: "نسخة المكتبة الشاملة رقم ٢٠٨٥٥ — نص المكتبة الشاملة عبر مشروع OpenITI",
+    parts: [
+      { title: "الجزء 1", file: "books/qurtubi-01.json" },
+      { title: "الجزء 2", file: "books/qurtubi-02.json" },
+      { title: "الجزء 3", file: "books/qurtubi-03.json" },
+      { title: "الجزء 4", file: "books/qurtubi-04.json" },
+      { title: "الجزء 5", file: "books/qurtubi-05.json" },
+      { title: "الجزء 6", file: "books/qurtubi-06.json" },
+      { title: "الجزء 7", file: "books/qurtubi-07.json" },
+      { title: "الجزء 8", file: "books/qurtubi-08.json" },
+      { title: "الجزء 9", file: "books/qurtubi-09.json" },
+      { title: "الجزء 10", file: "books/qurtubi-10.json" },
+      { title: "الجزء 11", file: "books/qurtubi-11.json" },
+      { title: "الجزء 12", file: "books/qurtubi-12.json" }
+    ]
+  },
+  {
+    key: "ibnsalah",
+    title: "مقدمة ابن الصلاح",
+    subtitle: "علوم الحديث ومصطلحه — أصل علوم الحديث وأحكام الرواية",
+    author: "أبو عمرو عثمان بن عبد الرحمن ابن الصلاح",
+    edition: "نسخة المكتبة الشاملة رقم ٢٣٧٩٩ — نص المكتبة الشاملة عبر مشروع OpenITI",
+    parts: [
+      { title: "الكتاب كامل", file: "books/ibnsalah-01.json" }
+    ]
+  },
+  {
+    key: "nawawi-muslim",
+    title: "المنهاج شرح صحيح مسلم",
+    subtitle: "شرح الإمام النووي على صحيح مسلم — كتابا بكتاب",
+    author: "الإمام يحيى بن شرف النووي",
+    edition: "نسخة المكتبة الشاملة رقم ١٧١١ — نص المكتبة الشاملة عبر مشروع OpenITI",
+    parts: [
+      { title: "الجزء 1", file: "books/nawawi-muslim-01.json" },
+      { title: "الجزء 2", file: "books/nawawi-muslim-02.json" },
+      { title: "الجزء 3", file: "books/nawawi-muslim-03.json" },
+      { title: "الجزء 4", file: "books/nawawi-muslim-04.json" },
+      { title: "الجزء 5", file: "books/nawawi-muslim-05.json" }
+    ]
+  },
+  {
+    key: "dawa",
+    title: "الداء والدواء (الجواب الكافي)",
+    subtitle: "أمراض القلوب وأدويتها من الكتاب والسنة",
+    author: "شمس الدين ابن قيم الجوزية",
+    edition: "نسخة المكتبة الشاملة رقم ٩٨٠٩٣ — نص المكتبة الشاملة عبر مشروع OpenITI",
+    parts: [
+      { title: "الكتاب كامل", file: "books/dawa-01.json" }
+    ]
+  },
+  {
+    key: "iclam",
+    title: "إعلام الموقعين عن رب العالمين",
+    subtitle: "أصول الفتوى وأحكام الشريعة ومقاصدها",
+    author: "شمس الدين ابن قيم الجوزية",
+    edition: "نسخة المكتبة الشاملة رقم ١١٤٩٦ — نص المكتبة الشاملة عبر مشروع OpenITI",
+    parts: [
+      { title: "الجزء 1", file: "books/iclam-01.json" },
+      { title: "الجزء 2", file: "books/iclam-02.json" },
+      { title: "الجزء 3", file: "books/iclam-03.json" }
+    ]
+  },
+  {
+    key: "muwafaqat",
+    title: "الموافقات في أصول الشريعة",
+    subtitle: "أصول الفقه ومقاصد الشريعة",
+    author: "أبو إسحاق الشاطبي",
+    edition: "نسخة المكتبة الشاملة رقم ١١٤٣٥ — نص المكتبة الشاملة عبر مشروع OpenITI",
+    parts: [
+      { title: "الجزء 1", file: "books/muwafaqat-01.json" },
+      { title: "الجزء 2", file: "books/muwafaqat-02.json" },
+      { title: "الجزء 3", file: "books/muwafaqat-03.json" }
+    ]
+  },
+  {
+    key: "tadhkira",
+    title: "تذكرة الحفاظ",
+    subtitle: "طبقات الحفاظ وأخبارهم — من الصحابة إلى القرن الثامن",
+    author: "شمس الدين الذهبي",
+    edition: "نسخة المكتبة الشاملة رقم ١٥٨٣ — نص المكتبة الشاملة عبر مشروع OpenITI",
+    parts: [
+      { title: "الجزء 1", file: "books/tadhkira-01.json" },
+      { title: "الجزء 2", file: "books/tadhkira-02.json" }
+    ]
+  },
+  {
     key: "nuniya",
     file: "books/nuniya.json",
     title: "القصيدة النونية",
