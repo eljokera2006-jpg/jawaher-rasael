@@ -482,8 +482,8 @@
       if (e.key === "Enter") { e.preventDefault(); renderYear(input.value || 0); }
     });
 
-    var first = (YEARS_DATA.years || [])[0];
-    if (first) { input.value = first.y; renderYear(first.y); }
+    var start = (YEARS_DATA.years || []).filter(function (x) { return Number(x.y) >= 11; })[0] || (YEARS_DATA.years || [])[0];
+    if (start) { input.value = start.y; renderYear(start.y); }
   }
 
   // أسماء الفترات زي ما هي في التاريخ الإسلامي
