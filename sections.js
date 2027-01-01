@@ -1,0 +1,449 @@
+/* جواهر في رسائل — الأقسام الجديدة (قصص الصحابة/الصحابيات/التابعين/التراجم/تفسير الأحلام/علامات الساعة)
+   + أقسام مستقلة (العقيدة، الفقه، قصص القرآن، الطب النبوي)
+   كل قسم بيقرا بياناته من ملف JSON لوحده، والملف بيتحمّل أول مرة يتفتح القسم بس. */
+(function () {
+  "use strict";
+
+  var STORE = "jawaher:sections:";
+
+  // تابات جوه «زاد المسلم» بعد «قصص الأنبياء»
+  var KNOWLEDGE_TABS = [
+    { key: "sahaba", label: "قصص الصحابة", file: "qisas-sahaba.json" },
+    { key: "sahabiyyat", label: "قصص الصحابيات", file: "qisas-sahabiyyat.json" },
+    { key: "tabiin", label: "قصص التابعين", file: "qisas-tabiin.json" },
+    { key: "tarajim", label: "تراجم أهل العلم", file: "tarajim-ulama.json" }
+  ];
+
+  // أقسام مستقلة بشريط التنقل
+  var PANELS = [
+    { id: "qisasQuranSection", key: "qisas-quran", label: "قصص القرآن", file: "qisas-quran.json", after: "hadithSection" },
+    { id: "aqeedahSection", key: "aqeedah", label: "العقيدة", file: "knowledge.json", pick: "aqeedah", after: "knowledgeSection" },
+    { id: "fiqhSection", key: "fiqh", label: "الفقه", file: "knowledge.json", pick: "fiqh", extra: "fiqh/index.json", after: "aqeedahSection" },
+    { id: "tibSection", key: "tib", label: "الطب النبوي", file: "tib-nabawi.json", after: "librarySection" }
+  ];
+
+  var cache = {};
+  var current = null; // {key, data, index}
+
+  function el(id) { return document.getElementById(id); }
+
+  function node(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  function arNum(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; });
+  }
+
+  function loadJSON(path) {
+    if (!cache[path]) {
+      cache[path] = fetch(path, { cache: "no-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).catch(function (e) {
+        cache[path] = null;
+        throw e;
+      });
+    }
+    return cache[path];
+  }
+
+  function savedMark(key) {
+    try {
+      var raw = localStorage.getItem(STORE + key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function saveMark(key, index, scrollTop) {
+    try {
+      localStorage.setItem(STORE + key, JSON.stringify({ index: index, top: scrollTop || 0, at: Date.now() }));
+    } catch (e) {}
+  }
+
+  /* ============ لوحة القراءة ============ */
+
+  function ensureReader() {
+    var reader = el("secReader");
+    if (reader) return reader;
+
+    reader = node("div", "reader");
+    reader.id = "secReader";
+    reader.hidden = true;
+
+    var sheet = node("div", "reader-sheet");
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+
+    var head = node("div", "reader-head");
+    var close = node("button", "action-btn", "← رجوع");
+    close.type = "button";
+    close.addEventListener("click", closeReader);
+    var idxBtn = node("button", "action-btn", "☰ الفهرس");
+    idxBtn.type = "button";
+    idxBtn.addEventListener("click", function () {
+      el("secReaderIndex").classList.toggle("open");
+    });
+    var nav = node("div", "reader-nav");
+    var prev = node("button", "action-btn", "السابق");
+    prev.type = "button";
+    prev.addEventListener("click", function () { step(-1); });
+    var next = node("button", "action-btn", "التالي");
+    next.type = "button";
+    next.addEventListener("click", function () { step(1); });
+    nav.append(prev, next);
+    head.append(close, idxBtn, nav);
+
+    var main = node("div", "reader-main");
+    var aside = node("aside", "reader-index");
+    aside.id = "secReaderIndex";
+    var idxTitle = node("div", "reader-index-title", "الفهرس");
+    idxTitle.id = "secReaderIndexTitle";
+    var idxList = node("div", "reader-index-list");
+    idxList.id = "secReaderIndexList";
+    aside.append(idxTitle, idxList);
+
+    var body = node("div", "reader-body");
+    body.id = "secReaderBody";
+
+    main.append(aside, body);
+    sheet.append(head, main);
+    reader.appendChild(sheet);
+    document.body.appendChild(reader);
+
+    body.addEventListener("scroll", function () {
+      if (current) saveMark(current.key, current.index, body.scrollTop);
+    }, { passive: true });
+
+    document.addEventListener("keydown", function (e) {
+      if (reader.hidden) return;
+      if (e.key === "Escape") closeReader();
+    });
+
+    return reader;
+  }
+
+  function closeReader() {
+    var reader = el("secReader");
+    if (reader) reader.hidden = true;
+    document.body.classList.remove("reader-open");
+  }
+
+  function openReader() {
+    var reader = ensureReader();
+    reader.hidden = false;
+    document.body.classList.add("reader-open");
+  }
+
+  function step(delta) {
+    if (!current) return;
+    var items = current.data.items || [];
+    var i = current.index + delta;
+    if (i < 0 || i >= items.length) return;
+    showItem(current.key, current.data, i);
+  }
+
+  function showItem(key, data, index) {
+    var item = data.items[index];
+    if (!item) return;
+    current = { key: key, data: data, index: index };
+
+    var body = el("secReaderBody");
+    var inner = node("div", "reader-inner");
+
+    inner.appendChild(node("h2", "knowledge-chapter-title", item.title));
+    if (item.subtitle) inner.appendChild(node("p", "knowledge-subtitle", item.subtitle));
+
+    if (item.note) {
+      var noteBox = node("section", "knowledge-section");
+      noteBox.appendChild(node("h3", "", "تنبيه"));
+      noteBox.appendChild(node("p", "knowledge-paragraph", item.note));
+      inner.appendChild(noteBox);
+    }
+
+    var sectionNodes = [];
+    (item.sections || []).forEach(function (section) {
+      var box = node("section", "knowledge-section");
+      box.appendChild(node("h3", "", section.heading || ""));
+      (section.paragraphs || []).forEach(function (p) {
+        box.appendChild(node("p", "knowledge-paragraph", p));
+      });
+      inner.appendChild(box);
+      sectionNodes.push(box);
+    });
+
+    if (item.evidences && item.evidences.length) {
+      var ev = node("section", "knowledge-sources");
+      ev.appendChild(node("h3", "", "مواضع النصوص"));
+      var ul = node("ul");
+      item.evidences.forEach(function (s) { ul.appendChild(node("li", "", s)); });
+      ev.appendChild(ul);
+      inner.appendChild(ev);
+    }
+
+    if (item.references && item.references.length) {
+      var rf = node("section", "knowledge-references");
+      rf.appendChild(node("h3", "", "المراجع"));
+      var ul2 = node("ul");
+      item.references.forEach(function (s) { ul2.appendChild(node("li", "", s)); });
+      rf.appendChild(ul2);
+      inner.appendChild(rf);
+    }
+
+    body.replaceChildren(inner);
+    body.scrollTop = 0;
+
+    // فهرس الفصول داخل الباب
+    var list = el("secReaderIndexList");
+    var title = el("secReaderIndexTitle");
+    if (title) title.textContent = item.title;
+    if (list) {
+      list.replaceChildren();
+      (item.sections || []).forEach(function (section, i) {
+        var b = node("button", "reader-index-item", section.heading || "فصل " + arNum(i + 1));
+        b.type = "button";
+        b.addEventListener("click", function () {
+          var target = sectionNodes[i];
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          el("secReaderIndex").classList.remove("open");
+          list.querySelectorAll(".reader-index-item").forEach(function (x) { x.classList.remove("active"); });
+          b.classList.add("active");
+        });
+        list.appendChild(b);
+      });
+    }
+
+    var prev = document.querySelector("#secReader .reader-nav .action-btn");
+    var btns = document.querySelectorAll("#secReader .reader-nav .action-btn");
+    if (btns.length === 2) {
+      btns[0].hidden = index <= 0;
+      btns[1].hidden = index >= (data.items.length - 1);
+    }
+
+    saveMark(key, index, 0);
+    openReader();
+  }
+
+  /* ============ عرض شبكة الأبواب ============ */
+
+  function renderGrid(container, key, data, opener) {
+    container.replaceChildren();
+
+    var head = node("h2", "knowledge-heading", data.title || "");
+    container.appendChild(head);
+
+    if (data.intro) container.appendChild(node("p", "knowledge-intro", data.intro));
+
+    var mark = savedMark(key);
+    if (mark && data.items && data.items[mark.index]) {
+      var bar = node("div", "continue-reading");
+      var b = node("button", "action-btn", "كمّل من حيث وقفت: " + data.items[mark.index].title);
+      b.type = "button";
+      b.addEventListener("click", function () { showItem(key, data, mark.index); });
+      bar.appendChild(b);
+      container.appendChild(bar);
+    }
+
+    var grid = node("div", "knowledge-grid");
+    (data.items || []).forEach(function (item, index) {
+      var card = node("button", "knowledge-item");
+      card.type = "button";
+      card.style.textAlign = "right";
+      card.style.fontFamily = "inherit";
+      card.appendChild(node("h3", "", item.title));
+      if (item.subtitle) card.appendChild(node("p", "", item.subtitle));
+      card.addEventListener("click", function () {
+        if (opener && item.file && !item.sections) opener(key, item, index, data);
+        else showItem(key, data, index);
+      });
+      grid.appendChild(card);
+    });
+    container.appendChild(grid);
+
+    if (data.note) container.appendChild(node("p", "knowledge-note small", data.note));
+  }
+
+  /* ============ تابات «زاد المسلم» ============ */
+
+  function buildKnowledgeTab(key, file) {
+    var container = el("knowledgeContent");
+    if (!container) return;
+    container.replaceChildren(node("p", "knowledge-intro", "جارٍ التحميل…"));
+
+    loadJSON(file).then(function (data) {
+      renderGrid(container, key, data);
+    }).catch(function () {
+      container.replaceChildren();
+      var head = node("h2", "knowledge-heading", "");
+      var t = KNOWLEDGE_TABS.filter(function (x) { return x.key === key; })[0];
+      head.textContent = t ? t.label : "";
+      container.appendChild(head);
+      container.appendChild(node("p", "knowledge-empty", "سيتم رفع هذا القسم قريبًا إن شاء الله."));
+    });
+  }
+
+  function markActive(btn) {
+    document.querySelectorAll(".knowledge-tab").forEach(function (b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+  }
+
+  function injectKnowledgeTabs() {
+    var menu = document.querySelector(".knowledge-menu");
+    if (!menu || menu.dataset.sectionsReady) return;
+    menu.dataset.sectionsReady = "1";
+
+    // شيل العقيدة والفقه من «زاد المسلم» — بقوا أقسام مستقلة
+    menu.querySelectorAll(".knowledge-tab").forEach(function (b) {
+      var tab = b.dataset.tab;
+      if (tab === "fiqh" || tab === "aqeedah") b.remove();
+    });
+
+    var prophets = menu.querySelector('.knowledge-tab[data-tab="prophets"]');
+    var after = prophets || menu.firstElementChild;
+
+    KNOWLEDGE_TABS.forEach(function (t) {
+      var btn = node("button", "knowledge-tab", t.label);
+      btn.type = "button";
+      btn.dataset.tab = t.key;
+      btn.addEventListener("click", function () {
+        markActive(btn);
+        buildKnowledgeTab(t.key, t.file);
+      });
+      if (after && after.parentNode === menu) {
+        after.insertAdjacentElement("afterend", btn);
+      } else {
+        menu.appendChild(btn);
+      }
+      after = btn;
+    });
+
+    // «علامات الساعة» بعد «تفسير الأحلام» (اللي بيضيفه script.js)
+    var saa = node("button", "knowledge-tab", "علامات الساعة");
+    saa.type = "button";
+    saa.dataset.tab = "saa";
+    saa.addEventListener("click", function () {
+      markActive(saa);
+      buildKnowledgeTab("saa", "alamat-saa.json");
+    });
+    var dreams = menu.querySelector('.knowledge-tab[data-tab="dreams"]');
+    if (dreams) dreams.insertAdjacentElement("afterend", saa);
+    else if (after) after.insertAdjacentElement("afterend", saa);
+    else menu.appendChild(saa);
+  }
+
+  /* ============ الأقسام المستقلة ============ */
+
+  function buildPanel(panel) {
+    var container = el(panel.id + "Content");
+    if (!container) return;
+    container.replaceChildren(node("p", "knowledge-intro", "جارٍ التحميل…"));
+
+    loadJSON(panel.file).then(function (raw) {
+      var data = panel.pick ? raw[panel.pick] : raw;
+      if (!data) throw new Error("no data");
+
+      if (panel.extra) {
+        return loadJSON(panel.extra).then(function (extra) {
+          if (Array.isArray(extra) && Array.isArray(data.items)) {
+            var known = {};
+            data.items.forEach(function (it) { known[it.title] = true; });
+            extra.forEach(function (it) {
+              if (known[it.title]) return;
+              data.items.push({ title: it.title, subtitle: it.subtitle, file: it.file, references: it.references });
+            });
+          }
+          return data;
+        });
+      }
+      return data;
+    }).then(function (data) {
+      renderGrid(container, panel.key, data, openDeferredItem);
+    }).catch(function () {
+      container.replaceChildren();
+      container.appendChild(node("h2", "knowledge-heading", panel.label));
+      container.appendChild(node("p", "knowledge-empty", "تعذر تحميل القسم. جرّب تحديث الصفحة."));
+    });
+  }
+
+  // باب الفقه اللي في ملف منفصل
+  function openDeferredItem(key, item, index, data) {
+    var container = el("secReaderBody");
+    openReader();
+    container.replaceChildren(node("p", "knowledge-intro", "جارٍ تحميل «" + item.title + "»…"));
+    loadJSON(item.file).then(function (ch) {
+      item.sections = ch.sections || [];
+      item.evidences = ch.evidences || [];
+      item.references = ch.references || [];
+      if (!item.subtitle && ch.subtitle) item.subtitle = ch.subtitle;
+      showItem(key, data, index);
+    }).catch(function () {
+      container.replaceChildren(node("p", "knowledge-empty", "تعذر تحميل الباب. جرّب تاني."));
+    });
+  }
+
+  function injectPanels() {
+    var nav = document.querySelector("header nav");
+    if (!nav) return;
+
+    PANELS.forEach(function (panel) {
+      if (el(panel.id)) return;
+
+      var section = node("section", "panel knowledge-panel");
+      section.id = panel.id;
+      section.hidden = true;
+      var title = node("h2", "section-title", panel.label);
+      var content = node("div", "knowledge-content");
+      content.id = panel.id + "Content";
+      section.append(title, content);
+
+      var anchor = el("knowledgeSection");
+      if (anchor && anchor.parentNode) {
+        anchor.parentNode.insertBefore(section, anchor.nextSibling);
+      } else {
+        document.querySelector("main").appendChild(section);
+      }
+
+      var btn = node("button", "nav-btn nav-extra", panel.label);
+      btn.type = "button";
+      btn.dataset.target = panel.id;
+      btn.addEventListener("click", function () {
+        if (window.showSiteSection) window.showSiteSection(panel.id);
+        else if (window.scrollToSection) window.scrollToSection(panel.id);
+      });
+
+      var afterBtn = nav.querySelector('.nav-btn[data-target="' + panel.after + '"]');
+      if (afterBtn) afterBtn.insertAdjacentElement("afterend", btn);
+      else nav.appendChild(btn);
+
+      if (typeof SITE_SECTIONS !== "undefined" && SITE_SECTIONS.indexOf(panel.id) < 0) {
+        SITE_SECTIONS.push(panel.id);
+      }
+    });
+  }
+
+  function init() {
+    injectKnowledgeTabs();
+    injectPanels();
+
+    PANELS.forEach(function (panel) {
+      // البيانات بتتحمّل أول ما القسم يتفتح
+      var btn = document.querySelector('.nav-btn[data-target="' + panel.id + '"]');
+      if (btn) {
+        btn.addEventListener("click", function () {
+          if (el(panel.id + "Content").dataset.loaded) return;
+          el(panel.id + "Content").dataset.loaded = "1";
+          buildPanel(panel);
+        });
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
