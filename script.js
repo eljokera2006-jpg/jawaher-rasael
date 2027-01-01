@@ -4770,11 +4770,46 @@ function bookCacheKey(key, part) {
   return meta && meta.parts ? key + ":" + part : key;
 }
 
+function savedLastBook() {
+  try {
+    const raw = localStorage.getItem("temon_book_last");
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || !data.key || !bookMeta(data.key)) return null;
+    return data;
+  } catch (error) {
+    return null;
+  }
+}
+
+function saveLastBook(key, part, chapter) {
+  try {
+    localStorage.setItem("temon_book_last", JSON.stringify({ key, part, chapter, at: Date.now() }));
+  } catch (error) {
+    // التخزين مش متاح — مش مشكلة
+  }
+}
+
 function renderLibrary() {
   const grid = el("libraryGrid");
   if (!grid) return;
 
   grid.replaceChildren();
+
+  const last = savedLastBook();
+  if (last) {
+    const meta = bookMeta(last.key);
+    const bar = document.createElement("div");
+    bar.className = "continue-reading";
+    const resume = document.createElement("button");
+    resume.type = "button";
+    resume.className = "action-btn";
+    const partTitle = bookPartTitle(meta, last.part || 0);
+    resume.textContent = "كمّل القراءة: " + meta.title + (partTitle ? " — " + partTitle : "");
+    resume.addEventListener("click", () => openBook(last.key, last.chapter ?? 0, last.part ?? 0));
+    bar.appendChild(resume);
+    grid.appendChild(bar);
+  }
 
   LIBRARY_BOOKS.filter(book => !book.hidden).forEach(book => {
     const card = document.createElement("button");
@@ -5112,6 +5147,7 @@ function openBookChapter(key, index, part) {
   } catch (error) {
     // مش مشكلة لو المتصفح رافض التخزين
   }
+  saveLastBook(key, currentPart, safeIndex);
 }
 
 // التنقل بين فصول الكتاب من أزرار اللوحة
