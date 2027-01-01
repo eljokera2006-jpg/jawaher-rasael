@@ -10116,6 +10116,56 @@ function dreamRunSearch(query) {
     });
 }
 
+// فهرس حروف الهجاء لرموز المنام
+const DREAM_LETTERS_ORDER = ["أ", "ب", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "هـ", "ه", "و", "ي"];
+
+function dreamLetterOf(entry) {
+  const raw = String(entry.h || entry.k || "").trim();
+  let ch = raw.charAt(0);
+  // توحيد الهمزات والألفات
+  ch = ch.replace(/[إأآا]/, "أ").replace(/ة/, "ه");
+  return ch;
+}
+
+function dreamRenderLetters() {
+  const box = el("dreamLetters");
+  if (!box || !dreamIndex) return;
+
+  box.replaceChildren();
+
+  const present = {};
+  dreamIndex.forEach(item => {
+    const ch = dreamLetterOf(item.entry);
+    if (ch) present[ch] = (present[ch] || 0) + 1;
+  });
+
+  DREAM_LETTERS_ORDER.forEach(letter => {
+    if (!present[letter]) return;
+    const btn = knowledgeElement("button", "dream-chip", letter);
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      box.querySelectorAll(".dream-chip").forEach(x => x.classList.remove("is-on"));
+      btn.classList.add("is-on");
+      dreamShowLetter(letter);
+    });
+    box.append(btn);
+  });
+}
+
+function dreamShowLetter(letter) {
+  const box = el("dreamResults");
+  if (!box || !dreamIndex) return;
+
+  const items = dreamIndex
+    .filter(item => dreamLetterOf(item.entry) === letter)
+    .map(item => item.entry)
+    .sort((a, b) => String(a.k || "").localeCompare(String(b.k || ""), "ar"));
+
+  box.replaceChildren();
+  dreamStatus("رموز حرف «" + letter + "» — " + arDigits(items.length) + " رمز، مرتبة أبجديًا.");
+  items.forEach(entry => box.append(dreamCard(entry)));
+}
+
 function buildDreams(container) {
   container.replaceChildren();
   container.scrollTop = 0;
@@ -10145,6 +10195,13 @@ function buildDreams(container) {
   const chips = knowledgeElement("div", "dream-chips");
   chips.id = "dreamChips";
   container.append(chips);
+
+  // فهرس حروف الهجاء: تدوس على الحرف يطلعلك كل رموزه مرتبة أبجديًا
+  const lettersTitle = knowledgeElement("p", "small", "أو اختار الحرف:");
+  const letters = knowledgeElement("div", "dream-chips dream-letters");
+  letters.id = "dreamLetters";
+  letters.style.marginTop = "10px";
+  container.append(lettersTitle, letters);
 
   const status = knowledgeElement("p", "small dream-status", "اكتب رمز من المنام، أو اختار من الرموز المشهورة تحت.");
   status.id = "dreamStatus";
@@ -10203,7 +10260,10 @@ function buildDreams(container) {
   button.addEventListener("click", () => dreamRunSearch(input.value || ""));
 
   dreamEnsureLoaded()
-    .then(() => dreamRenderChips())
+    .then(() => {
+      dreamRenderChips();
+      dreamRenderLetters();
+    })
     .catch(() => {
       dreamStatus("مش قادر أحمّل التفسير دلوقتي. اتأكد من النت وجرّب تاني.");
     });

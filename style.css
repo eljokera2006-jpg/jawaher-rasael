@@ -6906,3 +6906,13 @@ p.small,
     font-size: 17px;
   }
 }
+
+/* فهرس حروف الهجاء في تفسير الأحلام */
+.dream-letters { display: flex; flex-wrap: wrap; gap: 8px; }
+.dream-letters .dream-chip { min-width: 44px; font-size: 1.05rem; }
+.dream-letters .dream-chip.is-on {
+  background: linear-gradient(180deg, #d9b45a, #b8912f);
+  color: #101010;
+  border-color: #e8cd85;
+  font-weight: 700;
+}
