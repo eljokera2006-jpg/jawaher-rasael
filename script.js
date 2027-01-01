@@ -3915,6 +3915,24 @@ function buildSiteSearchIndex() {
     });
   });
 
+  // تفسير الأحلام (بيتبني في script.js): رموز المنام
+  if (dreamIndex && dreamIndex.length) {
+    dreamIndex.forEach(entry => {
+      const e = entry.entry || {};
+      const key = String(e.k || "").trim();
+      if (!key) return;
+      const raw = [key, (e.a || []).join(" "), e.t || ""].join(" ");
+      docs.push({
+        kind: "dream",
+        title: key,
+        subtitle: "تفسير الأحلام — رمز منام",
+        raw,
+        norm: normalizeArabic(raw),
+        titleNorm: entry.titleNorm || normalizeArabic(key)
+      });
+    });
+  }
+
   siteSearchIndex = docs;
   return docs;
 }
@@ -4030,6 +4048,14 @@ async function openSearchResult(doc, query) {
       window.__openSectionItem(doc.tab, doc.index);
       highlightMatchIn(el("secReaderBody") || el("readerBody"), query);
     }
+    return;
+  }
+
+  if (doc.kind === "dream") {
+    showSiteSection("knowledgeSection");
+    activateKnowledgeTab("dreams");
+    await buildKnowledge("dreams");
+    dreamRunSearch(doc.title);
     return;
   }
 
@@ -4197,6 +4223,12 @@ function setupSiteSearch() {
 
   input.addEventListener("focus", () => {
     if (window.__prefetchSections) window.__prefetchSections();
+    if (typeof dreamEnsureLoaded === "function" && !dreamIndex) {
+      dreamEnsureLoaded().then(() => {
+        siteSearchIndex = null;
+        if (document.activeElement === input) run();
+      }).catch(() => {});
+    }
     if (!knowledgeData.prophets) {
       loadKnowledgeData().then(() => {
         siteSearchIndex = null;
