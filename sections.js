@@ -284,6 +284,8 @@
 
     loadJSON(file).then(function (data) {
       precache([file]);
+      var t = KNOWLEDGE_TABS.filter(function (x) { return x.key === key; })[0];
+      registerSection(key, t ? t.label : "", data);
       renderGrid(container, key, data);
     }).catch(function () {
       container.replaceChildren();
@@ -383,6 +385,7 @@
         data.items.forEach(function (it) { if (it.file) extra.push(it.file); });
       }
       precache(extra);
+      registerSection(panel.key, panel.label, data);
       renderGrid(container, panel.key, data, openDeferredItem);
     }).catch(function () {
       container.replaceChildren();
@@ -459,6 +462,42 @@
       }
     });
   }
+
+  // تسجيل بيانات القسم في فهرس البحث الشامل بعد ما تتحمّل
+  function registerSection(key, label, data) {
+    if (!data) return;
+    cache[key] = data;
+    window.__jawaherSections = window.__jawaherSections || {};
+    window.__jawaherSections[key] = { label: label || "", data: data };
+    if (window.__resetSiteSearch) window.__resetSiteSearch();
+  }
+
+  // البحث الشامل بيفتح نتيجة من الأقسام الجديدة عن طريق الدالة دي
+  window.__openSectionItem = function (key, index) {
+    var data = cache[key];
+    if (!data || !data.items || !data.items[index]) return;
+    var item = data.items[index];
+    if (item.file && !item.sections) { openDeferredItem(key, item, index, data); return; }
+    showItem(key, data, index);
+    openReader();
+  };
+
+  // تحميل بيانات كل الأقسام في الخلفية أول ما المستخدم يفتح البحث الشامل
+  window.__prefetchSections = function () {
+    if (window.__prefetchStarted) return;
+    window.__prefetchStarted = true;
+    var files = KNOWLEDGE_TABS.map(function (t) { return { key: t.key, label: t.label, file: t.file }; })
+      .concat([{ key: "saa", label: "علامات الساعة", file: "alamat-saa.json" }])
+      .concat(PANELS.filter(function (p) { return !p.placeholder; })
+        .map(function (p) { return { key: p.key, label: p.label, file: p.file, pick: p.pick }; }));
+    files.forEach(function (f) {
+      if (window.__jawaherSections && window.__jawaherSections[f.key]) return;
+      loadJSON(f.file).then(function (raw) {
+        var data = f.pick ? raw[f.pick] : raw;
+        if (data && data.items) registerSection(f.key, f.label, data);
+      }).catch(function () {});
+    });
+  };
 
   function init() {
     injectKnowledgeTabs();

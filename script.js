@@ -3835,7 +3835,15 @@ const SEARCH_LABELS = {
   fiqh: "الفقه",
   aqeedah: "العقيدة",
   hadith: "حديث وشرحه",
-  book: "على حافة الاستقامة"
+  book: "على حافة الاستقامة",
+  sahaba: "قصص الصحابة",
+  sahabiyyat: "قصص الصحابيات",
+  tabiin: "قصص التابعين",
+  tarajim: "تراجم أهل العلم",
+  saa: "علامات الساعة",
+  "qisas-quran": "قصص القرآن",
+  tib: "الطب النبوي",
+  dreams: "تفسير الأحلام"
 };
 
 let siteSearchIndex = null;
@@ -3884,9 +3892,37 @@ function buildSiteSearchIndex() {
     });
   });
 
+  // الأقسام الجديدة (sections.js): بياناتها بتتسجّل لما القسم يتفتح
+  const extra = window.__jawaherSections || {};
+  Object.keys(extra).forEach(key => {
+    const bundle = extra[key];
+    const data = bundle && bundle.data;
+    if (!data || !Array.isArray(data.items)) return;
+    data.items.forEach((item, index) => {
+      const paragraphs = (item.sections || []).flatMap(section => section.paragraphs || []);
+      const raw = [item.title, item.subtitle || "", ...paragraphs, ...(item.evidences || [])].join(" ");
+      docs.push({
+        kind: "section",
+        tab: key,
+        index,
+        label: bundle.label || SEARCH_LABELS[key] || "",
+        title: item.title,
+        subtitle: item.subtitle || "",
+        raw,
+        norm: normalizeArabic(raw),
+        titleNorm: normalizeArabic(item.title || "")
+      });
+    });
+  });
+
   siteSearchIndex = docs;
   return docs;
 }
+
+// أي قسم جديد بيتحمّل بعد بناء الفهرس: نصفّره عشان يدخل في البحث الجاي
+window.__resetSiteSearch = function () {
+  siteSearchIndex = null;
+};
 
 function collectLiveSearchDocs() {
   const docs = [];
@@ -3986,6 +4022,14 @@ async function openSearchResult(doc, query) {
     await buildKnowledge(doc.tab);
     await showKnowledgeDetail(doc.tab, doc.index);
     highlightMatchIn(el("readerBody"), query);
+    return;
+  }
+
+  if (doc.kind === "section") {
+    if (window.__openSectionItem) {
+      window.__openSectionItem(doc.tab, doc.index);
+      highlightMatchIn(el("secReaderBody") || el("readerBody"), query);
+    }
     return;
   }
 
@@ -4152,6 +4196,7 @@ function setupSiteSearch() {
   });
 
   input.addEventListener("focus", () => {
+    if (window.__prefetchSections) window.__prefetchSections();
     if (!knowledgeData.prophets) {
       loadKnowledgeData().then(() => {
         siteSearchIndex = null;
