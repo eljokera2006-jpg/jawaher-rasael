@@ -489,6 +489,174 @@
     }
   }
 
+  /* ============ حاسبة الزكاة ============ */
+
+  function fmtNum(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return "—";
+    return (Math.round(v * 100) / 100).toLocaleString("ar-EG", { maximumFractionDigits: 2 });
+  }
+
+  function buildZakatPanel(container, data) {
+    container.replaceChildren();
+    container.appendChild(node("h2", "knowledge-heading", data.title || "حاسبة الزكاة"));
+    container.appendChild(node("p", "knowledge-intro", data.intro || ""));
+
+    var form = node("div", "zakat-form");
+
+    function row(label, input) {
+      var wrap = node("label", "zakat-row");
+      wrap.appendChild(node("span", "zakat-label", label));
+      wrap.appendChild(input);
+      form.appendChild(wrap);
+      return wrap;
+    }
+
+    function field(placeholder, type) {
+      var input = document.createElement("input");
+      input.type = type || "number";
+      input.min = "0";
+      input.step = "any";
+      input.className = "zakat-input";
+      input.placeholder = placeholder;
+      return input;
+    }
+
+    var kind = document.createElement("select");
+    kind.className = "zakat-input";
+    [["cash", "نقود (ذهب وفضة وأوراق نقدية)"], ["trade", "عروض تجارة"], ["crops", "زروع وثمار"]].forEach(function (pair) {
+      var opt = document.createElement("option");
+      opt.value = pair[0];
+      opt.textContent = pair[1];
+      kind.appendChild(opt);
+    });
+    row("نوع المال", kind);
+
+    var amount = field("المبلغ");
+    var amountRow = row("المبلغ / قيمة البضاعة", amount);
+
+    var goldPrice = field("سعر جرام الذهب اليوم");
+    var goldRow = row("سعر جرام الذهب", goldPrice);
+
+    var silverPrice = field("سعر جرام الفضة اليوم");
+    var silverRow = row("سعر جرام الفضة", silverPrice);
+
+    var basis = document.createElement("select");
+    basis.className = "zakat-input";
+    [["silver", "نصاب الفضة (٥٩٥ جم) — الأحظ للفقراء"], ["gold", "نصاب الذهب (٨٥ جم)"], ["lower", "الأقل من النصابين"]].forEach(function (pair) {
+      var opt = document.createElement("option");
+      opt.value = pair[0];
+      opt.textContent = pair[1];
+      basis.appendChild(opt);
+    });
+    var basisRow = row("أي نصاب تحسب به", basis);
+
+    var kg = field("الكمية بالكيلو");
+    var kgRow = row("كمية المحصول (كجم)", kg);
+
+    var irrigation = document.createElement("select");
+    irrigation.className = "zakat-input";
+    [["rain", "سقي بماء السماء (العشر)"], ["cost", "سقي بمؤونة وتكلفة (نصف العشر)"]].forEach(function (pair) {
+      var opt = document.createElement("option");
+      opt.value = pair[0];
+      opt.textContent = pair[1];
+      irrigation.appendChild(opt);
+    });
+    var irrRow = row("طريقة السقي", irrigation);
+
+    var go = node("button", "action-btn zakat-go", "احسب الزكاة");
+    go.type = "button";
+    form.appendChild(go);
+
+    var out = node("div", "zakat-result");
+    out.setAttribute("aria-live", "polite");
+
+    container.append(form, out);
+
+    function syncRows() {
+      var v = kind.value;
+      amountRow.hidden = v === "crops";
+      goldRow.hidden = v === "crops";
+      silverRow.hidden = v === "crops";
+      basisRow.hidden = v === "crops";
+      kgRow.hidden = v !== "crops";
+      irrRow.hidden = v !== "crops";
+    }
+    kind.addEventListener("change", syncRows);
+    syncRows();
+
+    function calculate() {
+      out.replaceChildren();
+      if (kind.value === "crops") {
+        var k = Number(kg.value || 0);
+        var nisabKg = Number(data.cropsNisabKg || 653);
+        var sa = Number(data.cropsNisabSa || 300);
+        var ratio = irrigation.value === "cost" ? 0.05 : 0.1;
+        out.appendChild(node("p", "zakat-line", "النصاب: " + arNum(sa) + " صاعًا ≈ " + fmtNum(nisabKg) + " كجم"));
+        if (k < nisabKg) {
+          out.appendChild(node("p", "zakat-line zakat-no", "المحصول أقل من النصاب، فمفيش زكاة."));
+          return;
+        }
+        out.appendChild(node("p", "zakat-line zakat-yes", "المحصول بلغ النصاب."));
+        out.appendChild(node("p", "zakat-line zakat-amount", "الواجب: " + fmtNum(k * ratio) + " كجم (" + (irrigation.value === "cost" ? "نصف العشر" : "العشر") + ")"));
+        return;
+      }
+
+      var m = Number(amount.value || 0);
+      var gp = Number(goldPrice.value || 0);
+      var sp = Number(silverPrice.value || 0);
+      var nisabGold = gp > 0 ? gp * Number(data.goldNisabGrams || 85) : 0;
+      var nisabSilver = sp > 0 ? sp * Number(data.silverNisabGrams || 595) : 0;
+      var chosen = 0;
+      if (basis.value === "gold") chosen = nisabGold;
+      else if (basis.value === "silver") chosen = nisabSilver;
+      else {
+        var list = [nisabGold, nisabSilver].filter(function (x) { return x > 0; });
+        chosen = list.length ? Math.min.apply(null, list) : 0;
+      }
+      if (!chosen) {
+        out.appendChild(node("p", "zakat-line zakat-no", "اكتب سعر جرام الذهب أو الفضة الأول عشان نحدد النصاب."));
+        return;
+      }
+      out.appendChild(node("p", "zakat-line", "النصاب المحسوب: " + fmtNum(chosen)));
+      if (m < chosen) {
+        out.appendChild(node("p", "zakat-line zakat-no", "مالك أقل من النصاب، فمفيش زكاة."));
+        return;
+      }
+      out.appendChild(node("p", "zakat-line zakat-yes", "مالك بلغ النصاب."));
+      out.appendChild(node("p", "zakat-line zakat-amount", "الواجب: " + fmtNum(m * Number(data.rate || 0.025)) + " (ربع العشر = ٢٫٥٪)"));
+    }
+
+    go.addEventListener("click", calculate);
+    form.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); calculate(); }
+    });
+
+    if (data.texts && data.texts.length) {
+      var box = node("section", "knowledge-sources");
+      box.appendChild(node("h3", "", "الأصل والنصاب"));
+      var ul = node("ul");
+      data.texts.forEach(function (t) {
+        var li = node("li");
+        li.appendChild(node("strong", "", t.h + ": "));
+        li.appendChild(document.createTextNode(t.t + " "));
+        li.appendChild(node("span", "small", "[" + t.ref + "]"));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      container.appendChild(box);
+    }
+
+    if (data.notes && data.notes.length) {
+      var nb = node("section", "knowledge-references");
+      nb.appendChild(node("h3", "", "تنبيهات"));
+      var nul = node("ul");
+      data.notes.forEach(function (t) { nul.appendChild(node("li", "", t)); });
+      nb.appendChild(nul);
+      container.appendChild(nb);
+    }
+  }
+
   // أسماء الفترات زي ما هي في التاريخ الإسلامي
   var HISTORY_LABELS = {
     "hist-pre": "ما قبل الهجرة",
