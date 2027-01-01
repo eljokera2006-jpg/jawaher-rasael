@@ -20,6 +20,7 @@
     { id: "aqeedahSection", key: "aqeedah", label: "العقيدة", file: "knowledge.json", pick: "aqeedah", after: "knowledgeSection" },
     { id: "fiqhSection", key: "fiqh", label: "الفقه", file: "knowledge.json", pick: "fiqh", extra: "fiqh/index.json", after: "aqeedahSection" },
     { id: "tibSection", key: "tib", label: "الطب النبوي", file: "tib-nabawi.json", after: "librarySection" },
+    { id: "historyYearsSection", key: "history-years", label: "تاريخ الإسلام", file: "books/hist-years.json", custom: "years", after: "tibSection" },
     { id: "istiqamaSection", key: "istiqama", label: "على حافة الاستقامة", placeholder: "سيتم رفع الكتاب قريبًا", after: "fiqhSection" }
   ];
 
@@ -386,6 +387,7 @@
         data.items.forEach(function (it) { if (it.file) extra.push(it.file); });
       }
       precache(extra);
+      if (panel.custom === "years") { buildYearsPanel(container, data); return; }
       registerSection(panel.key, panel.label, data);
       renderGrid(container, panel.key, data, openDeferredItem);
     }).catch(function () {
@@ -394,6 +396,107 @@
       container.appendChild(node("p", "knowledge-empty", "تعذر تحميل القسم. جرّب تحديث الصفحة."));
     });
   }
+
+  /* ============ «تاريخ الإسلام» — فلتر بالسنة الهجرية ============ */
+
+  var YEARS_DATA = null;
+
+  function yearLabel(n) { return "سنة " + arNum(n) + "هـ"; }
+
+  function buildYearsPanel(container, data) {
+    YEARS_DATA = data || { years: [] };
+    container.replaceChildren();
+    container.appendChild(node("h2", "knowledge-heading", data.title || "تاريخ الإسلام"));
+    container.appendChild(node("p", "knowledge-intro", data.intro || ""));
+
+    var controls = node("div", "year-filter");
+    var input = document.createElement("input");
+    input.type = "number";
+    input.min = "1";
+    input.max = "1000";
+    input.placeholder = "اكتب السنة الهجرية… مثل ٦٥٦";
+    input.className = "year-input";
+    input.setAttribute("aria-label", "السنة الهجرية");
+
+    var go = node("button", "action-btn", "اعرض حوادث السنة");
+    go.type = "button";
+
+    controls.append(input, go);
+
+    var quick = node("div", "year-quick");
+    [1, 11, 40, 132, 232, 334, 407, 622, 656, 699, 768].forEach(function (y) {
+      var b = node("button", "year-chip", arNum(y));
+      b.type = "button";
+      b.title = yearLabel(y);
+      b.addEventListener("click", function () { input.value = y; renderYear(y); });
+      quick.appendChild(b);
+    });
+
+    var out = node("div", "year-results");
+
+    container.append(controls, quick, out);
+
+    function renderYear(year) {
+      var list = (YEARS_DATA.years || []).filter(function (x) { return Number(x.y) === Number(year); });
+      out.replaceChildren();
+
+      if (!list.length) {
+        var near = (YEARS_DATA.years || [])
+          .filter(function (x) { return Math.abs(Number(x.y) - Number(year)) <= 3; })
+          .slice(0, 8);
+        out.appendChild(node("p", "knowledge-note small", "مفيش أحداث مسجّلة لسنة " + arNum(year) + "هـ في «البداية والنهاية». أقرب السنوات:"));
+        if (near.length) {
+          var nb = node("div", "year-quick");
+          near.forEach(function (x) {
+            var b = node("button", "year-chip", arNum(x.y));
+            b.type = "button";
+            b.addEventListener("click", function () { input.value = x.y; renderYear(x.y); });
+            nb.appendChild(b);
+          });
+          out.appendChild(nb);
+        }
+        return;
+      }
+
+      out.appendChild(node("h3", "knowledge-subheading", "حوادث " + yearLabel(year) + " — " + arNum(list.length) + " موضع"));
+
+      var grid = node("div", "knowledge-grid");
+      list.forEach(function (entry) {
+        var period = HISTORY_LABELS[entry.k] || entry.k;
+        var card = node("button", "knowledge-item");
+        card.type = "button";
+        card.style.textAlign = "right";
+        card.style.fontFamily = "inherit";
+        card.appendChild(node("h3", "", entry.h || yearLabel(entry.y)));
+        card.appendChild(node("p", "", period + " — " + arNum(entry.n || 0) + " فقرة"));
+        card.addEventListener("click", function () {
+          if (window.openBook) window.openBook(entry.k, entry.i, 0);
+        });
+        grid.appendChild(card);
+      });
+      out.appendChild(grid);
+    }
+
+    go.addEventListener("click", function () { renderYear(input.value || 0); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); renderYear(input.value || 0); }
+    });
+
+    var first = (YEARS_DATA.years || [])[0];
+    if (first) { input.value = first.y; renderYear(first.y); }
+  }
+
+  // أسماء الفترات زي ما هي في التاريخ الإسلامي
+  var HISTORY_LABELS = {
+    "hist-pre": "ما قبل الهجرة",
+    "hist-bakr": "خلافة أبي بكر",
+    "hist-omar": "خلافة عمر",
+    "hist-othman": "خلافة عثمان",
+    "hist-ali": "خلافة علي",
+    "hist-umawi2": "الدولة الأموية",
+    "hist-abbasid": "الدولة العباسية",
+    "hist-late": "بعد سقوط بغداد إلى ٧٦٨هـ"
+  };
 
   // باب الفقه اللي في ملف منفصل
   function openDeferredItem(key, item, index, data) {

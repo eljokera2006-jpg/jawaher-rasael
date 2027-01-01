@@ -6916,3 +6916,62 @@ p.small,
   border-color: #e8cd85;
   font-weight: 700;
 }
+
+/* ===== تاريخ الإسلام — فلتر السنة الهجرية ===== */
+.year-filter {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 14px 0 10px;
+}
+
+.year-input {
+  flex: 1 1 220px;
+  min-width: 180px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 180, 90, 0.45);
+  background: rgba(0, 0, 0, 0.35);
+  color: #f3e6c4;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.year-input:focus {
+  outline: none;
+  border-color: #d9b45a;
+  box-shadow: 0 0 0 2px rgba(217, 180, 90, 0.2);
+}
+
+.year-quick {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 16px;
+}
+
+.year-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 180, 90, 0.4);
+  background: rgba(217, 180, 90, 0.08);
+  color: #e8cd85;
+  font-family: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.year-chip:hover {
+  background: rgba(217, 180, 90, 0.2);
+  border-color: #d9b45a;
+}
+
+.year-results .knowledge-subheading {
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .year-input { font-size: 16px; }
+  .year-filter .action-btn { width: 100%; }
+}
