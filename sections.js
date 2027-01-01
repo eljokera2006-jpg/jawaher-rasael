@@ -158,6 +158,7 @@
   function showItem(key, data, index) {
     var item = data.items[index];
     if (!item) return;
+    ensureReader();
     current = { key: key, data: data, index: index };
 
     var body = el("secReaderBody");
