@@ -8103,7 +8103,7 @@ const HISTORY_PERIODS = [
   },
   {
     key: "hist-madina",
-    file: "books/hist-madina.json",
+    file: "books/hist-madina.json?v=2",
     title: "العهد المدني — عشر سنين في المدينة",
     subtitle: "سنوات ١–١٠هـ: بناء المسجد والمؤاخاة، بدر وأحد والخندق، الحديبية، خيبر، فتح مكة، تبوك، وحجة الوداع",
     author: "ابن كثير — البداية والنهاية (ت شيري)"
