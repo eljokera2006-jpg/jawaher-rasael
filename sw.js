@@ -1,5 +1,5 @@
 /* جواهر في رسائل — عامل الخدمة: الموقع يشتغل بدون نت بعد أول زيارة */
-const CACHE_NAME = "jawaher-offline-v79";
+const CACHE_NAME = "jawaher-offline-v80";
 
 // مفتاح اختبار: بيخلّي العامل يتصرف كأن النت مقطوع (لاختبار الأوفلاين بجد)
 let offlineTest = false;
@@ -39,12 +39,57 @@ self.addEventListener("install", event => {
   );
 });
 
+// ملفات المحتوى اللي محتاجينها أوفلاين: الفقه والعقيدة (knowledge.json وأبواب fiqh) والتفسير والأحاديث
+// بتتحمّل في الخلفية بعد التثبيت من غير ما تعطّل أول فتح للموقع
+const OFFLINE_CONTENT = [
+  "./knowledge.json",
+  "./fiqh/index.json",
+  "./hadith/bukhari-muslim.json",
+  "./dreams.json",
+  "./qisas-sahaba.json",
+  "./qisas-sahabiyyat.json",
+  "./qisas-tabiin.json",
+  "./tarajim-ulama.json",
+  "./alamat-saa.json",
+  "./tib-nabawi.json",
+  "./qisas-quran.json"
+];
+
+function cacheUrls(urls) {
+  return caches.open(CACHE_NAME).then(cache =>
+    Promise.all(
+      urls.map(url =>
+        cache.match(url).then(hit => {
+          if (hit) return null;
+          return cache.add(new Request(url, { cache: "reload" })).catch(() => null);
+        })
+      )
+    )
+  );
+}
+
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))
     ).then(() => self.clients.claim())
   );
+
+  // تحميل المحتوى في الخلفية بعد ما الصفحة تشتغل (بحد أقصى ٢٠ ثانية)
+  event.waitUntil(
+    Promise.race([
+      cacheUrls(OFFLINE_CONTENT),
+      new Promise(resolve => setTimeout(resolve, 20000))
+    ]).catch(() => null)
+  );
+});
+
+// الصفحة تطلب تخزين ملفات قسم معيّن أول ما يتفتح (زي أبواب الفقه)
+self.addEventListener("message", event => {
+  const data = event.data || {};
+  if (data.type === "precache" && Array.isArray(data.urls) && data.urls.length) {
+    event.waitUntil(cacheUrls(data.urls.slice(0, 60)).catch(() => null));
+  }
 });
 
 function isAudio(request) {

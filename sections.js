@@ -39,6 +39,14 @@
     return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; });
   }
 
+  function precache(urls) {
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: "precache", urls: urls });
+      }
+    } catch (e) {}
+  }
+
   function loadJSON(path) {
     if (!cache[path]) {
       cache[path] = fetch(path, { cache: "no-cache" }).then(function (r) {
@@ -275,6 +283,7 @@
     container.replaceChildren(node("p", "knowledge-intro", "جارٍ التحميل…"));
 
     loadJSON(file).then(function (data) {
+      precache([file]);
       renderGrid(container, key, data);
     }).catch(function () {
       container.replaceChildren();
@@ -368,6 +377,12 @@
       }
       return data;
     }).then(function (data) {
+      var extra = [panel.file];
+      if (panel.extra) extra.push(panel.extra);
+      if (panel.extra && Array.isArray(data.items)) {
+        data.items.forEach(function (it) { if (it.file) extra.push(it.file); });
+      }
+      precache(extra);
       renderGrid(container, panel.key, data, openDeferredItem);
     }).catch(function () {
       container.replaceChildren();
