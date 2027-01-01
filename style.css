@@ -7210,3 +7210,39 @@ p.small,
   .knowledge-item::after,
   .book-card::after { display: none; }
 }
+
+/* ===== قصص القرآن: الآيات معزولة عن السرد ===== */
+.verses-section {
+  border: 1px solid rgba(217, 180, 90, 0.45);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 16px 0;
+  background: linear-gradient(180deg, rgba(217, 180, 90, 0.10), rgba(217, 180, 90, 0.03));
+}
+
+.verses-section h3 {
+  color: #f0d68c;
+  letter-spacing: 0.5px;
+}
+
+.verses-section .knowledge-paragraph {
+  font-family: "Amiri Quran", "Amiri", serif;
+  font-size: 1.28rem;
+  line-height: 2.2;
+  color: #f7efd8;
+  text-align: center;
+}
+
+.story-section {
+  border-right: 3px solid rgba(217, 180, 90, 0.35);
+  padding-right: 14px;
+  margin: 16px 0;
+}
+
+.story-section h3 { color: #e8cd85; }
+
+@media (max-width: 600px) {
+  .verses-section { padding: 10px 12px; }
+  .verses-section .knowledge-paragraph { font-size: 1.12rem; line-height: 2; }
+  .story-section { padding-right: 10px; }
+}

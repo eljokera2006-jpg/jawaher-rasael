@@ -179,6 +179,8 @@
     var sectionNodes = [];
     (item.sections || []).forEach(function (section) {
       var box = node("section", "knowledge-section");
+      if (section.kind === "verses") box.classList.add("verses-section");
+      if (section.kind === "story") box.classList.add("story-section");
       box.appendChild(node("h3", "", section.heading || ""));
       (section.paragraphs || []).forEach(function (p) {
         box.appendChild(node("p", "knowledge-paragraph", p));
