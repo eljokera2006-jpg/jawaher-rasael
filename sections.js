@@ -22,6 +22,7 @@
     { id: "tibSection", key: "tib", label: "الطب النبوي", file: "tib-nabawi.json", after: "librarySection" },
     { id: "historyYearsSection", key: "history-years", label: "تاريخ الإسلام", file: "books/hist-years.json", custom: "years", after: "tibSection" },
     { id: "zakatSection", key: "zakat", label: "حاسبة الزكاة", file: "books/zakat-rules.json", custom: "zakat", after: "historyYearsSection" },
+    { id: "tajweedSection", key: "tajweed", label: "أحكام التجويد", file: "tajweed.json", after: "zakatSection" },
     { id: "istiqamaSection", key: "istiqama", label: "على حافة الاستقامة", placeholder: "سيتم رفع الكتاب قريبًا", after: "fiqhSection" }
   ];
 
