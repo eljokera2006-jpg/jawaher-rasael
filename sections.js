@@ -315,7 +315,7 @@
     // شيل العقيدة والفقه من «زاد المسلم» — بقوا أقسام مستقلة
     menu.querySelectorAll(".knowledge-tab").forEach(function (b) {
       var tab = b.dataset.tab;
-      if (tab === "fiqh" || tab === "aqeedah" || tab === "book") b.remove();
+      if (tab === "fiqh" || tab === "aqeedah" || tab === "book" || tab === "history") b.remove();
     });
 
     var prophets = menu.querySelector('.knowledge-tab[data-tab="prophets"]');
