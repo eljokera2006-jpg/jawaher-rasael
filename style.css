@@ -7033,3 +7033,43 @@ p.small,
   .zakat-input { font-size: 16px; }
   .zakat-go { width: 100%; }
 }
+
+/* ===== تاريخ الإسلام: قايمة السنين بالعصور ===== */
+.year-eras { margin: 10px 0 18px; }
+
+.year-era {
+  border: 1px solid rgba(217, 180, 90, 0.28);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: rgba(217, 180, 90, 0.04);
+}
+
+.year-era-title {
+  margin: 0 0 10px;
+  color: #e8cd85;
+  font-size: 1.05rem;
+}
+
+.year-era-count {
+  color: #b9a97e;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.year-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.year-grid .year-chip {
+  padding: 5px 11px;
+  font-size: 0.88rem;
+  min-width: 44px;
+}
+
+@media (max-width: 600px) {
+  .year-era { padding: 10px; }
+  .year-grid .year-chip { padding: 6px 10px; font-size: 0.9rem; }
+}

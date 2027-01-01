@@ -425,18 +425,49 @@
 
     controls.append(input, go);
 
-    var quick = node("div", "year-quick");
-    [1, 11, 40, 132, 232, 334, 407, 622, 656, 699, 768].forEach(function (y) {
-      var b = node("button", "year-chip", arNum(y));
-      b.type = "button";
-      b.title = yearLabel(y);
-      b.addEventListener("click", function () { input.value = y; renderYear(y); });
-      quick.appendChild(b);
-    });
-
     var out = node("div", "year-results");
 
-    container.append(controls, quick, out);
+    // قايمة كل السنين مرتّبة بالعصور
+    var eras = [
+      { label: "الخلافة الراشدة", keys: ["hist-bakr", "hist-omar", "hist-othman", "hist-ali"] },
+      { label: "الدولة الأموية", keys: ["hist-umawi2"] },
+      { label: "الدولة العباسية", keys: ["hist-abbasid"] },
+      { label: "بعد سقوط بغداد إلى ٧٦٨هـ", keys: ["hist-late"] }
+    ];
+
+    var eraBox = node("div", "year-eras");
+
+    eras.forEach(function (era) {
+      var years = {};
+      (YEARS_DATA.years || []).forEach(function (x) {
+        if (era.keys.indexOf(x.k) < 0) return;
+        years[Number(x.y)] = true;
+      });
+      var list = Object.keys(years).map(Number).sort(function (a, b) { return a - b; });
+      if (!list.length) return;
+
+      var block = node("section", "year-era");
+      var head = node("h3", "year-era-title", era.label);
+      head.appendChild(node("span", "year-era-count", " — " + arNum(list.length) + " سنة (" + arNum(list[0]) + "–" + arNum(list[list.length - 1]) + "هـ)"));
+      block.appendChild(head);
+
+      var grid = node("div", "year-grid");
+      list.forEach(function (y) {
+        var b = node("button", "year-chip", arNum(y));
+        b.type = "button";
+        b.title = yearLabel(y);
+        b.addEventListener("click", function () {
+          input.value = y;
+          renderYear(y);
+          out.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        grid.appendChild(b);
+      });
+      block.appendChild(grid);
+      eraBox.appendChild(block);
+    });
+
+    container.append(controls, eraBox, out);
 
     function renderYear(year) {
       var list = (YEARS_DATA.years || []).filter(function (x) { return Number(x.y) === Number(year); });
