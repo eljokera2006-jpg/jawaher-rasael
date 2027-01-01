@@ -6975,3 +6975,61 @@ p.small,
   .year-input { font-size: 16px; }
   .year-filter .action-btn { width: 100%; }
 }
+
+/* ===== حاسبة الزكاة ===== */
+.zakat-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+  max-width: 620px;
+}
+
+.zakat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zakat-label {
+  color: #e8cd85;
+  font-size: 0.95rem;
+}
+
+.zakat-input {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 180, 90, 0.4);
+  background: rgba(0, 0, 0, 0.35);
+  color: #f3e6c4;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.zakat-input:focus {
+  outline: none;
+  border-color: #d9b45a;
+  box-shadow: 0 0 0 2px rgba(217, 180, 90, 0.2);
+}
+
+.zakat-go { align-self: flex-start; }
+
+.zakat-result {
+  margin: 10px 0 20px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(217, 180, 90, 0.35);
+  background: rgba(217, 180, 90, 0.07);
+}
+
+.zakat-result:empty { display: none; }
+
+.zakat-line { margin: 6px 0; font-size: 1.02rem; }
+.zakat-yes { color: #a9d8a0; }
+.zakat-no { color: #e0a3a3; }
+.zakat-amount { color: #f0d68c; font-weight: 700; font-size: 1.1rem; }
+
+@media (max-width: 600px) {
+  .zakat-input { font-size: 16px; }
+  .zakat-go { width: 100%; }
+}
