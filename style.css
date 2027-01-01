@@ -7073,3 +7073,16 @@ p.small,
   .year-era { padding: 10px; }
   .year-grid .year-chip { padding: 6px 10px; font-size: 0.9rem; }
 }
+
+/* ===== تاريخ الإسلام: صندوق البحث فوق العرض القديم ===== */
+.year-search-box {
+  border: 1px solid rgba(217, 180, 90, 0.3);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 14px 0 18px;
+  background: rgba(217, 180, 90, 0.05);
+}
+
+.year-search-box .knowledge-subheading { margin-top: 0; }
+
+.history-legacy .knowledge-heading { margin-top: 6px; }

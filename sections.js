@@ -408,66 +408,28 @@
   function buildYearsPanel(container, data) {
     YEARS_DATA = data || { years: [] };
     container.replaceChildren();
-    container.appendChild(node("h2", "knowledge-heading", data.title || "تاريخ الإسلام"));
-    container.appendChild(node("p", "knowledge-intro", data.intro || ""));
+
+    // أداة البحث بالسنة فوق (زيادة على العرض القديم)
+    var searchBox = node("section", "year-search-box");
+    searchBox.appendChild(node("h3", "knowledge-subheading", "دوّر على سنة هجرية"));
+    searchBox.appendChild(node("p", "knowledge-note small", "اكتب السنة (١–٧٦٨هـ) واعرض حوادثها على طول. ولو عايز تتصفح، العصور والفترات تحت زي ما هي."));
 
     var controls = node("div", "year-filter");
     var input = document.createElement("input");
     input.type = "number";
     input.min = "1";
     input.max = "1000";
-    input.placeholder = "اكتب السنة الهجرية… مثل ٦٥٦";
+    input.placeholder = "السنة الهجرية… مثل ٦٥٦";
     input.className = "year-input";
     input.setAttribute("aria-label", "السنة الهجرية");
 
     var go = node("button", "action-btn", "اعرض حوادث السنة");
     go.type = "button";
-
     controls.append(input, go);
 
     var out = node("div", "year-results");
-
-    // قايمة كل السنين مرتّبة بالعصور
-    var eras = [
-      { label: "الخلافة الراشدة", keys: ["hist-bakr", "hist-omar", "hist-othman", "hist-ali"] },
-      { label: "الدولة الأموية", keys: ["hist-umawi2"] },
-      { label: "الدولة العباسية", keys: ["hist-abbasid"] },
-      { label: "بعد سقوط بغداد إلى ٧٦٨هـ", keys: ["hist-late"] }
-    ];
-
-    var eraBox = node("div", "year-eras");
-
-    eras.forEach(function (era) {
-      var years = {};
-      (YEARS_DATA.years || []).forEach(function (x) {
-        if (era.keys.indexOf(x.k) < 0) return;
-        years[Number(x.y)] = true;
-      });
-      var list = Object.keys(years).map(Number).sort(function (a, b) { return a - b; });
-      if (!list.length) return;
-
-      var block = node("section", "year-era");
-      var head = node("h3", "year-era-title", era.label);
-      head.appendChild(node("span", "year-era-count", " — " + arNum(list.length) + " سنة (" + arNum(list[0]) + "–" + arNum(list[list.length - 1]) + "هـ)"));
-      block.appendChild(head);
-
-      var grid = node("div", "year-grid");
-      list.forEach(function (y) {
-        var b = node("button", "year-chip", arNum(y));
-        b.type = "button";
-        b.title = yearLabel(y);
-        b.addEventListener("click", function () {
-          input.value = y;
-          renderYear(y);
-          out.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-        grid.appendChild(b);
-      });
-      block.appendChild(grid);
-      eraBox.appendChild(block);
-    });
-
-    container.append(controls, eraBox, out);
+    searchBox.append(controls, out);
+    container.appendChild(searchBox);
 
     function renderYear(year) {
       var list = (YEARS_DATA.years || []).filter(function (x) { return Number(x.y) === Number(year); });
@@ -515,191 +477,13 @@
       if (e.key === "Enter") { e.preventDefault(); renderYear(input.value || 0); }
     });
 
-    var start = (YEARS_DATA.years || []).filter(function (x) { return Number(x.y) >= 11; })[0] || (YEARS_DATA.years || [])[0];
-    if (start) { input.value = start.y; renderYear(start.y); }
-  }
-
-  /* ============ حاسبة الزكاة ============ */
-
-  function fmtNum(n) {
-    var v = Number(n);
-    if (!isFinite(v)) return "—";
-    var rounded = Math.round(v * 100) / 100;
-    return rounded.toLocaleString("ar-EG", { maximumFractionDigits: 2 });
-  }
-
-  function buildZakatPanel(container, data) {
-    container.replaceChildren();
-    container.appendChild(node("h2", "knowledge-heading", data.title || "حاسبة الزكاة"));
-    container.appendChild(node("p", "knowledge-intro", data.intro || ""));
-
-    var form = node("div", "zakat-form");
-
-    function row(label, input) {
-      var wrap = node("label", "zakat-row");
-      wrap.appendChild(node("span", "zakat-label", label));
-      wrap.appendChild(input);
-      form.appendChild(wrap);
-      return input;
-    }
-
-    var kind = document.createElement("select");
-    kind.className = "zakat-input";
-    [["cash", "نقود (ذهب وفضة وأوراق نقدية)"], ["trade", "عروض تجارة"], ["crops", "زروع وثمار"]].forEach(function (pair) {
-      var opt = document.createElement("option");
-      opt.value = pair[0];
-      opt.textContent = pair[1];
-      kind.appendChild(opt);
-    });
-    row("نوع المال", kind);
-
-    var amount = document.createElement("input");
-    amount.type = "number";
-    amount.min = "0";
-    amount.step = "any";
-    amount.className = "zakat-input";
-    amount.placeholder = "المبلغ";
-    var amountRow = row("المبلغ / قيمة البضاعة", amount);
-
-    var goldPrice = document.createElement("input");
-    goldPrice.type = "number";
-    goldPrice.min = "0";
-    goldPrice.step = "any";
-    goldPrice.className = "zakat-input";
-    goldPrice.placeholder = "سعر جرام الذهب اليوم";
-    var goldRow = row("سعر جرام الذهب", goldPrice);
-
-    var silverPrice = document.createElement("input");
-    silverPrice.type = "number";
-    silverPrice.min = "0";
-    silverPrice.step = "any";
-    silverPrice.className = "zakat-input";
-    silverPrice.placeholder = "سعر جرام الفضة اليوم";
-    var silverRow = row("سعر جرام الفضة", silverPrice);
-
-    var basis = document.createElement("select");
-    basis.className = "zakat-input";
-    [["silver", "نصاب الفضة (٥٩٥ جم) — الأحظ للفقراء"], ["gold", "نصاب الذهب (٨٥ جم)"], ["lower", "الأقل من النصابين"]].forEach(function (pair) {
-      var opt = document.createElement("option");
-      opt.value = pair[0];
-      opt.textContent = pair[1];
-      basis.appendChild(opt);
-    });
-    var basisRow = row("أي نصاب تحسب به", basis);
-
-    var kg = document.createElement("input");
-    kg.type = "number";
-    kg.min = "0";
-    kg.step = "any";
-    kg.className = "zakat-input";
-    kg.placeholder = "الكمية بالكيلو";
-    var kgRow = row("كمية المحصول (كجم)", kg);
-
-    var irrigation = document.createElement("select");
-    irrigation.className = "zakat-input";
-    [["rain", "سقي بماء السماء (العشر)"], ["cost", "سقي بمؤونة وتكلفة (نصف العشر)"]].forEach(function (pair) {
-      var opt = document.createElement("option");
-      opt.value = pair[0];
-      opt.textContent = pair[1];
-      irrigation.appendChild(opt);
-    });
-    var irrRow = row("طريقة السقي", irrigation);
-
-    var go = node("button", "action-btn zakat-go", "احسب الزكاة");
-    go.type = "button";
-    form.appendChild(go);
-
-    var out = node("div", "zakat-result");
-    out.setAttribute("aria-live", "polite");
-
-    container.append(form, out);
-
-    function syncRows() {
-      var v = kind.value;
-      amountRow.hidden = v === "crops";
-      goldRow.hidden = v === "crops";
-      silverRow.hidden = v === "crops";
-      basisRow.hidden = v === "crops";
-      kgRow.hidden = v !== "crops";
-      irrRow.hidden = v !== "crops";
-    }
-    kind.addEventListener("change", syncRows);
-    syncRows();
-
-    function calculate() {
-      out.replaceChildren();
-      var v = kind.value;
-
-      if (v === "crops") {
-        var k = Number(kg.value || 0);
-        var nisabKg = Number(data.cropsNisabKg || 653);
-        var sa = Number(data.cropsNisabSa || 300);
-        var ratio = irrigation.value === "cost" ? 0.05 : 0.1;
-        out.appendChild(node("p", "zakat-line", "النصاب: " + arNum(sa) + " صاعًا ≈ " + fmtNum(nisabKg) + " كجم"));
-        if (k < nisabKg) {
-          out.appendChild(node("p", "zakat-line zakat-no", "المحصول أقل من النصاب، فمفيش زكاة."));
-          return;
-        }
-        out.appendChild(node("p", "zakat-line zakat-yes", "المحصول بلغ النصاب."));
-        out.appendChild(node("p", "zakat-line zakat-amount", "الواجب: " + fmtNum(k * ratio) + " كجم (" + (irrigation.value === "cost" ? "نصف العشر" : "العشر") + ")"));
-        return;
-      }
-
-      var m = Number(amount.value || 0);
-      var gp = Number(goldPrice.value || 0);
-      var sp = Number(silverPrice.value || 0);
-      var nisabGold = gp > 0 ? gp * Number(data.goldNisabGrams || 85) : 0;
-      var nisabSilver = sp > 0 ? sp * Number(data.silverNisabGrams || 595) : 0;
-
-      var chosen = 0;
-      if (basis.value === "gold") chosen = nisabGold;
-      else if (basis.value === "silver") chosen = nisabSilver;
-      else {
-        var list = [nisabGold, nisabSilver].filter(function (x) { return x > 0; });
-        chosen = list.length ? Math.min.apply(null, list) : 0;
-      }
-
-      if (!chosen) {
-        out.appendChild(node("p", "zakat-line zakat-no", "اكتب سعر جرام الذهب أو الفضة الأول عشان نحدد النصاب."));
-        return;
-      }
-
-      out.appendChild(node("p", "zakat-line", "النصاب المحسوب: " + fmtNum(chosen)));
-      if (m < chosen) {
-        out.appendChild(node("p", "zakat-line zakat-no", "مالك أقل من النصاب، فمفيش زكاة."));
-        return;
-      }
-      out.appendChild(node("p", "zakat-line zakat-yes", "مالك بلغ النصاب."));
-      out.appendChild(node("p", "zakat-line zakat-amount", "الواجب: " + fmtNum(m * Number(data.rate || 0.025)) + " (ربع العشر = ٢٫٥٪)"));
-    }
-
-    go.addEventListener("click", calculate);
-    form.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); calculate(); }
-    });
-
-    if (data.texts && data.texts.length) {
-      var box = node("section", "knowledge-sources");
-      box.appendChild(node("h3", "", "الأصل والنصاب"));
-      var ul = node("ul");
-      data.texts.forEach(function (t) {
-        var li = node("li");
-        li.appendChild(node("strong", "", t.h + ": "));
-        li.appendChild(document.createTextNode(t.t + " "));
-        li.appendChild(node("span", "small", "[" + t.ref + "]"));
-        ul.appendChild(li);
-      });
-      box.appendChild(ul);
-      container.appendChild(box);
-    }
-
-    if (data.notes && data.notes.length) {
-      var nb = node("section", "knowledge-references");
-      nb.appendChild(node("h3", "", "تنبيهات"));
-      var nul = node("ul");
-      data.notes.forEach(function (t) { nul.appendChild(node("li", "", t)); });
-      nb.appendChild(nul);
-      container.appendChild(nb);
+    // العرض الأساسي: نفس شكل قسم «التاريخ الإسلامي» القديم اللي كان في زاد المسلم
+    var legacy = node("div", "history-legacy");
+    container.appendChild(legacy);
+    if (window.buildHistoryTab) {
+      window.buildHistoryTab(legacy);
+    } else {
+      legacy.appendChild(node("p", "knowledge-note small", "تعذر تحميل العرض. جرّب تحديث الصفحة."));
     }
   }
 
