@@ -7086,3 +7086,127 @@ p.small,
 .year-search-box .knowledge-subheading { margin-top: 0; }
 
 .history-legacy .knowledge-heading { margin-top: 6px; }
+
+/* ============================================================
+   تأثير «الزجاج» — أسود وذهبي، CSS بس، خفيف على الموبايل
+   ============================================================ */
+:root {
+  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015));
+  --glass-border: rgba(217, 180, 90, 0.34);
+  --glass-border-strong: rgba(232, 205, 133, 0.62);
+  --glass-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+  --glass-shadow-hover: 0 16px 34px rgba(0, 0, 0, 0.5);
+}
+
+/* الكروت الزجاجية */
+.knowledge-item,
+.book-card,
+.knowledge-tab,
+.fatwa-result,
+.year-era,
+.zakat-result {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  transform: translateZ(0);
+  overflow: hidden;
+}
+
+/* لمعة رقيقة بتعدّي على الكارت عند الهوفر */
+.knowledge-item::after,
+.book-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(232, 205, 133, 0.16), transparent);
+  transform: skewX(-14deg);
+  opacity: 0;
+  transition: opacity 220ms ease, right 520ms ease;
+  pointer-events: none;
+}
+
+.knowledge-item:hover::after,
+.book-card:hover::after {
+  opacity: 1;
+  right: 115%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .knowledge-item:hover,
+  .book-card:hover {
+    transform: translateY(-3px) rotateX(1.4deg) scale(1.008);
+    border-color: var(--glass-border-strong);
+    box-shadow: var(--glass-shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  .knowledge-tab:hover {
+    transform: translateY(-1px);
+    border-color: var(--glass-border-strong);
+  }
+}
+
+/* بلور حقيقي على الشاشات الكبيرة بس (أثقل شوية) */
+@media (min-width: 760px) {
+  .knowledge-item,
+  .book-card,
+  .knowledge-tab {
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    backdrop-filter: blur(10px) saturate(120%);
+  }
+}
+
+/* على الموبايل: خلفية زجاجية شبه معتمة من غير blur */
+@media (max-width: 759px) {
+  .knowledge-item,
+  .book-card,
+  .knowledge-tab {
+    background: linear-gradient(160deg, rgba(24, 22, 16, 0.86), rgba(12, 11, 8, 0.9));
+  }
+}
+
+/* انزلاق ناعم عند فتح تاب أو قسم */
+@keyframes glassIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.994); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.knowledge-panel:not([hidden]),
+.reader-inner {
+  animation: glassIn 320ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.knowledge-grid .knowledge-item {
+  animation: glassIn 300ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* تأخير بسيط للكروت عشان تطلع ورا بعض */
+.knowledge-grid .knowledge-item:nth-child(2) { animation-delay: 40ms; }
+.knowledge-grid .knowledge-item:nth-child(3) { animation-delay: 80ms; }
+.knowledge-grid .knowledge-item:nth-child(4) { animation-delay: 120ms; }
+.knowledge-grid .knowledge-item:nth-child(5) { animation-delay: 160ms; }
+.knowledge-grid .knowledge-item:nth-child(6) { animation-delay: 200ms; }
+
+/* احترام تقليل الحركة */
+@media (prefers-reduced-motion: reduce) {
+  .knowledge-item,
+  .book-card,
+  .knowledge-tab,
+  .fatwa-result,
+  .year-era,
+  .zakat-result,
+  .knowledge-panel:not([hidden]),
+  .reader-inner,
+  .knowledge-grid .knowledge-item {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .knowledge-item::after,
+  .book-card::after { display: none; }
+}
