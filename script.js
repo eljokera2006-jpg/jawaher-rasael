@@ -4053,7 +4053,12 @@ async function openSearchResult(doc, query) {
 
   if (doc.kind === "dream") {
     showSiteSection("knowledgeSection");
-    activateKnowledgeTab("dreams");
+    const menu = document.querySelector(".knowledge-menu");
+    if (menu) {
+      menu.querySelectorAll(".knowledge-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.tab === "dreams");
+      });
+    }
     await buildKnowledge("dreams");
     dreamRunSearch(doc.title);
     return;
