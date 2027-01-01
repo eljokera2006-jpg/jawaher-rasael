@@ -604,20 +604,44 @@
     });
   };
 
+  // تحميل بيانات أي تاب مستقل أول ما يتفتح — من الشريط أو الفهرس الجانبي أو أي زرار
+  function ensurePanelLoaded(id) {
+    if (!id) return;
+    var panel = PANELS.filter(function (p) { return p.id === id; })[0];
+    if (!panel) return;
+    var content = el(id + "Content");
+    if (!content || content.dataset.loaded) return;
+    content.dataset.loaded = "1";
+    buildPanel(panel);
+  }
+
   function init() {
     injectKnowledgeTabs();
     injectPanels();
 
-    PANELS.forEach(function (panel) {
-      // البيانات بتتحمّل أول ما القسم يتفتح
-      var btn = document.querySelector('.nav-btn[data-target="' + panel.id + '"]');
-      if (btn) {
-        btn.addEventListener("click", function () {
-          if (el(panel.id + "Content").dataset.loaded) return;
-          el(panel.id + "Content").dataset.loaded = "1";
-          buildPanel(panel);
-        });
+    // أي دوسة على عنصر ليه data-target بيخص تاب مستقل → نحمّل بياناته
+    document.addEventListener("click", function (event) {
+      var node = event.target;
+      while (node && node !== document) {
+        if (node.dataset && node.dataset.target) {
+          ensurePanelLoaded(node.dataset.target);
+          return;
+        }
+        node = node.parentNode;
       }
+    }, true);
+
+    // لو الصفحة اتفتحت على تاب مستقل ظاهر بالفعل (لينك/رجوع)
+    PANELS.forEach(function (panel) {
+      var section = el(panel.id);
+      if (section && !section.hidden) ensurePanelLoaded(panel.id);
+    });
+
+    window.addEventListener("hashchange", function () {
+      PANELS.forEach(function (panel) {
+        var section = el(panel.id);
+        if (section && !section.hidden) ensurePanelLoaded(panel.id);
+      });
     });
   }
 
