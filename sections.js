@@ -19,7 +19,8 @@
     { id: "qisasQuranSection", key: "qisas-quran", label: "قصص القرآن", file: "qisas-quran.json", after: "hadithSection" },
     { id: "aqeedahSection", key: "aqeedah", label: "العقيدة", file: "knowledge.json", pick: "aqeedah", after: "knowledgeSection" },
     { id: "fiqhSection", key: "fiqh", label: "الفقه", file: "knowledge.json", pick: "fiqh", extra: "fiqh/index.json", after: "aqeedahSection" },
-    { id: "tibSection", key: "tib", label: "الطب النبوي", file: "tib-nabawi.json", after: "librarySection" }
+    { id: "tibSection", key: "tib", label: "الطب النبوي", file: "tib-nabawi.json", after: "librarySection" },
+    { id: "istiqamaSection", key: "istiqama", label: "على حافة الاستقامة", placeholder: "سيتم رفع الكتاب قريبًا", after: "fiqhSection" }
   ];
 
   var cache = {};
@@ -298,7 +299,7 @@
     // شيل العقيدة والفقه من «زاد المسلم» — بقوا أقسام مستقلة
     menu.querySelectorAll(".knowledge-tab").forEach(function (b) {
       var tab = b.dataset.tab;
-      if (tab === "fiqh" || tab === "aqeedah") b.remove();
+      if (tab === "fiqh" || tab === "aqeedah" || tab === "book") b.remove();
     });
 
     var prophets = menu.querySelector('.knowledge-tab[data-tab="prophets"]');
@@ -339,6 +340,13 @@
   function buildPanel(panel) {
     var container = el(panel.id + "Content");
     if (!container) return;
+
+    if (panel.placeholder) {
+      container.replaceChildren();
+      container.appendChild(node("h2", "knowledge-heading", panel.label));
+      container.appendChild(node("p", "knowledge-empty", panel.placeholder));
+      return;
+    }
     container.replaceChildren(node("p", "knowledge-intro", "جارٍ التحميل…"));
 
     loadJSON(panel.file).then(function (raw) {
