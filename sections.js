@@ -429,6 +429,19 @@
       if (typeof SITE_SECTIONS !== "undefined" && SITE_SECTIONS.indexOf(panel.id) < 0) {
         SITE_SECTIONS.push(panel.id);
       }
+
+      // الفهرس الجانبي في الديسكتوب
+      var sidebar = document.querySelector(".index-side .index-list, .index-side");
+      var anchorItem = sidebar && sidebar.querySelector('.index-item[data-target="' + panel.after + '"]');
+      if (sidebar && anchorItem) {
+        var item = node("button", "index-item", panel.label);
+        item.type = "button";
+        item.dataset.target = panel.id;
+        item.addEventListener("click", function () {
+          if (window.showSiteSection) window.showSiteSection(panel.id);
+        });
+        anchorItem.insertAdjacentElement("afterend", item);
+      }
     });
   }
 
