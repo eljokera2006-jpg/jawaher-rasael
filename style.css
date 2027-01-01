@@ -6769,3 +6769,140 @@ p.small,
     font-size: 15px;
   }
 }
+
+/* ===== تبويب تفسير الأحلام ===== */
+
+.dream-search {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.dream-search input {
+  flex: 1;
+  width: 100%;
+}
+
+.dream-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dream-chip {
+  background: #1b1610;
+  border: 1px solid #493925;
+  color: var(--gold2);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.dream-chip:hover,
+.dream-chip:focus-visible {
+  border-color: var(--gold2);
+  color: #fff;
+}
+
+.dream-status {
+  margin-top: 12px;
+  color: var(--gold2);
+}
+
+.dream-card {
+  background: #211b13;
+  border: 1px solid #493925;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 12px;
+  line-height: 1.95;
+}
+
+.dream-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.dream-title {
+  margin: 0;
+  font-size: 18px;
+  color: #f3e4c2;
+}
+
+.dream-src {
+  color: var(--gold2);
+  font-size: 13px;
+  border: 1px solid #493925;
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+.dream-text p {
+  margin: 0 0 10px;
+  color: #e9dcc4;
+  font-size: 16px;
+  line-height: 2.1;
+  overflow-wrap: anywhere;
+}
+
+.dream-text p:last-child {
+  margin-bottom: 0;
+}
+
+.dream-more {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dream-more a {
+  color: var(--gold2);
+}
+
+.dream-note {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px dashed #493925;
+  border-radius: 14px;
+  background: rgba(20, 16, 11, .5);
+  font-size: 14px;
+  line-height: 1.95;
+  color: var(--muted);
+}
+
+.dream-note p {
+  margin: 0 0 10px;
+}
+
+.dream-note p:last-child {
+  margin-bottom: 0;
+}
+
+.dream-note a {
+  color: var(--gold2);
+}
+
+.dream-note strong {
+  color: #f3e4c2;
+}
+
+@media (max-width: 560px) {
+  .dream-search {
+    flex-wrap: wrap;
+  }
+
+  .dream-search .action-btn {
+    width: 100%;
+  }
+
+  .dream-title {
+    font-size: 17px;
+  }
+}

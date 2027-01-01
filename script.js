@@ -2645,6 +2645,11 @@ async function buildKnowledge(tab) {
     return;
   }
 
+  if (tab === "dreams") {
+    buildDreams(container);
+    return;
+  }
+
   if (tab === "history") {
     buildHistoryTab(container);
     return;
@@ -9742,3 +9747,358 @@ el("jawharToastClose")?.addEventListener("click", () => {
 });
 
 jawharToastSchedule(JAWHAR_TOAST_FIRST);
+
+
+// ==========================================
+// 28) تاب «تفسير الأحلام» جوه زاد المسلم
+// رموز المنام من «تعطير الأنام في تعبير المنام» للنابلسي، والنص في ملف dreams.json
+// ==========================================
+
+const DREAM_URL = "dreams.json?v=20270101a";
+const DREAM_MAX_RESULTS = 8;
+const DREAM_LOOSE_RESULTS = 4;
+
+// رموز مشهورة تظهر كأزرار جاهزة تحت خانة البحث
+const DREAM_POPULAR = [
+  "سقوط الأسنان", "الثعبان", "المطر", "الموت", "الزواج", "البكاء",
+  "الطيران", "البحر", "الكلب", "الحمل", "الشمس", "النار",
+  "الذهب", "الحية", "الطفل", "الضرس"
+];
+
+// كلمات زيادة في السؤال مش بتغيّر الرمز المطلوب
+const DREAM_STOP_WORDS = new Set([
+  "في", "من", "علي", "على", "عن", "الي", "إلى", "مع", "و", "او", "أو", "ثم",
+  "شفت", "رايت", "رأيت", "حلمت", "حلم", "منام", "منامي", "رؤيا", "رؤيه", "رؤية",
+  "اني", "أني", "انه", "أنه", "انا", "أنا", "اللي", "شي", "شيء", "حاجه", "حاجة",
+  "كان", "كانت", "وقت", "مره", "مرة", "حد", "واحد", "بالليل"
+]);
+
+let dreamIndex = null;
+let dreamLoading = null;
+
+function dreamEnsureLoaded() {
+  if (dreamIndex) return Promise.resolve(dreamIndex);
+  if (dreamLoading) return dreamLoading;
+
+  dreamLoading = fetch(DREAM_URL, { headers: { Accept: "application/json" } })
+    .then(response => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .then(data => {
+      const entries = Array.isArray(data && data.entries) ? data.entries : [];
+
+      dreamIndex = entries.map(entry => ({
+        entry,
+        titleNorm: normalizeArabic(entry.k || ""),
+        aliasNorm: (entry.a || []).map(normalizeArabic),
+        textNorm: normalizeArabic(entry.t || "")
+      }));
+
+      dreamLoading = null;
+      return dreamIndex;
+    })
+    .catch(error => {
+      dreamLoading = null;
+      throw error;
+    });
+
+  return dreamLoading;
+}
+
+function dreamStatus(text) {
+  const node = el("dreamStatus");
+  if (node) node.textContent = text || "";
+}
+
+function dreamLink(entry) {
+  return "https://shamela.ws/book/1217/" + (entry.pid || "");
+}
+
+function dreamCard(item) {
+  const entry = item.entry;
+  const card = knowledgeElement("article", "dream-card");
+
+  const head = knowledgeElement("div", "dream-card-head");
+  head.append(
+    knowledgeElement("h3", "dream-title", entry.k || entry.h || ""),
+    knowledgeElement("span", "dream-src", "النابلسي — ص " + arDigits(entry.p || ""))
+  );
+  card.append(head);
+
+  const body = knowledgeElement("div", "dream-text");
+
+  String(entry.t || "").split("\n").map(line => line.trim()).filter(Boolean).forEach(line => {
+    body.appendChild(knowledgeElement("p", "", line));
+  });
+
+  card.append(body);
+
+  const more = knowledgeElement("div", "dream-more");
+  if (entry.cut) more.append(document.createTextNode("… وبقية كلام النابلسي في "));
+
+  const link = knowledgeElement("a", "", entry.cut
+    ? "صفحة " + arDigits(entry.p || "") + " من المطبوع"
+    : "المصدر: ص " + arDigits(entry.p || ""));
+  link.href = dreamLink(entry);
+  link.target = "_blank";
+  link.rel = "noopener";
+  more.append(link);
+
+  card.append(more);
+
+  return card;
+}
+
+// الرمز نفسه (الاسم أو كلمة من أسمائه) — أقوى مطابقة
+function dreamStrongScore(item, terms, phrase) {
+  let score = 0;
+
+  // مطابقة الجملة كلها («سقوط الأسنان») بترجّح الرمز الصح على أي رمز تاني
+  if (phrase) {
+    if (item.titleNorm === phrase) score += 12;
+    else if (item.aliasNorm.includes(phrase)) score += 10;
+    else if (item.titleNorm.includes(phrase)) score += 6;
+  }
+
+  terms.forEach(term => {
+    let hit = 0;
+
+    if (item.titleNorm === term) hit = 6;
+    else if (item.aliasNorm.includes(term)) hit = 5;
+    else if (item.titleNorm.startsWith(term)) hit = 4;
+    else if (item.aliasNorm.some(alias => alias.startsWith(term))) hit = 4;
+    else if (item.titleNorm.includes(term)) hit = 3;
+    else if (item.aliasNorm.some(alias => alias.includes(term))) hit = 3;
+
+    score += hit;
+  });
+
+  return score;
+}
+
+// الكلمة موجودة جوه نص التفسير — مطابقة أضعف، بنستخدمها بس لو مفيش رمز بالاسم
+function dreamLooseScore(item, terms) {
+  let score = 0;
+
+  terms.forEach(term => {
+    if (item.textNorm.includes(term)) score += 1;
+  });
+
+  return score === terms.length ? score : 0;
+}
+
+function dreamSearch(query) {
+  const normalized = normalizeArabic(query || "").trim();
+  if (normalized.length < 2 || !dreamIndex) return { strong: [], loose: [] };
+
+  const words = normalized.split(/\s+/).filter(word => word.length > 1 && !DREAM_STOP_WORDS.has(word));
+  const terms = words.length ? words : [normalized];
+
+  const strong = [];
+  const loose = [];
+
+  dreamIndex.forEach(item => {
+    const score = dreamStrongScore(item, terms, normalized);
+
+    if (score > 0) {
+      strong.push({ item, score });
+    } else {
+      const weak = dreamLooseScore(item, terms);
+      if (weak > 0) loose.push({ item, score: weak });
+    }
+  });
+
+  const byName = (a, b) => b.score - a.score ||
+    String(a.item.entry.k || "").localeCompare(String(b.item.entry.k || ""), "ar");
+
+  strong.sort(byName);
+  loose.sort(byName);
+
+  return {
+    strong: strong.slice(0, DREAM_MAX_RESULTS),
+    loose: strong.length ? [] : loose.slice(0, DREAM_LOOSE_RESULTS)
+  };
+}
+
+function dreamRender(found, query) {
+  const box = el("dreamResults");
+  if (!box) return;
+
+  box.replaceChildren();
+
+  if (found.strong.length) {
+    dreamStatus("لقيتلك " + arDigits(found.strong.length) + " رمز.");
+    found.strong.forEach(hit => box.append(dreamCard(hit.item)));
+    return;
+  }
+
+  if (found.loose.length) {
+    dreamStatus("مفيش رمز بالاسم ده، بس الكلمة واردة جوه التفسير ده:");
+    found.loose.forEach(hit => box.append(dreamCard(hit.item)));
+    return;
+  }
+
+  dreamStatus("مش لاقي «" + query + "» في الرموز اللي عندنا. جرّب كلمة واحدة زي «ثعبان» أو «مطر» أو «سقوط الأسنان».");
+}
+
+function dreamRenderChips() {
+  const box = el("dreamChips");
+  if (!box || !dreamIndex) return;
+
+  box.replaceChildren();
+
+  DREAM_POPULAR.forEach(label => {
+    const normalized = normalizeArabic(label);
+    const exists = dreamIndex.some(item => item.titleNorm === normalized || item.aliasNorm.includes(normalized));
+    if (!exists) return;
+
+    const chip = knowledgeElement("button", "dream-chip", label);
+    chip.type = "button";
+    chip.addEventListener("click", () => {
+      const input = el("dreamQuery");
+      if (input) input.value = label;
+      dreamRunSearch(label);
+    });
+    box.append(chip);
+  });
+}
+
+function dreamRunSearch(query) {
+  const clean = String(query || "").trim();
+
+  if (clean.length < 2) {
+    const box = el("dreamResults");
+    if (box) box.replaceChildren();
+    dreamStatus("اكتب رمز من المنام، أو اختار من الرموز المشهورة تحت.");
+    return;
+  }
+
+  dreamEnsureLoaded()
+    .then(() => dreamRender(dreamSearch(clean), clean))
+    .catch(() => {
+      dreamStatus("مش قادر أحمّل التفسير دلوقتي. اتأكد من النت وجرّب تاني.");
+    });
+}
+
+function buildDreams(container) {
+  container.replaceChildren();
+  container.scrollTop = 0;
+
+  container.appendChild(knowledgeElement(
+    "p",
+    "knowledge-intro",
+    "اكتب رمز من رموز المنام (مثال: «ثعبان»، «مطر»، «سقوط الأسنان»)، ويطلعلك اللي قاله العلامة عبد الغني النابلسي في كتابه «تعطير الأنام في تعبير المنام» — النص بنصه، ورقم الصفحة معاه."
+  ));
+
+  const row = knowledgeElement("div", "dream-search");
+
+  const input = knowledgeElement("input", "", "");
+  input.type = "search";
+  input.id = "dreamQuery";
+  input.placeholder = "اكتب الرمز اللي شفته في المنام...";
+  input.setAttribute("aria-label", "ابحث في رموز المنام");
+  input.autocomplete = "off";
+
+  const button = knowledgeElement("button", "action-btn", "فسّر");
+  button.type = "button";
+  button.id = "dreamSearchBtn";
+
+  row.append(input, button);
+  container.append(row);
+
+  const chips = knowledgeElement("div", "dream-chips");
+  chips.id = "dreamChips";
+  container.append(chips);
+
+  const status = knowledgeElement("p", "small dream-status", "اكتب رمز من المنام، أو اختار من الرموز المشهورة تحت.");
+  status.id = "dreamStatus";
+  container.append(status);
+
+  const results = knowledgeElement("div", "dream-results");
+  results.id = "dreamResults";
+  results.setAttribute("aria-live", "polite");
+  container.append(results);
+
+  const note = knowledgeElement("div", "dream-note");
+
+  const sourceLine = knowledgeElement("p", "", "");
+  sourceLine.append(knowledgeElement("strong", "", "المصدر: "));
+  sourceLine.append(document.createTextNode(
+    "«تعطير الأنام في تعبير المنام» لعبد الغني النابلسي (ت ١١٤٣هـ)، طبعة دار الفكر — بيروت، ٣٨١ صفحة. النص منقول زي ما هو من المطبوع، ورقم الصفحة مكتوب مع كل رمز، والرابط بيوديك لنفس الصفحة في نسخة «المكتبة الشاملة»."
+  ));
+  note.append(sourceLine);
+
+  const attribution = knowledgeElement("p", "", "");
+  attribution.append(knowledgeElement("strong", "", "ملاحظة في النسبة: "));
+  attribution.append(document.createTextNode(
+    "الكتاب اللي بيتداول باسم «تفسير الأحلام» لابن سيرين نسبة غير محقّقة عند أهل العلم — أقرب ما قيل إنه جُمع بعده ونُسب إليه، فمش بنعتمد عليه هنا. وابن شاهين عنده «الإشارات في علم العبارات» وهو معروف النسبة، ولو حبيت نضيفه قولنا."
+  ));
+  note.append(attribution);
+
+  const caution = knowledgeElement("p", "", "");
+  caution.append(knowledgeElement("strong", "", "قبل ما تعتمد على التفسير: "));
+  caution.append(document.createTextNode(
+    "التعبير ظن واجتهاد مش حكم شرعي، والمعبّر بيفسّر على قدر حال الرائي وأحوال بلده وزمنه، زي ما قال النابلسي نفسه في مقدمة الكتاب. والشيخ ابن باز سُئل عن قراءة كتب تفسير الأحلام فقال: «لا أعلم حرجًا في قراءة كتب التفسير... لكن لا يعتمد عليها» — "
+  ));
+  const fatwa = knowledgeElement("a", "", "الفتوى كاملة");
+  fatwa.href = "https://binbaz.org.sa/fatwas/14507";
+  fatwa.target = "_blank";
+  fatwa.rel = "noopener noreferrer";
+  caution.append(fatwa);
+  caution.append(document.createTextNode(". ولو الرؤيا ضايقتك، اعرضها على عالم ثقة."));
+  note.append(caution);
+
+  container.append(note);
+
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      dreamRunSearch(event.target.value || "");
+    }
+  });
+
+  let timer = null;
+  input.addEventListener("input", event => {
+    clearTimeout(timer);
+    const value = event.target.value || "";
+    timer = setTimeout(() => dreamRunSearch(value), 220);
+  });
+
+  button.addEventListener("click", () => dreamRunSearch(input.value || ""));
+
+  dreamEnsureLoaded()
+    .then(() => dreamRenderChips())
+    .catch(() => {
+      dreamStatus("مش قادر أحمّل التفسير دلوقتي. اتأكد من النت وجرّب تاني.");
+    });
+}
+
+// تاب «تفسير الأحلام» بيتضاف جوه قائمة «زاد المسلم» لو مش موجود في الصفحة
+function dreamRegisterTab() {
+  const menu = document.querySelector(".knowledge-menu");
+  if (!menu) return;
+  if (menu.querySelector('.knowledge-tab[data-tab="dreams"]')) return;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "knowledge-tab";
+  button.dataset.tab = "dreams";
+  button.textContent = "تفسير الأحلام";
+
+  // الزرار بيتضاف بعد ما أزرار التابات القديمة خدت الـlistener بتاعها، فبنربطه هنا
+  button.addEventListener("click", () => {
+    menu.querySelectorAll(".knowledge-tab").forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+    buildKnowledge("dreams");
+  });
+
+  const signs = [...menu.querySelectorAll(".knowledge-tab")]
+    .find(item => (item.textContent || "").includes("علامات الساعة"));
+
+  if (signs) menu.insertBefore(button, signs);
+  else menu.appendChild(button);
+}
+
+dreamRegisterTab();
+window.addEventListener("load", dreamRegisterTab);
